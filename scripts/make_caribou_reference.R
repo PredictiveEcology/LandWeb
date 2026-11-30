@@ -183,7 +183,7 @@ gg <- ggplot() +
   )
 
 ggsave(file.path(outDir, "caribouRanges_report.png"), gg,
-       width = 11, height = 6.2, dpi = 200, bg = "white")
+       width = 11, height = 6.2, dpi = 200, bg = "white", device = ragg::agg_png)
 
 ## Hard-wrapped, not one long string: ggplot does not wrap a subtitle, so an unwrapped one runs off
 ## the right edge of the device (it did).
@@ -202,6 +202,6 @@ ggsave(file.path(outDir, "caribouRanges.png"),
          subtitle = SUB,
          caption = "Sources and per-source unit counts: outputs/_reference/caribouRanges.csv; provenance: ?caribouRangeLayers"
        ) + theme(plot.subtitle = element_text(size = 9, colour = "grey30", lineheight = 1.15)),
-       width = 11, height = 7.6, dpi = 200, bg = "white")
+       width = 11, height = 7.6, dpi = 200, bg = "white", device = ragg::agg_png)
 
 message("wrote: ", paste(list.files(outDir, "caribouRanges", full.names = TRUE), collapse = "\n       "))

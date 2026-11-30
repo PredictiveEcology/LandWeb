@@ -89,7 +89,14 @@ pFacet <- .base(ggplot(df, aes(x = age, colour = metric, fill = metric))) +
 
 .png <- function(plot, tag) {
   fout <- file.path(outDir, sprintf("sam_vs_tsf_%s_rep%02d_year%04d.png", tag, repNum, year))
-  ggplot2::ggsave(fout, plot, width = if (tag == "facet") 10 else 7, height = 4, dpi = 150)
+  ggplot2::ggsave(
+    fout,
+    plot,
+    width = if (tag == "facet") 10 else 7,
+    height = 4,
+    dpi = 150,
+    device = ragg::agg_png
+  )
   message("wrote ", fout)
 }
 .png(pOverlay, "overlay")

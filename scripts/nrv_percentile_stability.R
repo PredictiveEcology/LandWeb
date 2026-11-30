@@ -142,7 +142,8 @@ ggplot2::ggsave(
   p,
   width = 8,
   height = 3.8,
-  dpi = 200
+  dpi = 200,
+  device = ragg::agg_png
 )
 
 cat("NRV PERCENTILE STABILITY OK:", nrow(summary_dt), "rows,", length(study_areas), "study areas\n")

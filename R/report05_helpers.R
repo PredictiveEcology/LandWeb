@@ -176,7 +176,7 @@ report05_boundary_map <- function(geoms) {
 report05_save_png <- function(p, dir, name, width, height) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   f <- file.path(dir, paste0(gsub("[^A-Za-z0-9_.-]+", "_", name), ".png"))
-  ggplot2::ggsave(f, p, width = width, height = height, dpi = 200)
+  ggplot2::ggsave(f, p, width = width, height = height, dpi = 200, device = ragg::agg_png)
   invisible(f)
 }
 

@@ -373,7 +373,14 @@ p1 <- ggplot2::ggplot(fx, ggplot2::aes(pct, group, colour = what)) +
   ) +
   ggplot2::theme_bw(base_size = 11) +
   ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
-ggplot2::ggsave(file.path(paths$out, "forest_extent.png"), p1, width = 8, height = 7, dpi = 200)
+ggplot2::ggsave(
+  file.path(paths$out, "forest_extent.png"),
+  p1,
+  width = 8,
+  height = 7,
+  dpi = 200,
+  device = ragg::agg_png
+)
 
 ctd <- crosstab[, .(km2 = sum(km2)), by = .(v2, v2_label, v3, v3_label)]
 ctd[, pct := 100 * km2 / sum(km2), by = v2]
@@ -400,6 +407,13 @@ p2 <- ggplot2::ggplot(ctd, ggplot2::aes(v3_label, v2_label, fill = pct)) +
   ) +
   ggplot2::theme_bw(base_size = 11) +
   ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
-ggplot2::ggsave(file.path(paths$out, "crosstab.png"), p2, width = 11, height = 5.5, dpi = 200)
+ggplot2::ggsave(
+  file.path(paths$out, "crosstab.png"),
+  p2,
+  width = 11,
+  height = 5.5,
+  dpi = 200,
+  device = ragg::agg_png
+)
 
 message("wrote ", paths$out)

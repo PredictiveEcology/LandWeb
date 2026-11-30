@@ -427,15 +427,15 @@ sa_key <- function(ncol = 3L) {
 ggsave(file.path(outDir, "studyAreaGroups.png"),
        patchwork::wrap_plots(sa_map(standalone = TRUE), sa_key(), ncol = 1,
                              heights = grid::unit(c(1, 1.35), c("null", "in"))),
-       width = 10, height = 10.5, dpi = 200, bg = "white")
+       width = 10, height = 10.5, dpi = 200, bg = "white", device = ragg::agg_png)
 ggsave(file.path(outDir, "studyAreaGroups_report.png"), sa_map(standalone = FALSE),
-       width = 7, height = 7.5, dpi = 200, bg = "white")
+       width = 7, height = 7.5, dpi = 200, bg = "white", device = ragg::agg_png)
 ## Paginated: 3 pages of 6 panels. One 18-panel plate shrinks each map (and its tenure labels)
 ## past legibility; 6 to a page keeps them readable and matches how the NRV figure sets paginate.
 nFacetPages <- ceiling(nrow(tab) / 6L)
 for (pg in seq_len(nFacetPages)) {
   ggsave(sprintf("%s/studyAreaGroups_facets_p%d.png", outDir, pg), sa_facets(page = pg),
-         width = 11, height = 8, dpi = 200, bg = "white")
+         width = 11, height = 8, dpi = 200, bg = "white", device = ragg::agg_png)
 }
 
 ## ---- guard: geometry must not have silently shrunk ---------------------------------------------

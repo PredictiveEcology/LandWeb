@@ -118,7 +118,7 @@ gg_lthfc <- ggplot2::ggplot() +
   ggplot2::ylab("Latitude")
 
 f_gg_lthfc <- file.path(maps_dir, "landweb_lthfc.png")
-ggplot2::ggsave(f_gg_lthfc, gg_lthfc, width = 16, height = 12)
+ggplot2::ggsave(f_gg_lthfc, gg_lthfc, width = 16, height = 12, device = ragg::agg_png)
 
 ## ----------------------------------------------------------------------------
 
@@ -146,7 +146,7 @@ gg_provs <- ggplot2::ggplot() +
   ggplot2::ggtitle("LandWeb study area")
 
 f_gg_provs <- file.path(maps_dir, "landweb_provinces.png")
-ggplot2::ggsave(f_gg_provs, gg_provs, width = 16, height = 12)
+ggplot2::ggsave(f_gg_provs, gg_provs, width = 16, height = 12, device = ragg::agg_png)
 
 ## ----------------------------------------------------------------------------
 
@@ -174,7 +174,7 @@ gg_caribou <- ggplot2::ggplot() +
   ggplot2::ggtitle("Caribou ranges within the LandWeb study area")
 
 f_gg_caribou <- file.path(maps_dir, "landweb_caribou_ranges.png")
-ggplot2::ggsave(f_gg_caribou, gg_caribou, width = 16, height = 12)
+ggplot2::ggsave(f_gg_caribou, gg_caribou, width = 16, height = 12, device = ragg::agg_png)
 
 ## ----------------------------------------------------------------------------
 
@@ -258,7 +258,7 @@ gg_ecozones <- ggplot2::ggplot() +
   ggplot2::ggtitle("Ecozones within the LandWeb study area")
 
 f_gg_ecozones <- file.path(maps_dir, "landweb_ecozones.png")
-ggplot2::ggsave(f_gg_ecozones, gg_ecozones, width = 16, height = 12)
+ggplot2::ggsave(f_gg_ecozones, gg_ecozones, width = 16, height = 12, device = ragg::agg_png)
 
 ## FMA - dispersal parameterizations ------------------------------------------
 
@@ -355,7 +355,7 @@ gg_fmas <- ggplot2::ggplot() +
   )
 
 f_gg_fmas <- file.path(maps_dir, "landweb_fma_aspen_dispersal.png")
-ggplot2::ggsave(f_gg_fmas, gg_fmas, width = 16, height = 12)
+ggplot2::ggsave(f_gg_fmas, gg_fmas, width = 16, height = 12, device = ragg::agg_png)
 
 ## upload to Google Drive -----------------------------------------------------
 
