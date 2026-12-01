@@ -920,6 +920,10 @@ study_area_targets <- function(sa) {
           reuseAggregates = isTRUE(as.logical(Sys.getenv("LANDWEB_REUSE_NRV_AGGREGATES", "FALSE"))),
           ## hard cap on parallel plot-render workers (RAM-aware below it); env-overridable per run.
           plotWorkers = as.integer(Sys.getenv("LANDWEB_PLOT_WORKERS", "8")),
+          ## local workers computing each reporting layer's replicates in parallel: 25 divides the 50
+          ## reps into 2 full waves. A worker peaks near 3.5 GB on the largest layers (2026-12-01
+          ## measurement), so slots x (25 x 3.5 + 5) GB must fit each node's cap (_hosts.R).
+          nrvWorkers = as.integer(Sys.getenv("LANDWEB_NRV_WORKERS", "25")),
           reps = seq_len(local$n_reps),
           simTimes = c(0, local$sim_end),
           ## "am" = stand-age time-series animation (GIF via gifski; no ImageMagick). Full set by
