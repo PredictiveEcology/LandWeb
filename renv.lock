@@ -1893,14 +1893,14 @@
     },
     "fireregimetools": {
       "Package": "fireregimetools",
-      "Version": "0.1.2",
+      "Version": "0.1.2.9001",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "fireregimetools",
       "RemoteRef": "main",
-      "RemoteSha": "6f03becbb94f27fc5de9b61a7cf6c099031ffcc5",
+      "RemoteSha": "558685d0bb9469f70b556a55efc732aae5730011",
       "Requirements": [
         "R",
         "arrow",
@@ -1914,7 +1914,7 @@
         "tidyterra",
         "utils"
       ],
-      "Hash": "0502d1e7d7d4b0763858030256f379fa"
+      "Hash": "ae6c6e1331f501a3533d150fe8b38c59"
     },
     "fontawesome": {
       "Package": "fontawesome",
