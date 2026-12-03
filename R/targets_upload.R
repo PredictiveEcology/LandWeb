@@ -68,6 +68,10 @@ landweb_upload_mode <- function(x = getOption("landweb.upload", "FALSE")) {
   )
 }
 
+## processes each study area's files are sent from (drive_sync(workers =)): Drive answers each file in
+## ~3 s, so one process would take ~2 days for the ~63,000 files of 18 areas
+upload_workers <- 8L
+
 #' Upload targets for one study-area group
 #'
 #' @param sa Study-area group name.
@@ -101,7 +105,8 @@ upload_targets_sa <- function(sa, dry_run, n_reps, sim_end, folder = landweb_dri
         root = .(bundle_dir),
         folder = .(folder),
         path = .(sa),
-        dry_run = .(isTRUE(dry_run))
+        dry_run = .(isTRUE(dry_run)),
+        workers = .(upload_workers)
       )),
       deployment = "main"
     )

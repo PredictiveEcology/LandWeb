@@ -196,6 +196,10 @@ drive_list_tree <- function(folder, dirs, api) {
 #'   (for a destination that must already exist).
 #' @param api Drive functions; see [drive_api_googledrive()].
 #' @param account_pattern Regular expression the logged-in account must match.
+#' @param workers Number of processes the files are sent from. Folders are created first, in this
+#'   process; with `workers > 1` (on Unix) the files are then sent from that many forked processes,
+#'   after `api$before_fork()`. Every file is attempted; if any failed, the sync then stops, naming
+#'   the first. Drive answers each file in about 3 s, so one process sends ~1,200 files an hour.
 #'
 #' @return The plan from [drive_sync_plan()] with the Drive id of every item, a `local` column (the
 #'   file), `dry_run`, and `time` (when the sync finished).
@@ -207,7 +211,8 @@ drive_sync <- function(
   dry_run = TRUE,
   create_folders = TRUE,
   api = drive_api_googledrive(),
-  account_pattern = "[.]iam[.]gserviceaccount[.]com$"
+  account_pattern = "[.]iam[.]gserviceaccount[.]com$",
+  workers = 1L
 ) {
   files <- as.character(files)
   missing <- files[!file.exists(files) | dir.exists(files)]
@@ -242,10 +247,10 @@ drive_sync <- function(
 
   if (!isTRUE(dry_run)) {
     ids <- c("." = folder)
-    for (i in seq_len(nrow(plan))) {
+    write_item <- function(i) {
       parent <- ids[[parent_key(dirname_drive(plan$path[[i]]))]]
       name <- basename(plan$path[[i]])
-      plan$drive_id[[i]] <- switch(
+      switch(
         plan$action[[i]],
         exists = plan$drive_id[[i]],
         skip = plan$drive_id[[i]],
@@ -259,10 +264,20 @@ drive_sync <- function(
         ),
         update = api$retry(function() api$update(plan$drive_id[[i]], plan$local[[i]]))
       )
-      if (plan$type[[i]] == "folder") {
-        ids[[parent_key(plan$path[[i]])]] <- plan$drive_id[[i]]
-      }
     }
+    ## folders first, top down (the plan lists a folder before the folders inside it): a file
+    ## needs its folder's id
+    for (i in which(plan$type == "folder")) {
+      plan$drive_id[[i]] <- write_item(i)
+      ids[[parent_key(plan$path[[i]])]] <- plan$drive_id[[i]]
+    }
+    is_file <- which(plan$type == "file")
+    sends <- is_file[plan$action[is_file] %in% c("upload", "update")]
+    workers <- if (.Platform$OS.type == "unix") min(as.integer(workers), length(sends)) else 1L
+    if (workers > 1L) {
+      api$before_fork()
+    }
+    plan$drive_id[is_file] <- drive_map(is_file, write_item, plan$path[is_file], workers)
   }
   plan$dry_run <- rep(isTRUE(dry_run), nrow(plan))
   plan$time <- rep(Sys.time(), nrow(plan))
@@ -295,7 +310,9 @@ drive_check_service_account <- function(email, pattern = "[.]iam[.]gserviceaccou
 #' `workflowtools::drive_ls_folder()`, which works for an account shared into a shared drive without
 #' being a member of it) as a data frame of `name`, `id`, `md5`, `mime_type`; `mkdir(name, parent)`,
 #' `upload(file, parent, name)` and `update(id, file)` return the item's Drive id; `retry(fn)` runs
-#' `fn()` with `workflowtools::with_retry()`.
+#' `fn()` with `workflowtools::with_retry()`; `before_fork()` drops the open connections to Google's
+#' API hosts (httr keeps one per host), so that forked processes each open their own rather than
+#' sharing one socket.
 #'
 #' @param key Path to the service-account key; by default `GOOGLEDRIVE_AUTH`, which `.Rprofile`
 #'   sets from `LandWeb.Renviron`.
@@ -333,8 +350,53 @@ drive_api_googledrive <- function(key = Sys.getenv("GOOGLEDRIVE_AUTH")) {
     update = function(id, file) {
       as.character(googledrive::drive_update(googledrive::as_id(id), media = file)$id)
     },
-    retry = function(fn) workflowtools::with_retry(fn, times = 3L, wait = 10)
+    retry = function(fn) workflowtools::with_retry(fn, times = 3L, wait = 10),
+    before_fork = function() {
+      for (host in c("https://www.googleapis.com", "https://oauth2.googleapis.com")) {
+        httr::handle_reset(host)
+      }
+      invisible(TRUE)
+    }
   )
+}
+
+## The value of `fun(i)` for each `i` in `index` (character ids), from `workers` forked processes
+## when `workers > 1`. Every element is attempted; then any failure stops, naming the first by its
+## `labels` entry and counting the rest. A process that died without a result counts as a failure.
+drive_map <- function(index, fun, labels, workers = 1L) {
+  if (workers <= 1L) {
+    return(vapply(index, function(i) as.character(fun(i)), character(1)))
+  }
+  out <- parallel::mclapply(
+    seq_along(index),
+    function(k) {
+      tryCatch(
+        as.character(fun(index[[k]])),
+        error = function(e) simpleError(paste0(labels[[k]], ": ", conditionMessage(e)))
+      )
+    },
+    mc.cores = workers,
+    mc.preschedule = TRUE
+  )
+  failed <- vapply(out, function(o) !is.character(o) || length(o) != 1L, logical(1))
+  if (any(failed)) {
+    first <- out[[which(failed)[1L]]]
+    why <- if (inherits(first, "error")) {
+      conditionMessage(first)
+    } else {
+      paste0(labels[[which(failed)[1L]]], ": its process ended without a result")
+    }
+    stop(
+      sprintf(
+        "drive_sync(): %d of %d files failed; the first: %s",
+        sum(failed),
+        length(index),
+        why
+      ),
+      call. = FALSE
+    )
+  }
+  unlist(out, use.names = FALSE)
 }
 
 ## A dribble as the data frame drive_sync_plan() reads.

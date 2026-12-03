@@ -77,9 +77,43 @@ fake_drive <- function(user = sa_email, lose_first_upload = FALSE) {
         }
       }
       stop(res)
+    },
+    before_fork = function() {
+      log("before_fork")
+      invisible(TRUE)
     }
   )
   list(api = api, state = state)
+}
+
+## An empty Drive whose writes are logged to a file, so that uploads made in forked processes are
+## seen: ids are paths below "DEST", and each upload logs "<pid>\t<parent>\t<name>". An upload of
+## `fail` stops.
+disk_drive <- function(env = parent.frame(), fail = character()) {
+  log <- file.path(withr::local_tempdir(.local_envir = env), "calls.log")
+  note <- function(...) cat(paste(..., sep = "\t"), "\n", file = log, append = TRUE, sep = "")
+  api <- list(
+    login = function() invisible(TRUE),
+    user = function() sa_email,
+    ls = function(id) {
+      data.frame(name = character(), id = character(), md5 = character(), mime_type = character())
+    },
+    mkdir = function(name, parent) paste(parent, name, sep = "/"),
+    upload = function(file, parent, name) {
+      if (name %in% fail) {
+        stop("upload refused")
+      }
+      note(Sys.getpid(), parent, name)
+      paste(parent, name, sep = "/")
+    },
+    update = function(id, file) id,
+    retry = function(fn) fn(),
+    before_fork = function() note("before_fork")
+  )
+  list(api = api, log = log)
+}
+read_calls <- function(log) {
+  utils::read.delim(log, header = FALSE, col.names = c("pid", "parent", "name"), fill = TRUE)
 }
 
 ## files under a temporary root: 05-X.pdf, figures/a.png and figures/lm/b.png
@@ -238,6 +272,47 @@ test_that("a changed file is updated in place and a file gone locally stays on D
     fd$state$items$md5[fd$state$items$name == "a.png"],
     unname(tools::md5sum(file.path(dir, "figures", "a.png")))
   )
+})
+
+test_that("with workers, files are uploaded from several processes, each once, into its folder", {
+  skip_on_os("windows")
+  dir <- local_bundle()
+  files <- c(bundle_files(dir), file.path(dir, "figures", c("c.png", "d.png")))
+  writeLines("c", files[4])
+  writeLines("d", files[5])
+  dd <- disk_drive()
+  plan <- drive_sync(files, dir, "DEST", path = "X", dry_run = FALSE, api = dd$api, workers = 2L)
+  expect_identical(plan$drive_id, paste("DEST", plan$path, sep = "/"))
+  calls <- read_calls(dd$log)
+  ## the Drive connections are reset before the first fork
+  expect_identical(calls$pid[1], "before_fork")
+  up <- calls[-1, ]
+  expect_setequal(
+    paste(up$parent, up$name, sep = "/"),
+    paste0("DEST/", plan$path[plan$type == "file"])
+  )
+  expect_false(anyDuplicated(up$name) > 0)
+  expect_identical(length(unique(up$pid)), 2L)
+  expect_false(as.character(Sys.getpid()) %in% up$pid)
+})
+
+test_that("with workers, a failed upload stops the sync after the others, naming it", {
+  skip_on_os("windows")
+  dir <- local_bundle()
+  dd <- disk_drive(fail = "a.png")
+  expect_error(
+    drive_sync(bundle_files(dir), dir, "DEST", dry_run = FALSE, api = dd$api, workers = 2L),
+    "1 of 3 files failed; the first: figures/a.png: upload refused"
+  )
+  expect_setequal(read_calls(dd$log)$name[-1], c("05-X.pdf", "b.png"))
+})
+
+test_that("one worker uploads in this process, without resetting the connections", {
+  dir <- local_bundle()
+  fd <- fake_drive()
+  plan <- drive_sync(bundle_files(dir), dir, "DEST", dry_run = FALSE, api = fd$api, workers = 1L)
+  expect_false("before_fork" %in% fd$state$calls)
+  expect_identical(sum(fd$state$calls == "upload"), 3L)
 })
 
 test_that("a retried upload whose first attempt reached Drive leaves one copy", {

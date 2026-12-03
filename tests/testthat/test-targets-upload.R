@@ -61,6 +61,13 @@ test_that("dry and TRUE differ only in the uploads' dry_run, so the bundles are 
   expect_match(command_of(real$upload_reports), "dry_run = FALSE", fixed = TRUE)
 })
 
+test_that("a study area's files are sent from 8 processes, the 7 report PDFs from one", {
+  tl <- flat(upload_targets("TRUE", "X", extended = TRUE, n_reps = 50L, sim_end = 1000L))
+  names(tl) <- vapply(tl, name_of, character(1))
+  expect_match(command_of(tl$upload_X), "workers = 8L", fixed = TRUE)
+  expect_no_match(command_of(tl$upload_reports), "workers", fixed = TRUE)
+})
+
 test_that("each uploaded report is a _pub target the extended-analyses gate defines", {
   defined <- unlist(lapply(
     file.path(root, "R", c("targets_extended_analyses.R", "targets_report04.R")),
