@@ -9,8 +9,8 @@ source(file.path(root, "R", "drive_sync.R"), local = TRUE)
 folder_mime <- "application/vnd.google-apps.folder"
 
 ## A Drive in memory holding the destination folder "DEST". `api` has the functions
-## workflowtools::drive_sync() calls; `state$calls` names every call made; Drive reports `user` as
-## the logged-in account.
+## workflowtools::drive_sync() calls; items are stored under the ids it fetches with new_ids();
+## `state$calls` names every call made; Drive reports `user` as the logged-in account.
 fake_drive <- function(user = "landweb@landweb-343704.iam.gserviceaccount.com") {
   state <- new.env()
   state$items <- data.frame(
@@ -21,8 +21,8 @@ fake_drive <- function(user = "landweb@landweb-343704.iam.gserviceaccount.com") 
     mime_type = folder_mime
   )
   state$calls <- character()
-  add <- function(parent, name, md5, mime_type) {
-    id <- sprintf("id%03d", nrow(state$items))
+  state$g <- 0L
+  add <- function(parent, name, md5, mime_type, id) {
     state$items <- rbind(
       state$items,
       data.frame(id = id, parent = parent, name = name, md5 = md5, mime_type = mime_type)
@@ -40,13 +40,13 @@ fake_drive <- function(user = "landweb@landweb-343704.iam.gserviceaccount.com") 
       log("ls")
       state$items[state$items$parent %in% id, c("name", "id", "md5", "mime_type")]
     },
-    mkdir = function(name, parent) {
+    mkdir = function(name, parent, id) {
       log("mkdir")
-      add(parent, name, NA_character_, folder_mime)
+      add(parent, name, NA_character_, folder_mime, id)
     },
-    upload = function(file, parent, name) {
+    upload = function(file, parent, name, id) {
       log("upload")
-      add(parent, name, unname(tools::md5sum(file)), "application/octet-stream")
+      add(parent, name, unname(tools::md5sum(file)), "application/octet-stream", id)
     },
     update = function(id, file) {
       log("update")
@@ -54,7 +54,12 @@ fake_drive <- function(user = "landweb@landweb-343704.iam.gserviceaccount.com") 
       id
     },
     retry = function(fn) fn(),
-    before_fork = function() invisible(TRUE)
+    new_ids = function(n) {
+      ids <- sprintf("gen%03d", state$g + seq_len(n))
+      state$g <- state$g + as.integer(n)
+      ids
+    },
+    in_fork = function() invisible(TRUE)
   )
   list(api = api, state = state)
 }
@@ -79,7 +84,7 @@ test_that("without GOOGLEDRIVE_AUTH nothing is sent, and the error says what to 
 })
 
 test_that("the key in GOOGLEDRIVE_AUTH is the one the real Drive functions log in with", {
-  skip_if_not_installed("workflowtools", "0.0.23.9000")
+  skip_if_not_installed("workflowtools", "0.0.23.9001")
   fd <- fake_drive()
   seen <- new.env()
   local_mocked_bindings(
@@ -97,7 +102,7 @@ test_that("the key in GOOGLEDRIVE_AUTH is the one the real Drive functions log i
 })
 
 test_that("a login that is not a service account is refused before anything is listed or sent", {
-  skip_if_not_installed("workflowtools", "0.0.23.9000")
+  skip_if_not_installed("workflowtools", "0.0.23.9001")
   fd <- fake_drive(user = "someone@example.org")
   dir <- local_bundle()
   expect_error(
@@ -108,7 +113,7 @@ test_that("a login that is not a service account is refused before anything is l
 })
 
 test_that("as the service account, files are sent once and skipped when unchanged", {
-  skip_if_not_installed("workflowtools", "0.0.23.9000")
+  skip_if_not_installed("workflowtools", "0.0.23.9001")
   fd <- fake_drive()
   dir <- local_bundle()
   first <- landweb_drive_sync(

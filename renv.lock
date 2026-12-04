@@ -5495,14 +5495,14 @@
     },
     "workflowtools": {
       "Package": "workflowtools",
-      "Version": "0.0.23.9000",
+      "Version": "0.0.23.9001",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "workflowtools",
       "RemoteRef": "main",
-      "RemoteSha": "25fcd163bce4a685f4f5ccb6eebd0cb27dd112ed",
+      "RemoteSha": "125fd0c492b37765984af7a872222aad785f67d7",
       "Requirements": [
         "R",
         "archive",
@@ -5530,7 +5530,7 @@
         "usethis",
         "utils"
       ],
-      "Hash": "6323332e0fa77574b844ecdf2a8bdbca"
+      "Hash": "46da2217476eb8b8fc2c429f55cf86ab"
     },
     "xfun": {
       "Package": "xfun",
