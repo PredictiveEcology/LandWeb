@@ -4,7 +4,8 @@ name: tests
 ## job skips renv: restoring LandWeb's full lockfile (the spatial stack and many GitHub packages) would
 ## be a cold build of hours for six CRAN packages. The upload tests use a fake Drive, so they need no
 ## googledrive. A test that needs the project's own packages or the spatial stack skips here (report
-## 04's LandWebUtils and terra checks run on the compute nodes), or needs a setup-renv job.
+## 04's LandWebUtils and terra checks, and the upload tests that run workflowtools' Drive sync, run on
+## the compute nodes), or needs a setup-renv job.
 on:
   push:
     branches: [main, development]

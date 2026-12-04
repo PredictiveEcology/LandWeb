@@ -5495,14 +5495,14 @@
     },
     "workflowtools": {
       "Package": "workflowtools",
-      "Version": "0.0.23",
+      "Version": "0.0.23.9000",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "workflowtools",
       "RemoteRef": "main",
-      "RemoteSha": "2993aeb0c7e1a769b5790d029ee7d342353183ce",
+      "RemoteSha": "25fcd163bce4a685f4f5ccb6eebd0cb27dd112ed",
       "Requirements": [
         "R",
         "archive",
@@ -5511,12 +5511,13 @@
         "details",
         "dplyr",
         "fs",
-        "furrr",
+        "gargle",
         "glue",
         "googledrive",
         "httr",
         "jsonlite",
         "lifecycle",
+        "parallel",
         "purrr",
         "remotes",
         "rprojroot",
@@ -5525,10 +5526,11 @@
         "stats",
         "tibble",
         "tidyr",
+        "tools",
         "usethis",
         "utils"
       ],
-      "Hash": "a904ab8b1581e8827c9b4e229fa50c3b"
+      "Hash": "6323332e0fa77574b844ecdf2a8bdbca"
     },
     "xfun": {
       "Package": "xfun",

@@ -61,6 +61,17 @@ test_that("dry and TRUE differ only in the uploads' dry_run, so the bundles are 
   expect_match(command_of(real$upload_reports), "dry_run = FALSE", fixed = TRUE)
 })
 
+test_that("every upload logs in as the service account, through landweb_drive_sync()", {
+  tl <- flat(upload_targets("TRUE", "X", extended = TRUE, n_reps = 50L, sim_end = 1000L))
+  names(tl) <- vapply(tl, name_of, character(1))
+  for (t in tl[c("upload_X", "upload_reports")]) {
+    calls <- all.names(t$command$expr)
+    expect_true("landweb_drive_sync" %in% calls)
+    ## workflowtools::drive_sync() on its own uses whatever login googledrive has
+    expect_false("drive_sync" %in% calls)
+  }
+})
+
 test_that("a study area's files are sent from 8 processes, the 7 report PDFs from one", {
   tl <- flat(upload_targets("TRUE", "X", extended = TRUE, n_reps = 50L, sim_end = 1000L))
   names(tl) <- vapply(tl, name_of, character(1))

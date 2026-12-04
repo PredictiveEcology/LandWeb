@@ -14,12 +14,13 @@
 ##                      exactly the files to send (report 05, figures loose and zipped, the
 ##                      stand-age animation, tables, burn summaries, RUN_INFO.md). On a worker;
 ##                      format = "file".
-##   upload_<sa>        drive_sync() (R/drive_sync.R) of the bundle to v3/<sa>/, updated in place.
-##                      On the main process (deployment = "main"), so uploads run one at a time.
+##   upload_<sa>        landweb_drive_sync() (R/drive_sync.R) of the bundle to v3/<sa>/, updated
+##                      in place. On the main process (deployment = "main"), so uploads run one
+##                      at a time.
 ##                      Returns a manifest: each file's action, md5 and Drive id.
 ## Domain-wide, only when the extended analyses are on too (their PDFs exist only then):
-##   upload_reports     drive_sync() of the domain-wide report PDFs (reports/pdf/) to the top-level
-##                      _REPORTS/ folder, which must already exist.
+##   upload_reports     landweb_drive_sync() of the domain-wide report PDFs (reports/pdf/) to the
+##                      top-level _REPORTS/ folder, which must already exist.
 ##
 ## Run them on their own, on a finished run, so an upload never starts a rebuild of the summaries:
 ## tar_make(names = tidyselect::starts_with("upload"), shortcut = TRUE). A file deleted on Drive by
@@ -68,8 +69,8 @@ landweb_upload_mode <- function(x = getOption("landweb.upload", "FALSE")) {
   )
 }
 
-## processes each study area's files are sent from (drive_sync(workers =)): Drive answers each file in
-## ~3 s, so one process would take ~2 days for the ~63,000 files of 18 areas
+## processes each study area's files are sent from (workflowtools::drive_sync(workers =)): Drive
+## answers each file in ~3 s, so one process would take ~2 days for the ~63,000 files of 18 areas
 upload_workers <- 8L
 
 #' Upload targets for one study-area group
@@ -100,7 +101,7 @@ upload_targets_sa <- function(sa, dry_run, n_reps, sim_end, folder = landweb_dri
     ),
     targets::tar_target_raw(
       paste0("upload_", sa),
-      bquote(drive_sync(
+      bquote(landweb_drive_sync(
         files = .(as.name(bundle)),
         root = .(bundle_dir),
         folder = .(folder),
@@ -129,7 +130,7 @@ upload_reports_target <- function(
 ) {
   targets::tar_target_raw(
     "upload_reports",
-    bquote(drive_sync(
+    bquote(landweb_drive_sync(
       files = .(as.call(c(as.name("c"), lapply(reports, as.name)))),
       root = "reports/pdf",
       folder = .(folder),
