@@ -185,6 +185,14 @@ The runs made from September 2019 on saved them one class lower, at 3, 2 and 3, 
 The pine and deciduous groups had tolerance 1 in all these v2 runs, as pines, aspen and balsam poplar have in v3; paper birch has 2 where v3 simulates it on its own.
 Douglas-fir had 3 in the Spray Lake run, as it has in v3.
 
+**Shade thresholds.** The shade beneath a canopy is graded in classes from 0 to 5 by the site's relative biomass, its biomass as a share of the most the site can hold, and each class from 1 to 5 begins at a threshold.
+The v3 main simulation uses the thresholds of the LANDIS-II Biomass Succession test inputs (versions 5.0 and 7.0): 0.25, 0.45, 0.56, 0.70 and 0.90.
+The v2 runs from 2019 saved 0.2, 0.4, 0.5, 0.7 and 0.9, and the v2 code from 2020 on set 0.15, 0.25, 0.35, 0.45 and 0.55.
+In 2025 `LandR` made these lower values its default, lowering the thresholds of classes 3 to 5 to help conifers establish under broadleaf and old shade-tolerant stands.
+With the light requirements v3 uses, a conifer of shade tolerance 3 (fir and black spruce) can establish beneath a canopy up to shade class 2: where the site holds less than 0.56 of its maximum biomass with the LANDIS-II thresholds, but less than 0.35 with the lower ones.
+The lower thresholds therefore restrict these conifers to more open stands, the opposite of their purpose.
+The LANDIS-II values were adopted in November 2026, after tests of conifer establishment between fires in two study areas.
+
 **Establishment probability.** Regeneration from cones or from seed must also pass a random draw against the species' establishment probability in the pixel's stratum, which data preparation estimates from how often the species is present in that stratum in the current-condition forest data.
 Resprouting does not depend on it.
 Data preparation also multiplies each species' establishment probability by one minus half its resprouting probability, because part of a resprouting species' presence in the forest data is credited to resprouting rather than to seed.
