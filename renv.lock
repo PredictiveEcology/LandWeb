@@ -671,14 +671,14 @@
     },
     "SpaDES.docs": {
       "Package": "SpaDES.docs",
-      "Version": "0.6.4",
+      "Version": "0.6.7",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "PredictiveEcology",
       "RemoteRepo": "SpaDES.docs",
-      "RemoteRef": "v0.6.4",
-      "RemoteSha": "496ba5c79a44dafe2e1dd4f623ad735b064d4637",
+      "RemoteRef": "main",
+      "RemoteSha": "63a858cbf21f4ae0f1a510752fbb7c611c93ba11",
       "Requirements": [
         "R",
         "Require",
@@ -690,7 +690,7 @@
         "utils",
         "yaml"
       ],
-      "Hash": "e17135689eb76bc70855648e6a93839d"
+      "Hash": "cea771522d49ec23009ef276cc90f996"
     },
     "SpaDES.targets": {
       "Package": "SpaDES.targets",
