@@ -91,17 +91,16 @@ last_tag <- tryCatch(
   error = function(e) NA_character_
 )
 
-## autocorrelation of the simulated landscapes (outputs/_extended_analyses/nrv_autocorrelation/)
+## autocorrelation of the simulated landscapes, from the yearly series of every replicate
+## (scripts/nrv_autocorrelation.R); a summary without its columns counts as missing
 ac_dir <- "outputs/_extended_analyses/nrv_autocorrelation"
 ac_csv <- .find(file.path(ac_dir, "summary.csv"))
 ac <- if (!is.na(ac_csv)) fread(ac_csv) else NULL
-ac_png <- if (!is.na(.find(ac_dir))) {
-  list.files(.find(ac_dir), "[.]png$", full.names = TRUE)[1]
-} else {
-  NA_character_
+if (!is.null(ac) && !"binding_per_rep" %in% names(ac)) {
+  ac <- NULL
 }
-## the effective-snapshot column, matched by name so the section reads the file as written
-ac_eff <- if (!is.null(ac)) grep("effective", names(ac), ignore.case = TRUE, value = TRUE)[1] else NA
+ac_series_csv <- .find(file.path(ac_dir, "series.csv"))
+ac_series <- if (!is.null(ac) && !is.na(ac_series_csv)) fread(ac_series_csv)[major == TRUE] else NULL
 
 ## percentile stability as replicates are added (scripts/nrv_percentile_stability.R)
 ps_csv <- .find("outputs/_extended_analyses/nrv_percentile_stability/summary.csv")
@@ -332,49 +331,78 @@ How the v2 reports described their sampling, and how that compares with v3, is i
 | Gap | Fix | Status |
 |:----------------------------------|:----------------------------------|:--------------|
 | Whether the sampled years are free of trends has been judged from plots. | A trend test over the sampled years, written for NRV_summary, applied at the next module update. | In progress |
-| Successive landscapes within a replicate are not independent. | Measured here (@sec-autocorr); measured directly from yearly series at the next full rebuild. | In progress |
+| Successive landscapes within a replicate are not independent. | Measured from the yearly series of every replicate (@sec-autocorr). | `r if (is.null(ac)) "In progress" else "Done (this report)"` |
 | Whether `r fmt(n_reps)` replicates are enough had not been tested. | Measured here (@sec-replicates). | `r if (is.null(ps)) "In progress" else "Done (this report)"` |
 | The NRV tables carry a 95% interval of the mean, which is not the range and assumes independent landscapes. | Say so in the module documentation, and never report it as the range. | Open |
 
 ### Independence of successive landscapes {#sec-autocorr}
 
 Two landscapes `r fmt(interval)` years apart in one replicate share much of their forest, so they carry less information than two independent landscapes.
-The analysis measures how quickly that resemblance fades and converts the `r fmt(n_snap)` landscapes into an equivalent number of independent ones (Appendix C).
-It uses the yearly maps saved for years 601 to 650 and the snapshots from year `r yr(period[1])` to `r yr(period[2])`, because the current runs did not record yearly series; the full check runs at the next rebuild.
+Each replicate records the landscape every simulated year: the shares of young and of old forest, the mean stand age, the total biomass, and the share of the forest each vegetation type leads.
+The analysis measures how quickly these series lose their resemblance over years `r yr(period[1])` to `r yr(period[2])`, and converts the `r fmt(n_snap)` sampled landscapes of each study-area group into an equivalent number of independent ones (Appendix C).
+A group's result is that of the series whose sampled landscapes are worth the fewest independent ones, among the landscape-wide series and the vegetation types that lead at least 5% of the forest.
 
 ```{r}
 #| label: ac-text
 #| output: asis
 if (is.null(ac)) {
   cat("*Pending: the autocorrelation analysis has not yet written its results (`", ac_dir, "/summary.csv`).*\n", sep = "")
-} else if (!is.na(ac_eff)) {
-  e <- ac[[ac_eff]]
-  cat(sprintf(
-    "Across the %d study-area groups, the %s simulated landscapes per reporting unit are worth between %s and %s independent ones (@tbl-autocorr).\n",
-    nrow(ac), fmt(n_snap), fmt(round(min(e, na.rm = TRUE))), fmt(round(max(e, na.rm = TRUE)))
-  ))
 } else {
-  cat("The results for each study-area group are in @tbl-autocorr.\n")
+  pr <- ac$binding_per_rep
+  cat(
+    sprintf(
+      "Across the %d study-area groups, the %s sampled landscapes are worth between %s and %s independent ones: %.1f to %.1f per replicate, of %s snapshots (@tbl-autocorr, @fig-autocorr).",
+      nrow(ac), fmt(n_snap), fmt(round(min(ac$binding_effective))), fmt(round(max(ac$binding_effective))),
+      min(pr), max(pr), fmt(n_per_rep)
+    ),
+    sprintf(
+      "In the binding series, landscapes %s years apart correlate at r = %.2f to %.2f, and the slowest series have autocorrelation times of %s to %s years.",
+      fmt(interval), min(ac$binding_r), max(ac$binding_r), fmt(round(min(ac$slowest_tau))), fmt(round(max(ac$slowest_tau)))
+    ),
+    if (max(pr) < 2) {
+      "The snapshots of one replicate are worth fewer than two independent landscapes, so the independent sample comes mostly from the number of replicates."
+    },
+    "",
+    sep = "\n"
+  )
 }
 ```
 
 ```{r}
 #| label: tbl-autocorr
-#| tbl-cap: "Autocorrelation of the simulated landscapes, by study-area group: the series that decorrelates slowest, its lag-1 autocorrelation (phi) and decorrelation time (tau, years), the correlation r of landscapes one sampling interval apart, the equivalent number of independent landscapes, the replicates needed for 50 and 100 of them, and the spacing at which r falls below 0.1. Column names are those of the analysis output."
+#| tbl-cap: "Autocorrelation of the simulated landscapes over the NRV years, by study-area group: the binding series (the one whose sampled landscapes are worth the fewest independent ones), its share of the forest (vegetation types only), its autocorrelation time tau (years), the correlation r of its landscapes one sampling interval apart, the independent landscapes the sampled ones are worth in all and per replicate, and the replicates needed for 100 independent landscapes; last, the longest autocorrelation time of any of the group's series."
 if (!is.null(ac)) {
-  num <- names(ac)[vapply(ac, is.numeric, logical(1))]
-  out <- copy(ac)
-  out[, (num) := lapply(.SD, function(v) round(v, 2)), .SDcols = num]
+  out <- ac[, .(
+    `Study-area group` = study_area,
+    `Binding series` = binding_series,
+    Share = fifelse(is.na(binding_share), "", sprintf("%.2f", binding_share)),
+    tau = round(binding_tau),
+    r = round(binding_r, 2),
+    Independent = round(binding_effective),
+    `Per replicate` = round(binding_per_rep, 1),
+    `Replicates for 100` = binding_reps_for_100,
+    `Longest tau` = round(slowest_tau)
+  )]
   kbl(out, booktabs = TRUE, longtable = TRUE) |>
-    kable_styling(latex_options = c("repeat_header", "scale_down"), font_size = 7)
+    kable_styling(latex_options = "repeat_header", font_size = 7)
 }
 ```
 
 ```{r}
-#| label: autocorr-png
-#| fig-cap: "Autocorrelation of the simulated landscapes (figure written by the autocorrelation analysis)."
-#| out-width: "100%"
-if (!is.na(ac_png)) knitr::include_graphics(normalizePath(ac_png))
+#| label: fig-autocorr
+#| fig-cap: "Independent landscapes per replicate, by study-area group, for each series analysed (grey) and the binding series (black). The dashed line is the number of snapshots per replicate, which fully independent snapshots would reach."
+#| fig-height: 4.5
+if (!is.null(ac_series)) {
+  d <- copy(ac_series)
+  d[, binding := per_rep_finite == min(per_rep_finite), by = study_area]
+  ggplot(d, aes(x = per_rep_finite, y = study_area)) +
+    geom_point(colour = "grey65", size = 1.2) +
+    geom_point(data = d[binding == TRUE], colour = "black", size = 2) +
+    geom_vline(xintercept = n_per_rep, linetype = "dashed") +
+    scale_y_discrete(limits = rev) +
+    labs(x = "Independent landscapes per replicate", y = NULL) +
+    theme_bw()
+}
 ```
 
 ### Number of replicates {#sec-replicates}
@@ -528,11 +556,13 @@ LandWeb v3 runs one version of each uncertain input: the *Intermediate* of the t
 
 # Appendix C: Methods of the two analyses {.unnumbered}
 
-**Autocorrelation.** For each landscape series (for example the share of old forest), the lag-1 autocorrelation $\phi$ is the mean, over replicates, of the correlation between the series and itself one year later.
-An AR(1) process with that $\phi$ decorrelates over $\tau = (1 + \phi) / (1 - \phi)$ years.
-With $r$ the correlation of landscapes one sampling interval apart, $n$ landscapes are worth $n (1 - r) / (1 + r)$ independent ones.
-The study-area group's result is that of the series that decorrelates slowest.
-The method is NRV_summary's `autocorr` event (FOR-CAST/NRV_summary a955911); this report applies it to the yearly maps saved for years 601 to 650 and to the snapshots, and the full check (`recordAnnualSeries = TRUE`) runs at the next rebuild.
+**Autocorrelation.** With `recordAnnualSeries = TRUE` in `NRV_summary`, each replicate records, every simulated year, the shares of young and of old forest, the mean stand age, the total biomass, and the share of the forest each vegetation type leads.
+The `autocorr` event of `NRV_summary` (nrvtools `autocorr_summary()`) takes each series over the NRV years around the mean of all replicates and years, with the variance pooled over the replicates.
+The lag-1 autocorrelation $\phi$ gives the autocorrelation time of an AR(1) process, $\tau = (1 + \phi) / (1 - \phi)$ years.
+With $r$ the pooled correlation of landscapes one sampling interval apart, the $n$ snapshots of a replicate are worth $n / (1 + 2 \sum_{k=1}^{n-1} (1 - k/n)\, r^k)$ independent ones (nrvtools `ess_ar1()`), between 1 and $n$; the replicates are independent, so their values add.
+A study-area group's result is that of the series worth the fewest independent landscapes, among the landscape-wide series and the vegetation types that lead at least 5% of the forest on average over the NRV years.
+A series a few hundred years long biases the autocorrelation toward 0, so the true number of independent landscapes may be lower.
+The script is `scripts/nrv_autocorrelation.R`.
 
 **Replicates.** For each study-area group, the per-replicate values report 05 summarises are summarised again from subsets of $k$ of the `r fmt(n_reps)` replicates, with report 05's own function.
 For each $k$, all subsets are used when there are at most 200, and otherwise 200 drawn at random.

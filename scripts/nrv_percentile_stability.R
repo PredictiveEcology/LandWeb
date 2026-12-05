@@ -23,7 +23,8 @@ source("R/report_data.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 n_subsets <- if (length(args)) as.integer(args[[1L]]) else 200L
-ks <- c(3L, 5L, 8L, 10L, 12L, 14L)
+## replicate counts tried; those below the run's number of replicates are used
+ks <- c(3L, 5L, 8L, 10L, 15L, 20L, 30L, 40L)
 out_dir <- file.path("outputs", "_extended_analyses", "nrv_percentile_stability")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 

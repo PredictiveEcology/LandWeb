@@ -184,8 +184,8 @@ get_targets_extended_analyses <- function(local) {
 
     ## --- Report 07: best-practices alignment (PERFICT + NRV practice) ---
     ## Reads the autocorrelation and replicate analyses from outputs/_extended_analyses/ when present
-    ## (scripts/nrv_percentile_stability.R writes the latter) and says "pending" otherwise; neither is a
-    ## target, so re-render it after they change.
+    ## (scripts/nrv_autocorrelation.R and scripts/nrv_percentile_stability.R write them) and says
+    ## "pending" otherwise; neither is a target, so re-render it after they change.
     tarchetypes::tar_quarto(
       report_best_practices,
       path = "reports/07-best-practices.qmd",
