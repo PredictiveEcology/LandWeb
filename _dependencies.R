@@ -18,6 +18,7 @@ if (FALSE) {
   library(fireregimetools) ## used by `burnSummaries` via reqdPkgs
   library(ggforce) ## used by `NRV_summary` via reqdPkgs
   library(nrvtools) ## used by `NRV_summary` via reqdPkgs
+  library(openxlsx) ## used by the Biomass_core chapter of the manual (modules/ is not scanned)
   library(quarto) ## used to render reports/*.qmd
   library(tweenr) ## used by `ggforce`
 }

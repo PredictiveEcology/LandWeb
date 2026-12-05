@@ -244,6 +244,7 @@ Imports:
     nrvtools (== 0.5.2),
     numDeriv (== 2016.8-1.1),
     openssl (== 2.4.2),
+    openxlsx (== 4.2.9),
     otel (== 0.2.0),
     pak (== 0.11.1),
     pander (== 0.6.6),

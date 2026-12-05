@@ -3595,6 +3595,23 @@
       ],
       "Hash": "6994d1c3ea954f29de6aeca5da95c99d"
     },
+    "openxlsx": {
+      "Package": "openxlsx",
+      "Version": "4.2.9",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "R",
+        "Rcpp",
+        "grDevices",
+        "methods",
+        "stats",
+        "stringi",
+        "utils",
+        "zip"
+      ],
+      "Hash": "1c1dadea5109c1c3d92cc1967436a503"
+    },
     "otel": {
       "Package": "otel",
       "Version": "0.2.0",
