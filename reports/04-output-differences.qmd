@@ -621,10 +621,10 @@ The departures here are the simulations' own; whether today's forest is the righ
 :::
 
 ::: {.callout-important}
-## Draft for the authors: causes of the deciduous shift (pending)
+## Draft for the authors: causes of the deciduous shift
 
-Why version 3 simulates more deciduous-led forest than its current condition holds is under test (a regeneration test is running).
-This report does not yet attribute the shift to any cause; the authors will add the explanation when the test is done.
+The regeneration test is done, and the simulations now use LANDIS-II's minimum relative biomass thresholds for the five shade classes (0.25, 0.45, 0.56, 0.70 and 0.90 of maximum biomass).
+This report does not yet attribute the shift to any cause; the authors will add the explanation here.
 :::
 
 ## Old forest in large patches {#sec-patches}
