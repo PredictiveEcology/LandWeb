@@ -370,18 +370,18 @@ if (is.null(ac)) {
 
 ```{r}
 #| label: tbl-autocorr
-#| tbl-cap: "Autocorrelation of the simulated landscapes over the NRV years, by study-area group: the binding series (the one whose sampled landscapes are worth the fewest independent ones), its share of the forest (vegetation types only), its autocorrelation time tau (years), the correlation r of its landscapes one sampling interval apart, the independent landscapes the sampled ones are worth in all and per replicate, and the replicates needed for 100 independent landscapes; last, the longest autocorrelation time of any of the group's series."
+#| tbl-cap: "Autocorrelation of the simulated landscapes over the NRV years, by study-area group: the binding series (the one whose sampled landscapes are worth the fewest independent ones; for a vegetation type, the share of the forest it leads), that share averaged over the NRV years, its autocorrelation time tau (years), the correlation r of its landscapes one sampling interval apart, the independent landscapes the sampled ones are worth in all (Indep.) and per replicate, and the replicates needed for 100 independent landscapes; last, the longest autocorrelation time of any of the group's series (Max tau)."
 if (!is.null(ac)) {
   out <- ac[, .(
-    `Study-area group` = study_area,
-    `Binding series` = binding_series,
+    Group = study_area,
+    `Binding series` = sub("^Leading: ", "", binding_series),
     Share = fifelse(is.na(binding_share), "", sprintf("%.2f", binding_share)),
     tau = round(binding_tau),
     r = round(binding_r, 2),
-    Independent = round(binding_effective),
-    `Per replicate` = round(binding_per_rep, 1),
-    `Replicates for 100` = binding_reps_for_100,
-    `Longest tau` = round(slowest_tau)
+    Indep. = round(binding_effective),
+    `Per rep.` = round(binding_per_rep, 1),
+    `Reps for 100` = binding_reps_for_100,
+    `Max tau` = round(slowest_tau)
   )]
   kbl(out, booktabs = TRUE, longtable = TRUE) |>
     kable_styling(latex_options = "repeat_header", font_size = 7)
