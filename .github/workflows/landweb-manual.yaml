@@ -105,6 +105,28 @@ jobs:
           source("manual/build.R")
         shell: Rscript {0}
 
+      ## `development` builds to prove the manual still renders; only `main` publishes.
+      ## Without the ref guard every push to a development branch would overwrite the
+      ## live site (deploy uses clean: false, so it cannot even be undone by a rebuild).
+      - name: Deploy to GitHub pages 🚀
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          clean: false
+          branch: gh-pages
+          folder: docs
+
+      ## renderManual() only warns when a format fails, so the site still deploys when the PDF
+      ## breaks, and without this step the run passed with no PDF. The PDF is the last format in
+      ## _output.yml and a failure stops the formats after it, so it exists only if every format
+      ## rendered.
+      - name: Check every format rendered
+        run: |
+          if [ ! -s docs/LandWeb_manual.pdf ]; then
+            echo "::error title=Manual incomplete::docs/LandWeb_manual.pdf was not built; see the 'Manual render incomplete' warning in the build step."
+            exit 1
+          fi
+
       ## A LaTeX failure reports a line number in the GENERATED .tex, which is not
       ## reproducible from the sources alone: the chapters are staged by
       ## prepManualRmds() and the figures are knitted. Without these, diagnosing a
@@ -124,14 +146,3 @@ jobs:
             manual/LandWeb_manual_files/
             docs/LandWeb_manual.tex
             docs/LandWeb_manual.log
-
-      ## `development` builds to prove the manual still renders; only `main` publishes.
-      ## Without the ref guard every push to a development branch would overwrite the
-      ## live site (deploy uses clean: false, so it cannot even be undone by a rebuild).
-      - name: Deploy to GitHub pages 🚀
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          clean: false
-          branch: gh-pages
-          folder: docs
