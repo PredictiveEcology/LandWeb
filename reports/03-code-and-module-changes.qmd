@@ -213,8 +213,9 @@ Each species simulated on its own also takes its own regeneration traits, and a 
 Paper birch is simulated on its own in 8 of the 18 study areas, where it resprouts with probability 0.5 between ages 10 and 70; aspen resprouts with probability 0.9 between ages 10 and 150.
 Where birch is simulated together with aspen, it resprouts as aspen does.
 
-How far these rules shift the simulated landscape, for example toward broadleaf stands, was not measured.
+How far these per-species rules alone shift the simulated landscape, for example toward broadleaf stands, was not measured.
 The runs archived from before species were simulated separately also differ from later runs in their growth curves and in several `LandR` fixes, so comparing them would not isolate the effect.
+The causes of the shift toward deciduous forest that the simulations show as a whole are in the output-differences report (report 04).
 
 **Starting biomass of new cohorts.** Every cohort that establishes during a v3 simulation, whether from seed, from serotinous cones or by resprouting, starts with 10 g/m$^2$ of aboveground biomass.
 Each species' growth curve was chosen by matching biomass in permanent sample plots against a library of simulated curves, in which every cohort started at 0.2% of the maximum biomass it could reach.
