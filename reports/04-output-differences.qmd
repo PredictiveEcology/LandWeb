@@ -616,12 +616,49 @@ Whether version 3 fixes or repeats version 2's shift towards fir and pioneer har
 The departures here are the simulations' own; whether today's forest is the right yardstick is the question the 2021 reports raise.
 :::
 
-::: {.callout-important}
-## Draft for the authors: causes of the deciduous shift
+### Causes of the deciduous shift {#sec-decid-causes}
 
-The regeneration test is done, and the simulations now use LANDIS-II's minimum relative biomass thresholds for the five shade classes (0.25, 0.45, 0.56, 0.70 and 0.90 of maximum biomass).
-This report does not yet attribute the shift to any cause; the authors will add the explanation here.
+::: {.callout-important}
+## Draft for the authors
+
+This section is drafted from the modelling team's diagnosis of the 2026 runs and its tests of the regeneration rules, for the authors to confirm, revise or replace.
+Not yet explained: the version 2 runs of March 2019 forced no resprouting, yet kept the vegetation type of 97% of the pixels they burned.
 :::
+
+Version 3's simulated forest becomes more deciduous because fire turns some conifer stands into deciduous ones, and few deciduous stands turn back to conifer before they burn again.
+Part of the difference from version 2 lies instead between the two maps of today's forest (@sec-yardstick).
+
+**At fire.** In the simulations a fire kills every tree in each pixel it burns.
+Aspen, balsam poplar and paper birch resprout; black spruce and the pines regenerate from serotinous cones where mature trees burned; the other conifers, including white spruce and the firs, return only from the seed of live trees nearby (report 03, "Regeneration after fire").
+Their seed travels at most 100 to 500 m, so on the 240 m grid it reaches little beyond the adjacent pixels.
+White spruce and fir therefore return to a large burn only within about one pixel of its edge, while aspen returns wherever it burned within its resprouting ages.
+The version 2 runs that made every species group resprout after fire returned each burned stand to the species it held before, which prevented this.
+
+In 69 fires in Alberta, the smallest (20 to 40 ha) held no unburned islands of vegetation, and the share of the area within the perimeter that actually burned fell as fires got larger [@Eberhart:1987].
+A model of recruitment from burn edges and from small residual stands predicts that those stands supply about half of the white spruce and fir recruits more than about 800 m from a burn edge [@Greene:2000].
+The fire model has no rule that leaves unburned residual stands inside a fire, and no tree survives in a pixel that burns.
+Short intervals between fires reduce conifer recruitment and raise the share of broadleaf trees in north-western Canadian boreal forest [@Whitman:2019], which agrees with the direction of the shift where the simulations reburn young stands.
+
+**Between fires.** Conifers establish beneath a deciduous canopy only where it is open enough for their shade tolerance (report 03, "Regeneration after fire").
+In the tests below, most young stands without conifers had been deciduous-led before they burned (53% in Slave River Lowland and 76% in Western Boreal), so the shift persists mainly because deciduous stands rarely turn conifer-led between fires.
+In central Canada, stands dominated by jack pine, poplars or paper birch move, along several pathways, towards stands dominated by spruce, balsam fir or eastern white cedar as time since fire increases [@Taylor:2011].
+In the simulations, deciduous-led stands give way to conifers mainly after about 200 years without fire, and at the simulated fire rates only a few percent of the forest reaches that age (2 to 9% in the tests).
+The fire model burns at the rates set by the long-term fire cycle map (report 02); in every study-area group the simulations burn more area each year than the 1972 to 2025 fire record shows.
+Conversion happens at fire, so the burn rate sets how often stands are exposed to it.
+
+**Tests of the regeneration rules.** In 300-year tests in two study-area groups, Slave River Lowland and Western Boreal, with five replicates each, the regeneration rules were changed singly and in combination.
+The tests used the lower shade thresholds that version 3 used before November 2026, so their figures are not those of the simulations in this report.
+
+- Letting each burned pixel's own pre-fire trees seed it once, standing in for residual stands, kept white spruce present in 48% of Western Boreal's forested pixels at year 300 rather than 5% (78% in the current condition), and lowered the deciduous-led share there from 67% to 52%.
+  This is an upper bound, as every burned pixel kept its seed source; with a quarter of them, the figures were 22% and 55%.
+  In Slave River Lowland, where the conifers are mostly black spruce and pine, which regenerate from cones, the deciduous-led share did not change (39% and 38%), though conifer-led stands rose from 23% to 29%.
+- Stopping resprouting wherever a serotinous conifer regenerated, as in the LANDIS-II forest landscape model, more than doubled the conifer-led share but removed nearly all mixedwood stands.
+- Applying the settings of most version 2 runs to version 3 (every species group resprouts, and conifer seed travels up to 1,250 to 3,000 m) removed deciduous-led stands almost entirely, to below their share in the current condition.
+- Changes to establishment beneath a canopy (shade tolerance, shade thresholds and light requirements) raised the recruitment of conifers into unburned deciduous stands by up to 2.3 times singly and 4 to 6 times together.
+  They lowered the deciduous-led share at year 300 by up to 10 percentage points in Slave River Lowland and 14 in Western Boreal, but unburned deciduous stands turned conifer-led at 6 to 18% per century in every case, against 8% and 12% without the changes: the recruits stayed below a quarter of the stand's biomass until the aspen died, and fire usually came first.
+
+None of these changes, singly or together, brought either group back to its current condition.
+Version 3 adopted the LANDIS-II shade thresholds on their own merits (report 03); in the tests they lowered the deciduous-led share at year 300 by 4 percentage points in Slave River Lowland and 10 in Western Boreal.
 
 ## Old forest in large patches {#sec-patches}
 
