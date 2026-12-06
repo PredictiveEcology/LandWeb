@@ -282,11 +282,7 @@ cat(
 )
 ```
 
-::: {.callout-note}
-## Draft for the authors
-
-What the two version 2 seed-dispersal settings were, and how they compare with version 3's seed dispersal.
-:::
+Report 03 ("Regeneration after fire") gives the seed-dispersal distances of both version 2 settings beside version 3's.
 
 ## Metrics
 
@@ -311,7 +307,7 @@ This report does not separate their effects.
 | Leading-species threshold and mixedwood rule | Report 03 | The vegetation type each stand is given |
 | Regeneration after fire | Report 03 | Which species regrow after a fire |
 | Species simulated on their own and their traits | Report 03 | The species behind each vegetation type |
-| Seed-dispersal setting of the version 2 runs | @sec-design (not yet in report 03) | Where seed-regenerating species can establish |
+| Seed-dispersal setting of the version 2 runs | @sec-design; report 03 | Where seed-regenerating species can establish |
 | Number and spacing of simulated landscapes; grid size | @sec-design | How many landscapes each box summarises; the cells patches are built from |
 
 : Changes between version 2 and version 3 that can move the outputs compared in this report. {#tbl-changes}
