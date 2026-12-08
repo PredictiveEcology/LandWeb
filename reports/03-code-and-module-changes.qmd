@@ -241,7 +241,7 @@ Checked against areas computed exactly from the source polygons, the units' area
 # SpaDES module changes
 
 Each module is documented below with a high-level summary followed by grouped detail, reconstructed from its git history; commit magnitudes and current pins are in the Appendix.
-The recurring cross-cutting themes are **SCANFI data adoption** (replacing kNN/Beaudoin [@BeaudoinEtAl2014] and NTEMS/Pickell [@Pickell:2016] inputs), the **qs2** serialization switch, **terra** migration, and adoption of **FOR-CAST forks** of the `Biomass_*` modules (pinned, self-backported).
+The recurring cross-cutting themes are **SCANFI data adoption** (replacing kNN/Beaudoin [@BeaudoinEtAl2014] and NTEMS/Pickell [@Pickell:2016] inputs), the **qs2** serialization switch, **terra** migration, and adoption of **FOR-CAST forks** of the `Biomass_*` modules (pinned, self-backported), later also of `LandMine`, `burnSummaries`, `LandWeb_preamble` and `LandWebUtils`.
 Modules are ordered by pipeline stage: data preparation, simulation, post-processing, then the retiring modules.
 
 ## LandWeb_preamble
@@ -737,11 +737,11 @@ Pre-existing LandWeb-specific helper package, **heavily refactored for v3**: mig
 The recurring difficulty across v3 was not the ecological code but upstream framework practice. `SpaDES.core` [@R-SpaDES.core] and `reproducible` [@R-reproducible] ship large, non-atomic commits (fixes bundled with regressions) and periodically change user-facing APIs; because fixes are not backported, the only way to obtain one is the unstable development branch.
 LandWeb v3 insulates itself with a layered strategy:
 
-- **Pin exact revisions.** Modules and framework packages are pinned to specific SHAs (the `Biomass_*` modules to FOR-CAST forks' `main`, not upstream `development`), so an upstream change cannot silently alter a run.
+- **Pin exact revisions.** Modules and framework packages are pinned to specific SHAs, and every module is cloned from a FOR-CAST repository rather than from `PredictiveEcology` or fRI-Research, so an upstream change cannot silently alter a run.
 - **One anti-corruption layer.** All `SpaDES.core` / `reproducible` touch-points funnel through the owned `SpaDES.targets` package.
   Its `spades_safe_options()` asserts a hardened set of ~14 options (disabling destructive/unsafe development defaults, and `reproducible.useCache = FALSE` so `targets` owns all caching).
   An upstream break becomes one adapter fix, not many.
-- **Refactor what we own; wrap the rest.** Owned modules (`LandWeb_preamble`, `burnSummaries`, `NRV_summary`) are refactored directly; the shared `Biomass_*` modules + `LandMine` are wrapped and fork-pinned.
+- **Refactor what we own; wrap the rest.** Owned modules (`LandWeb_preamble`, `burnSummaries`, `NRV_summary`) are refactored directly; the shared `Biomass_*` modules + `LandMine` are wrapped rather than rewritten.
 - **Discrete object hand-off.** Events increasingly pass plain objects rather than serialized `simList`s, so `targets` can drive the modules directly.
 
 Concrete upstream issues encountered and worked around:

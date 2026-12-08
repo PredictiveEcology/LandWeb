@@ -16,15 +16,16 @@
 	branch = main
 [submodule "modules/LandMine"]
 	path = modules/LandMine
-	url = https://github.com/PredictiveEcology/LandMine
-	branch = development
+	url = https://github.com/FOR-CAST/LandMine
+	branch = main
 [submodule "modules/LandWeb_preamble"]
 	path = modules/LandWeb_preamble
-	url = https://github.com/fRI-Research/LandWeb_preamble
-	branch = development
+	url = https://github.com/FOR-CAST/LandWeb_preamble
+	branch = main
 [submodule "modules/burnSummaries"]
 	path = modules/burnSummaries
-	url = https://github.com/PredictiveEcology/burnSummaries
+	url = https://github.com/FOR-CAST/burnSummaries
+	branch = main
 [submodule "modules/Biomass_speciesParameters"]
 	path = modules/Biomass_speciesParameters
 	url = https://github.com/FOR-CAST/Biomass_speciesParameters
@@ -35,7 +36,8 @@
 	branch = main
 [submodule "packages/LandWebUtils"]
 	path = packages/LandWebUtils
-	url = https://github.com/PredictiveEcology/LandWebUtils
+	url = https://github.com/FOR-CAST/LandWebUtils
+	branch = main
 [submodule "packages/SpaDES.targets"]
 	path = packages/SpaDES.targets
 	url = https://github.com/FOR-CAST/SpaDES.targets

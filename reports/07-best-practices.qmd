@@ -153,7 +153,7 @@ The co-authors review and sign off on each rating.
 | Evaluate | Partly | No check of simulated vegetation dynamics; a failed check does not stop a delivery | @sec-evaluate |
 | Reusable | Partly | Same-seed reruns not tested; seeds not printed in the reports | @sec-reusable |
 | Freely accessible (FAIR) | Partly | `r n_restr` of `r n_rec` inputs restricted; no archived v3 release | @sec-free |
-| Interoperable | Meets | Forked vegetation modules; output tables not documented as a schema | @sec-interop |
+| Interoperable | Meets | Forked modules; output tables not documented as a schema | @sec-interop |
 | Continuous and tested | Partly | Code that computes report numbers is untested; no tests of dynamics | @sec-tested |
 | Model description (ODD, TRACE) | Partly | No ODD or TRACE document | @sec-odd |
 | What the reference represents | Partly | Climate held constant; insects and wind not simulated | @sec-reference |
@@ -259,7 +259,7 @@ All contact with the SpaDES framework passes through one adapter package, so a c
 
 | Gap | Fix | Status |
 |:----------------------------------|:----------------------------------|:--------------|
-| Several vegetation modules run from forks, so their use elsewhere depends on keeping the forks in step with the shared versions. | Send each fix upstream as well as to the fork. | Ongoing; forks last synchronised October 2026 |
+| Most modules run from forks, so their use elsewhere depends on keeping the forks in step with the shared versions. | Send each fix upstream as well as to the fork. | Ongoing; forks last synchronised November 2026 |
 | The columns of the NRV output tables are not published as a schema. | Document them in the NRV_summary and `nrvtools` documentation. | Open |
 
 ## Continuous and tested {#sec-tested}
@@ -535,7 +535,7 @@ LandWeb v3 runs one version of each uncertain input: the *Intermediate* of the t
 | Input manifest | `_input_manifest.json`, built by `R/build_input_manifest.R` |
 | Pinned environment | `renv.lock`; container `docker/LandWeb-standalone.Dockerfile`, built by `.github/workflows/docker-image.yaml` |
 | Automated tests | modules: `.github/workflows/testthat-module.yaml`, `tests/testthat/test-metadata.R`; packages: `R-CMD-check.yaml`, `test-coverage.yaml`; this repository: `.github/workflows/tests.yaml`, `dep-branch-audit.yaml` |
-| Public repositories | the URLs in `.gitmodules`; visibility checked on GitHub, 2026-11-25 |
+| Public repositories | the URLs in `.gitmodules`; visibility checked on GitHub, 2026-12-08 |
 
 {{< pagebreak >}}
 
