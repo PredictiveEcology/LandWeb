@@ -21,6 +21,8 @@
 ## RUN WITH `Rscript scripts/make_caribou_reference.R` -- NOT `--vanilla`, which skips .Rprofile and
 ## so never activates renv (ggpattern is project-library only) and never sets GOOGLEDRIVE_AUTH (the
 ## Manitoba source is Drive-hosted, by request, with no public endpoint).
+## By default only the two maps are redrawn, from the existing caribouRanges.gpkg; the .gpkg and
+## .csv are rebuilt from the live sources only with CARIBOU_REBUILD=TRUE (or if the .gpkg is missing).
 ## Study-area-INDEPENDENT, so it lives at the outputs/ root under `_reference/` (see CLAUDE.md).
 suppressMessages({
   pkgload::load_all("packages/LandWebUtils", quiet = TRUE)
@@ -37,14 +39,40 @@ outDir <- reproducible::checkPath("outputs/_reference", create = TRUE)
 
 .km2 <- function(x) as.numeric(sum(sf::st_area(sf::st_as_sf(x)))) / 1e6
 
-aoi <- .repair(sf::st_read("inputs/landweb_ltfc_v10.shp", quiet = TRUE)) |>
-  terra::project(LandWebCRS) |>
-  terra::aggregate()
+## Redrawing the map must not change the data report 06 reads (its Table 2 and unit counts come from
+## caribouRanges.csv), so by default the map is drawn from the existing caribouRanges.gpkg and
+## neither file is written. The data are rebuilt from the live sources only when the gpkg or the CSV
+## is missing, or CARIBOU_REBUILD=TRUE.
+gpkg <- file.path(outDir, "caribouRanges.gpkg")
+rebuild <- isTRUE(as.logical(Sys.getenv("CARIBOU_REBUILD", "FALSE"))) ||
+  !file.exists(gpkg) ||
+  !file.exists(file.path(outDir, "caribouRanges.csv"))
 
-## ---- regional: the layer the pipeline actually reports on ---------------------------------------
-message("assembling the regional caribou layer via LandWebUtils::buildCaribouRanges() ...")
-regional <- buildCaribouRanges(aoi, destinationPath = dp)
-stopifnot("buildCaribouRanges() returned nothing" = !is.null(regional) && nrow(regional) > 0L)
+if (rebuild) {
+  message(
+    "rebuilding caribouRanges.gpkg and caribouRanges.csv from the live sources (",
+    if (file.exists(gpkg)) "CARIBOU_REBUILD=TRUE" else "no caribouRanges.gpkg yet",
+    ")"
+  )
+  aoi <- .repair(sf::st_read("inputs/landweb_ltfc_v10.shp", quiet = TRUE)) |>
+    terra::project(LandWebCRS) |>
+    terra::aggregate()
+
+  ## ---- regional: the layer the pipeline actually reports on -------------------------------------
+  message("assembling the regional caribou layer via LandWebUtils::buildCaribouRanges() ...")
+  regional <- buildCaribouRanges(aoi, destinationPath = dp)
+  stopifnot("buildCaribouRanges() returned nothing" = !is.null(regional) && nrow(regional) > 0L)
+} else {
+  message(
+    "drawing the map from the existing ",
+    gpkg,
+    "; it and caribouRanges.csv are left unchanged ",
+    "(set CARIBOU_REBUILD=TRUE to rebuild both from the live sources)"
+  )
+  aoi <- terra::vect(gpkg, layer = "aoi")
+  regional <- terra::vect(gpkg, layer = "regional")
+  eccc <- terra::vect(gpkg, layer = "eccc")
+}
 
 ## ---- eccc: comparison only ----------------------------------------------------------------------
 ## Priority Species at Risk (2023-12-13), NOT the boreal-only `All51_Caribou_Ranges_Aires_2012` range
@@ -75,58 +103,72 @@ IN_SCOPE <- c("Boreal", "Mountain")
         ifelse(grepl("Peary", cn), "Peary", NA_character_))))
 }
 
-message("loading the ECCC comparison layer ...")
-ez <- file.path(dp, "eccc", basename(ECCC_PATH))
-reproducible::checkPath(dirname(ez), create = TRUE)
-workflowtools::download_once(ECCC_URL, ez)
-workflowtools::archive_extract_once(ez, dir = file.path(dp, "eccc"))
-gdb <- list.files(file.path(dp, "eccc"), "PrioritySpecies\\.gdb$",
-                  full.names = TRUE, include.dirs = TRUE)
-gdb <- gdb[dir.exists(gdb)][[1L]]
-
-eccc <- sf::st_read(gdb, quiet = TRUE)
-eccc <- eccc[grepl("aribou", eccc$CommName_E), ] ## drops 13 Wood Bison + 2 Sage-grouse
-eccc <- .repair(eccc)
-eccc$ecotype <- .du(eccc$Population_E, eccc$CommName_E)
-eccc$Name <- trimws(eccc$Range_Name_E)
-eccc$juris <- "ECCC"
-eccc <- eccc[eccc$ecotype %in% IN_SCOPE & !is.na(eccc$Name) & eccc$Name != "", ]
-eccc <- spatialutils::prep_vector(eccc[, c("juris", "Name", "ecotype")], aoi, crs = LandWebCRS)
-
-## ---- artifacts ---------------------------------------------------------------------------------
-gpkg <- file.path(outDir, "caribouRanges.gpkg")
-unlink(gpkg)
-sf::st_write(sf::st_as_sf(regional), gpkg, layer = "regional", quiet = TRUE)
-sf::st_write(sf::st_as_sf(eccc), gpkg, layer = "eccc", quiet = TRUE, append = TRUE)
-sf::st_write(sf::st_as_sf(aoi), gpkg, layer = "aoi", quiet = TRUE, append = TRUE)
-
-.row <- function(d, layer, source) {
-  nby <- function(t) length(unique(d$Name[d$ecotype == t]))
-  data.frame(
-    layer = layer, source = source, n_units = length(unique(d$Name)),
-    n_boreal = nby("Boreal"), n_mountain = nby("Mountain"),
-    area_km2 = round(.km2(d)), stringsAsFactors = FALSE
+if (rebuild) {
+  message("loading the ECCC comparison layer ...")
+  ez <- file.path(dp, "eccc", basename(ECCC_PATH))
+  reproducible::checkPath(dirname(ez), create = TRUE)
+  workflowtools::download_once(ECCC_URL, ez)
+  workflowtools::archive_extract_once(ez, dir = file.path(dp, "eccc"))
+  gdb <- list.files(
+    file.path(dp, "eccc"),
+    "PrioritySpecies\\.gdb$",
+    full.names = TRUE,
+    include.dirs = TRUE
   )
+  gdb <- gdb[dir.exists(gdb)][[1L]]
+
+  eccc <- sf::st_read(gdb, quiet = TRUE)
+  eccc <- eccc[grepl("aribou", eccc$CommName_E), ] ## drops 13 Wood Bison + 2 Sage-grouse
+  eccc <- .repair(eccc)
+  eccc$ecotype <- .du(eccc$Population_E, eccc$CommName_E)
+  eccc$Name <- trimws(eccc$Range_Name_E)
+  eccc$juris <- "ECCC"
+  eccc <- eccc[eccc$ecotype %in% IN_SCOPE & !is.na(eccc$Name) & eccc$Name != "", ]
+  eccc <- spatialutils::prep_vector(eccc[, c("juris", "Name", "ecotype")], aoi, crs = LandWebCRS)
+
+  ## ---- artifacts ------------------------------------------------------------------------------
+  unlink(gpkg)
+  sf::st_write(sf::st_as_sf(regional), gpkg, layer = "regional", quiet = TRUE)
+  sf::st_write(sf::st_as_sf(eccc), gpkg, layer = "eccc", quiet = TRUE, append = TRUE)
+  sf::st_write(sf::st_as_sf(aoi), gpkg, layer = "aoi", quiet = TRUE, append = TRUE)
+
+  .row <- function(d, layer, source) {
+    nby <- function(t) length(unique(d$Name[d$ecotype == t]))
+    data.frame(
+      layer = layer,
+      source = source,
+      n_units = length(unique(d$Name)),
+      n_boreal = nby("Boreal"),
+      n_mountain = nby("Mountain"),
+      area_km2 = round(.km2(d)),
+      stringsAsFactors = FALSE
+    )
+  }
+  rdf <- as.data.frame(regional)
+  tab <- do.call(
+    rbind,
+    c(
+      lapply(split(seq_len(nrow(rdf)), rdf$juris), function(i) {
+        .row(regional[i, ], "regional", rdf$juris[i[[1L]]])
+      }),
+      list(.row(eccc, "eccc", "PrioritySpecies"))
+    )
+  )
+  ## Regional TOTAL as its own row so report 06 reads it rather than restating a number. It is NOT
+  ## the column sum: a cross-border range appears under two jurisdictions but is ONE reporting unit
+  ## (the summaries group by name), so the totals count DISTINCT names -- currently 3 fewer than the
+  ## sum.
+  tab <- rbind(tab, .row(regional, "regional", "(all sources)"))
+  tab <- tab[order(tab$layer, tab$source != "(all sources)", tab$source), ]
+  utils::write.csv(tab, file.path(outDir, "caribouRanges.csv"), row.names = FALSE)
+  print(tab, row.names = FALSE)
 }
-rdf <- as.data.frame(regional)
-tab <- do.call(rbind, c(
-  lapply(split(seq_len(nrow(rdf)), rdf$juris), function(i) {
-    .row(regional[i, ], "regional", rdf$juris[i[[1L]]])
-  }),
-  list(.row(eccc, "eccc", "PrioritySpecies"))
-))
-## Regional TOTAL as its own row so report 06 reads it rather than restating a number. It is NOT the
-## column sum: a cross-border range appears under two jurisdictions but is ONE reporting unit (the
-## summaries group by name), so the totals count DISTINCT names -- currently 3 fewer than the sum.
-tab <- rbind(tab, .row(regional, "regional", "(all sources)"))
-tab <- tab[order(tab$layer, tab$source != "(all sources)", tab$source), ]
-utils::write.csv(tab, file.path(outDir, "caribouRanges.csv"), row.names = FALSE)
-print(tab, row.names = FALSE)
 
 ## ---- map ---------------------------------------------------------------------------------------
+## Two lines each, so the strip titles fit the narrower panels of the report-sized map.
 PANELS <- c(
-  "Regional assembly (AB, BC, SK, MB, NWT, ON)",
-  "ECCC Priority Species at Risk — caribou (2023)"
+  "Regional assembly\n(AB, BC, SK, MB, NWT, ON)",
+  "ECCC Priority Species at Risk \u2014\ncaribou (2023)"
 )
 both <- rbind(
   transform(sf::st_as_sf(regional)[, c("juris", "Name", "ecotype")], panel = PANELS[[1L]]),
@@ -154,36 +196,70 @@ plt$panel <- factor(plt$panel, levels = PANELS)
 ## Fill = jurisdiction (who supplies the unit), hatch = designatable unit. The hatch is WHITE on the
 ## saturated fills, as in the study-area map: washing the fills out to carry a dark hatch would break
 ## the colour separation the palette was picked for.
-gg <- ggplot() +
-  geom_sf(data = sf::st_as_sf(aoi), fill = "grey96", colour = "grey55", linewidth = 0.3) +
-  ggpattern::geom_sf_pattern(
-    data = plt,
-    aes(fill = juris, pattern = ecotype),
-    colour = "white", linewidth = 0.08,
-    pattern_colour = NA, pattern_fill = "white", pattern_alpha = 0.85,
-    pattern_density = 0.22, pattern_spacing = 0.011, pattern_angle = 45
-  ) +
-  scale_fill_manual(values = PAL, breaks = names(PAL), name = "Source") +
-  ggpattern::scale_pattern_manual(
-    values = c(Boreal = "none", Mountain = "stripe"),
-    name = "Designatable unit", breaks = IN_SCOPE
-  ) +
-  guides(
-    fill = guide_legend(override.aes = list(pattern = "none"), order = 1),
-    pattern = guide_legend(override.aes = list(fill = "grey45", colour = "white"), order = 2)
-  ) +
-  facet_wrap(~panel, ncol = 2) +
-  coord_sf(expand = FALSE) +
-  theme_minimal(base_size = 11) +
-  theme(
-    panel.grid = element_line(colour = "grey92", linewidth = 0.2),
-    axis.text = element_text(size = 7, colour = "grey40"),
-    strip.text = element_text(face = "bold", size = 10),
-    legend.position = "bottom"
-  )
+## Map furniture as on every report map: scale bar, north arrow to true north, Longitude/Latitude.
+## `base_size` is the text size in points at the size the map is saved at; the furniture scales with
+## it. The north-east and south-east corners of each panel are outside the area of interest.
+caribou_map <- function(base_size) {
+  k <- base_size / 9
+  ggplot() +
+    geom_sf(data = sf::st_as_sf(aoi), fill = "grey96", colour = "grey55", linewidth = 0.3) +
+    ggpattern::geom_sf_pattern(
+      data = plt,
+      aes(fill = juris, pattern = ecotype),
+      colour = "white",
+      linewidth = 0.08,
+      pattern_colour = NA,
+      pattern_fill = "white",
+      pattern_alpha = 0.85,
+      pattern_density = 0.22,
+      pattern_spacing = 0.011,
+      pattern_angle = 45
+    ) +
+    scale_fill_manual(values = PAL, breaks = names(PAL), name = "Source") +
+    ggpattern::scale_pattern_manual(
+      values = c(Boreal = "none", Mountain = "stripe"),
+      name = "Designatable unit",
+      breaks = IN_SCOPE
+    ) +
+    guides(
+      fill = guide_legend(override.aes = list(pattern = "none"), order = 1),
+      pattern = guide_legend(override.aes = list(fill = "grey45", colour = "white"), order = 2)
+    ) +
+    ggspatial::annotation_scale(
+      location = "br",
+      height = unit(0.1 * k, "cm"),
+      text_cex = 0.6 * k,
+      line_width = 0.4 * k
+    ) +
+    ggspatial::annotation_north_arrow(
+      location = "tr",
+      which_north = "true",
+      style = ggspatial::north_arrow_fancy_orienteering(text_size = 5 * k),
+      height = unit(0.7 * k, "cm"),
+      width = unit(0.7 * k, "cm")
+    ) +
+    facet_wrap(~panel, ncol = 2) +
+    coord_sf(expand = FALSE) +
+    labs(x = "Longitude", y = "Latitude") +
+    theme_bw(base_size = base_size) +
+    theme(
+      panel.grid = element_line(colour = "grey92", linewidth = 0.2),
+      axis.text = element_text(colour = "grey40"),
+      strip.text = element_text(face = "bold", size = rel(1)),
+      legend.position = "bottom"
+    )
+}
 
-ggsave(file.path(outDir, "caribouRanges_report.png"), gg,
-       width = 11, height = 6.2, dpi = 200, bg = "white", device = ragg::agg_png)
+## Saved at the report's text width (6.2 in), so the PDF prints it at 100% and the text at 9 pt.
+ggsave(
+  file.path(outDir, "caribouRanges_report.png"),
+  caribou_map(base_size = 9),
+  width = 6.2,
+  height = 4,
+  dpi = 300,
+  bg = "white",
+  device = ragg::agg_png
+)
 
 ## Hard-wrapped, not one long string: ggplot does not wrap a subtitle, so an unwrapped one runs off
 ## the right edge of the device (it did).
@@ -197,11 +273,16 @@ SUB <- paste(
   sep = "\n"
 )
 ggsave(file.path(outDir, "caribouRanges.png"),
-       gg + labs(
+       caribou_map(base_size = 11) + labs(
          title = "Caribou ranges: regional assembly vs ECCC Priority Species at Risk",
          subtitle = SUB,
          caption = "Sources and per-source unit counts: outputs/_reference/caribouRanges.csv; provenance: ?caribouRangeLayers"
        ) + theme(plot.subtitle = element_text(size = 9, colour = "grey30", lineheight = 1.15)),
        width = 11, height = 7.6, dpi = 200, bg = "white", device = ragg::agg_png)
 
-message("wrote: ", paste(list.files(outDir, "caribouRanges", full.names = TRUE), collapse = "\n       "))
+written <- c(
+  if (rebuild) c("caribouRanges.gpkg", "caribouRanges.csv"),
+  "caribouRanges_report.png",
+  "caribouRanges.png"
+)
+message("wrote: ", paste(file.path(outDir, written), collapse = "\n       "))

@@ -24,6 +24,24 @@ library(ggplot2)
 library(kableExtra)
 nn <- function(x) if (is.null(x) || !length(x)) "" else as.character(x)
 
+## LaTeX-escape table text, for kbl(escape = FALSE) where a header carries LaTeX math
+tex_escape <- function(x) {
+  map <- c(
+    "\\" = "\\textbackslash{}", "&" = "\\&", "%" = "\\%", "$" = "\\$", "#" = "\\#",
+    "_" = "\\_", "{" = "\\{", "}" = "\\}", "~" = "\\textasciitilde{}", "^" = "\\textasciicircum{}"
+  )
+  vapply(strsplit(as.character(x), "", fixed = TRUE), function(ch) {
+    hit <- ch %in% names(map)
+    ch[hit] <- map[ch[hit]]
+    paste(ch, collapse = "")
+  }, character(1))
+}
+## the same, plus a line-break point after `_`, and after `.` or `/` before a letter (`at = "(-)"`:
+## after each hyphen of a record id), so long file and layer names wrap inside their column
+tex_wrap <- function(x, at = "(_|[./](?=[A-Za-z]))") {
+  gsub(paste0(at, "(?=\\S)"), "\\1\\\\allowbreak{}", tex_escape(x), perl = TRUE)
+}
+
 mf <- c("_input_manifest.json", "../_input_manifest.json")
 mf <- mf[file.exists(mf)][1]
 j <- jsonlite::read_json(mf)
@@ -90,13 +108,20 @@ It currently registers **`r nrow(rec)`** datasets:
 ```{r}
 #| label: tbl-manifest
 #| tbl-cap: "Registered input datasets (from _input_manifest.json). Each record additionally stores its retrieved_at timestamp, local path, license, and citation pointer."
-knitr::kable(
-  rec[, .(ID = id, Dataset = name, Source = source, `Version / vintage` = version)],
-  align = "llll", booktabs = TRUE
+## runs over two pages: a longtable that repeats its header, with every column at a set width
+.wrap_col <- function(w) sprintf(">{\\\\raggedright\\\\arraybackslash}p{%sem}", w)
+kbl(
+  rec[, .(
+    ID = tex_wrap(id, at = "(-)"), Dataset = tex_wrap(name), Source = tex_wrap(source),
+    `Version / vintage` = tex_wrap(version)
+  )],
+  format = "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE, align = "llll"
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position") |>
-  column_spec(2, width = "20em") |>
-  column_spec(4, width = "12em")
+  kable_styling(font_size = 8, latex_options = "repeat_header") |>
+  column_spec(1, latex_column_spec = .wrap_col(12)) |>
+  column_spec(2, latex_column_spec = .wrap_col(15.5)) |>
+  column_spec(3, latex_column_spec = .wrap_col(7)) |>
+  column_spec(4, latex_column_spec = .wrap_col(12))
 ```
 
 The manifest records the SCANFI layers of both years: the 2020 layers, from which the shared growth-curve and trait tables were built, and the 2025 layers of the same SCANFI v2 product [@scanfi-v2], from which the per-study-area simulations start.
@@ -121,18 +146,18 @@ They are also the input most likely to change --- any of the six jurisdictions c
 Earlier LandWeb versions consumed a **hand-combined** caribou layer.
 Auditing it against its own documented sources found that the manual combine had:
 
-* **dropped the Northwest Territories ranges entirely** --- 0 of the delivered layer's 74 features intersect either NWT tenure, so the NWT tenure × caribou reporting units could not be rebuilt at all;
+* **dropped the Northwest Territories ranges entirely** --- 0 of the delivered layer's 74 features intersect either NWT tenure, so the NWT tenure $\times$ caribou reporting units could not be rebuilt at all;
 * left range names scattered across **five** per-jurisdiction columns (`RANGE_NAME` populated for only the Ontario and Manitoba features, British Columbia in `HERD_NAME`, Alberta in `LOCALRANGE`, Saskatchewan in `CONUNIT`/`RNGEUNIT`), so labelling on any single column silently discarded most of the ranges; and
 * mis-cited one source --- the Saskatchewan URL of record pointed at a raster habitat-potential product rather than the vector ranges layer actually delivered.
 
 None of these are visible in a combined deliverable; all three are structural consequences of combining by hand.
-Assembling from the sources in-pipeline (`LandWebUtils::buildCaribouRanges()`) removes the whole class: each source is fetched, filtered and labelled on its own terms, and a bad merge becomes a one-row fix rather than a re-delivery.
+Assembling from the sources in-pipeline (`buildCaribouRanges()` in `LandWebUtils`) removes the whole class: each source is fetched, filtered and labelled on its own terms, and a bad merge becomes a one-row fix rather than a re-delivery.
 
 The assembly also applies two corrections that belong in code, not in a spreadsheet:
 
 * **locally extirpated herds are excluded.** Two sources flag this, in different vocabulary --- Alberta `STATUS == "Extirp"` (the Banff range, lost to an avalanche in 2009) and British Columbia `HERD_STATUS == "Extirpated"`.
   British Columbia's field is `HERD_STATUS` over its live WFS but truncated to `HERD_STAT` in a shapefile export, so both spellings are candidates.
-* **range names are corrected where a source is demonstrably wrong** (`Bischto` → `Bistcho`).
+* **range names are corrected where a source is demonstrably wrong** (`Bischto` $\rightarrow$ `Bistcho`).
   This is not cosmetic: the summaries group features by **name**, so a range two provinces spell differently is reported as two units --- and it is the same mechanism that stitches three cross-border ranges (`Chinchaga`, `Narraway`, `Redrock-Prairie Creek`) back into single reporting units for free.
   The bar is deliberately **evidence of an error, not disagreement between sources**, since otherwise this step would quietly overwrite one jurisdiction's nomenclature with a neighbour's.
   Each correction is checked against the authoritative toponym in NRCan's Canadian Geographical Names Database: it lists **Bistcho Lake** and no place called "Bischto".
@@ -168,13 +193,14 @@ if (!is.na(cb_png)) {
 #| label: tbl-caribou-sources
 #| tbl-cap: "Caribou range units by contributing source, within the LandWeb v10 area of interest. Only Alberta and British Columbia contribute mountain caribou; the remaining jurisdictions are boreal-only here. The `eccc` row is the national comparison layer, not a reporting input."
 if (!is.null(cb_tab)) {
-  knitr::kable(
-    cb_tab[, .(Layer = layer, Source = source, Units = n_units,
+  ## escape = FALSE for the km^2 in the header, so the text columns are escaped here
+  kbl(
+    cb_tab[, .(Layer = tex_escape(layer), Source = tex_escape(source), Units = n_units,
                Boreal = n_boreal, Mountain = n_mountain,
-               `Area (km^2^)` = format(area_km2, big.mark = ","))],
-    align = "llrrrr", booktabs = TRUE
+               `Area (km$^2$)` = format(area_km2, big.mark = ","))],
+    format = "latex", booktabs = TRUE, escape = FALSE, align = "llrrrr"
   ) |>
-    kable_styling(font_size = 9, latex_options = "hold_position")
+    kable_styling(font_size = 9, latex_options = "HOLD_position")
 } else {
   knitr::asis_output("*(caribou source table not found --- run `scripts/make_caribou_reference.R`)*")
 }
@@ -199,21 +225,23 @@ The simulations now read the 2025 land cover, which has the same structure and i
 The chain for the 2025 land cover the simulations start from; for 2020, only the year and the Drive copy (`1EGp7LUA7cXMR6KpXDmu617xsjwGM6aIx`) differ:
 
 ```
-SCANFI_att_nfiLandcover_2025_v2_20260119.tif          published layer, 8 classes (1-8), Byte
-  NRCan FTP (.tif + .qml/.aux.xml/.ovr sidecars)      <- what the DOI covers
+SCANFI_att_nfiLandcover_2025_v2_20260119.tif
+  published layer, 8 classes (1-8), Byte
+  NRCan FTP (.tif + .qml/.aux.xml/.ovr sidecars)   <- what the DOI covers
         |
-        |  LandR::convert_SCANFI_LCC_codes()          terra::subst(), 1:1 relabel
+        |  LandR::convert_SCANFI_LCC_codes(): terra::subst(), 1:1 relabel
         v
-SCANFI_att_nfiLandcover_CanadaLCCclassCodes_2025_v2_20260119.tif    <- what we consume
-  Drive 1eb1zEWC3VRycA_aRzTB2ODhWDLZis-YG (2.83 GB, access-controlled)
+SCANFI_att_nfiLandcover_CanadaLCCclassCodes_2025_v2_20260119.tif
+  Drive 1eb1zEWC3VRycA_aRzTB2ODhWDLZis-YG          <- what we consume
+  (2.83 GB, access-controlled)
         |
-        |  + forest land: CA_FAO_forest_2022 (separate NFIS download) codes 1/2,
-        |    or treed in SCANFI 1985, 1995, 2005, 2015 or 2025
+        |  + forest land: CA_FAO_forest_2022 (separate NFIS download)
+        |    codes 1/2, or treed in SCANFI 1985, 1995, 2005, 2015 or 2025
         |  + LCC 2020 (cropland, 15)
-        |    forest land not treed in 2025 <- 240, except water (20), snow/ice (31),
-        |    no data (0) and LCC 2020 cropland
+        |    forest land not treed in 2025 <- 240, except water (20),
+        |    snow/ice (31), no data (0) and LCC 2020 cropland
         v
-LCC with 240 "recently disturbed"                     LandWeb_preamble
+LCC with 240 "recently disturbed"                  LandWeb_preamble
 ```
 
 The Drive object is a **precomputed convenience copy** so that runs do not repeat the reclass; `LandR::convert_SCANFI_LCC_codes()` is what produced it, and can rebuild it (or the copy for any other year from 1985 to 2025) from the published layer at any time.
@@ -224,7 +252,7 @@ Nothing is lost by treating the FTP layer as the source of record.
 ```{r}
 #| label: tbl-scanfi-recode
 #| tbl-cap: "LandR::convert_SCANFI_LCC_codes() is a single terra::subst(). Native class labels are from the published .qml sidecar; the LCC names are the NFI/EOSD legend LandR's LCC machinery is written against."
-knitr::kable(
+kbl(
   data.table(
     Native = 1:8,
     `Native label` = c("Bryoid", "Herbs", "Rock", "Shrub", "TB (treed broadleaf)",
@@ -233,9 +261,9 @@ knitr::kable(
     `LCC name` = c("bryoids", "herbs", "snow_ice / rock_rubble / exposed_barren_land", "shrubs",
                    "broadleaf", "coniferous", "mixedwood", "water")
   ),
-  align = "rlrl", booktabs = TRUE
+  format = "latex", align = "rlrl", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
 ```
 
 It is a **bijection**: no class merges, splits, or disappears, and the thematic content is untouched.
@@ -267,16 +295,16 @@ Cross-tabulated against the 2020 Land Cover of Canada (NALCMS, EPSG:3979, reproj
 ```{r}
 #| label: tbl-scanfi-nalcms
 #| tbl-cap: "Where NALCMS 2020 classes land in the SCANFI legend, west-central Alberta window (13.2 M 30 m pixels)."
-knitr::kable(
+kbl(
   data.table(
     `NALCMS 2020 class` = c("14 Wetland", "15 Cropland", "17 Urban", "18 Water"),
     `% of window` = c("5.96", "19.91", "2.55", "2.53"),
     `SCANFI calls it` = c("94% forested (210/220/230)", "75% herbs (100)",
                           "67% rock/barren (30)", "only 69% detected as water (20)")
   ),
-  align = "lrl", booktabs = TRUE
+  format = "latex", align = "lrl", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
 ```
 
 Net effect in that window: **74.5% treed** under SCANFI against **54.3% forest** under NALCMS, a ~20 percentage-point difference sourced mostly from NALCMS wetland, cropland and shrubland.
@@ -400,8 +428,10 @@ The national backfill layer is the Satellite-Based Forest Inventory [SBFI, @wuld
 ```{r}
 #| label: fig-fri-species
 #| fig-cap: "fRI Research's species-percent workflow. Alberta and British Columbia inventories are the primary rasters; where they overlap the maximum is retained. SBFI backfills the remainder of the area of interest, giving the layer national coverage. Compare @fig-fri-age, where that backfill is absent."
-#| fig-width: 7.5
-#| fig-height: 4.2
+#| fig-width: 6.2
+#| fig-height: 3.6
+#| fig-pos: "H"
+## drawn at the text width, so it prints unscaled: labels at 8.8 pt, the note at 8.5 pt
 nodes <- data.frame(
   x = c(1.6, 5.0, 8.4,  1.6, 5.0, 8.4,  3.3, 5.0),
   y = c(4.0, 4.0, 4.0,  2.9, 2.9, 2.9,  1.8, 0.7),
@@ -422,12 +452,12 @@ edges <- data.frame(
 ggplot() +
   geom_rect(data = nodes, aes(xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h, fill = fill),
     colour = "grey55", linewidth = 0.4) +
-  geom_text(data = nodes, aes(x = x, y = y, label = lab), size = 2.9, lineheight = 0.95) +
+  geom_text(data = nodes, aes(x = x, y = y, label = lab), size = 3.1, lineheight = 0.95) +
   geom_segment(data = edges, aes(x = x, y = y, xend = xend, yend = yend),
     arrow = arrow(length = unit(0.16, "cm"), type = "closed"),
     colour = "grey35", linewidth = 0.5) +
   annotate("text", x = 8.4, y = 1.75, label = "fills the remainder\nof the AOI",
-    size = 2.6, fontface = "italic", colour = "grey30", hjust = 0.5) +
+    size = 3.0, fontface = "italic", colour = "grey30", hjust = 0.5) +
   scale_fill_identity() +
   coord_cartesian(xlim = c(0, 10), ylim = c(0.2, 4.6), clip = "off") +
   theme_void()
@@ -444,6 +474,8 @@ ggplot() +
 | remove identified water | `RemoveWaterFromOutputs.py` |
 | merge all sources | `CombineMultiSourceSpeciesPercent.py` |
 
+: The steps of fRI Research's species-percent workflow, and the ArcGIS tool or Python script that carries out each. {#tbl-fri-species-steps}
+
 ## Stand age
 
 There is **no script** for age: it was built in ArcGIS ModelBuilder.
@@ -452,8 +484,10 @@ The method is recovered from `age_in2025.tif.xml`, the delivered raster's own li
 ```{r}
 #| label: fig-fri-age
 #| fig-cap: "fRI Research's stand-age workflow, recovered from the delivered raster's ModelBuilder lineage. Four inputs are combined by cell-wise MINIMUM ignoring NoData, which implements the intended hierarchy: inventory first, Crown filling AVIE's gaps, CanLAD filling what remains and winning wherever it saw a newer disturbance. The dashed node is the contrast with @fig-fri-species: SBFI backfills species percent nationally but was never brought into the age composite, so outside AB and BC the only source is disturbance detection."
-#| fig-width: 7.5
-#| fig-height: 4.2
+#| fig-width: 6.2
+#| fig-height: 3.4
+#| fig-pos: "H"
+## drawn at the text width, so it prints unscaled (labels at 8.8 pt)
 nodes <- data.frame(
   x = c(1.3, 3.7, 6.1, 8.5,  5.0, 5.0),
   y = c(4.0, 4.0, 4.0, 4.0,  2.6, 1.3),
@@ -473,7 +507,7 @@ edges <- data.frame(
 ggplot() +
   geom_rect(data = nodes, aes(xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h, fill = fill),
     colour = "grey55", linewidth = 0.4) +
-  geom_text(data = nodes, aes(x = x, y = y, label = lab), size = 2.9, lineheight = 0.95) +
+  geom_text(data = nodes, aes(x = x, y = y, label = lab), size = 3.1, lineheight = 0.95) +
   geom_segment(data = edges, aes(x = x, y = y, xend = xend, yend = yend),
     arrow = arrow(length = unit(0.16, "cm"), type = "closed"),
     colour = "grey35", linewidth = 0.5) +
@@ -481,7 +515,7 @@ ggplot() +
   annotate("rect", xmin = 0.25, xmax = 2.35, ymin = 2.22, ymax = 2.98,
     fill = "white", colour = "grey60", linewidth = 0.4, linetype = "dashed") +
   annotate("text", x = 1.3, y = 2.60, label = "SBFI\nNOT used here",
-    size = 2.9, lineheight = 0.95, fontface = "italic", colour = "grey35") +
+    size = 3.1, lineheight = 0.95, fontface = "italic", colour = "grey35") +
   annotate("segment", x = 2.35, y = 2.60, xend = 3.05, yend = 2.60,
     linetype = "dashed", colour = "grey60", linewidth = 0.4) +
   scale_fill_identity() +
@@ -492,11 +526,13 @@ ggplot() +
 with the four inputs derived as:
 
 | source | vintage | expression |
-|---|---|---|
+|:---------------------|:--------|:-------------------|
 | BC `VEG_COMP_LYR_R1_POLY_2025` [@vri-r1-2025] | 2025 | `2025 - ([reference year] - [projected age 1])` (BC records no origin year) |
 | AB AVIE | origins to 2021 | `2025 - origin` |
 | AB Crown AVI [@avi-standards-2022] | origins to 2019 | `2025 - origin` |
 | `canlad_1985_2024_ending_year` [@canlad-dataset] | 1985--2024 | `2025 - last year of disturbance` |
+
+: The four inputs to the stand-age composite, and the expression that gives each its age in 2025. {#tbl-fri-age-inputs}
 
 `MINIMUM` while ignoring NoData implements the intended hierarchy: inventory first, Crown filling AVIE's gaps, CanLAD filling what remains and winning wherever it recorded a newer disturbance.
 
@@ -532,6 +568,8 @@ Read together, these two workflows treat SBFI **oppositely**:
 |---|---|---|
 | **species percent** | AVIE + BC composite (primary) | **SBFI fills the remainder** |
 | **stand age** | AVIE + Crown AVI + BC composite | **CanLAD only** |
+
+: Sources of the species-percent and stand-age layers inside and outside Alberta and British Columbia. {#tbl-fri-asymmetry}
 
 Species percent has national coverage because SBFI backfills it.
 Age does not, because SBFI was never brought into the age composite --- and CanLAD, being disturbance detection over 1985--2024, cannot assign an age to a stand it never saw disturbed.
@@ -596,11 +634,11 @@ In the study-area groups of @tbl-cc-age-gaps, a sizeable share of the forest sti
 ```{r}
 #| label: tbl-cc-age-gaps
 #| tbl-cap: "Study-area groups that start with a sizeable share of their forest without a current-condition stand age after the NTEMS fill: percent of the forest of the 2020 Land Cover of Canada, measured at 30 m. Report 05 flags the same groups."
-knitr::kable(
+kbl(
   age_gaps[, .(`Study-area group` = group, `Forest without an age (%)` = sprintf("%.1f", pct_forest_unaged))],
-  align = "lr", booktabs = TRUE
+  format = "latex", align = "lr", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 9, latex_options = "hold_position")
+  kable_styling(font_size = 9, latex_options = "HOLD_position")
 ```
 
 In Mid Boreal Lowland and Churchill River Upland, the unaged forest is land the 2020 Land Cover of Canada calls forest, NTEMS calls wetland or herbs, and CanLAD never recorded as disturbed, so no source dates it.
@@ -626,8 +664,8 @@ See `LandWeb_preamble` for the wiring.
 # Provenance {.unnumbered}
 
 - **Manifest:** `` `r mf` ``, built by `R/build_input_manifest.R` (hand-curated; `workflowtools::input_manifest_record()`), `r nrow(rec)` records.
-- **Bibliography sync:** `citations/data-sources.bib`, generated by `workflowtools::sync_manifest_to_bibtex()` (the `data_sources_bib` target).
-- **Current-condition age gaps:** `report05_cc_age_gaps()` in `R/report_data.R`, the registry report 05 reads; the preamble measures the gap (`LandWebUtils::cc_age_pct_missing()`) but saves no record of it.
+- **Bibliography sync:** `citations/data-sources.bib`, generated by `sync_manifest_to_bibtex()` in `workflowtools` (the `data_sources_bib` target).
+- **Current-condition age gaps:** `report05_cc_age_gaps()` in `R/report_data.R`, the registry report 05 reads; the preamble measures the gap (`cc_age_pct_missing()` in `LandWebUtils`) but saves no record of it.
 - **Method:** this report reads the committed manifest directly; rendered by the gated `landweb.extended_analyses` factory as a `tar_quarto()` target on the control node.
 
 {{< include _provenance-appendix.qmd >}}

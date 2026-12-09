@@ -28,12 +28,26 @@ filters:
   - path: reports/_filters/clearpage.lua
     at: post-quarto
 
+## Vector figures through cairo: R's own pdf() device prints a hyphen as a minus sign ("Douglas-fir"
+## became "Douglas" minus "fir").
+knitr:
+  opts_chunk:
+    dev: cairo_pdf
+
 ## DRAFT watermark on every report (temporary; remove when the reports are finalised).
+## Tables stay where the text puts them: Quarto rewraps kableExtra's tables in its own float and
+## drops their placement, so the default placement is set here (float package's `H`). A line may
+## break after an underscore, so long code names (`reportingPolygons_WesternAlbertaUpland`) do not
+## run off the page.
 format:
   pdf:
+    tbl-pos: "H"
     include-in-header:
       text: |
         \usepackage{draftwatermark}
         \SetWatermarkText{DRAFT}
         \SetWatermarkScale{1}
         \SetWatermarkColor[gray]{0.9}
+        \usepackage{float}
+        \floatplacement{table}{H}
+        \renewcommand{\_}{\textunderscore\penalty500\relax}

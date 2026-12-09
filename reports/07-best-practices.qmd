@@ -10,7 +10,7 @@ format:
     toc-depth: 2
     number-sections: true
     fontsize: 11pt
-fig-width: 8
+fig-width: 6.2
 fig-height: 4
 bibliography:
   - ../citations/references.bib
@@ -112,6 +112,12 @@ ps_at <- function(ind, kk, col) {
   stats::median(ps[indicator == ind & k == kk][[col]], na.rm = TRUE)
 }
 pct1 <- function(x) if (is.na(x)) "(pending)" else sprintf("%.1f", x)
+
+## study-area group names as words, for tables and axes: "LacSeulUpland" -> "Lac Seul Upland"
+sa_label <- function(x) {
+  spaced <- gsub("(?<=[a-z])(?=[A-Z])", " ", x, perl = TRUE)
+  fifelse(x == "LakeoftheWoods", "Lake of the Woods", spaced)
+}
 ```
 
 {{< pagebreak >}}
@@ -136,6 +142,8 @@ It does not repeat the other reports.
 Two analyses are new here: how alike successive simulated landscapes within one replicate are (@sec-autocorr), and how much the results depend on the number of replicates (@sec-replicates).
 Appendix A lists the files, settings and commits behind each statement, Appendix B indexes the documentation of LandWeb v3 under the TRACE structure, and Appendix C gives the methods of the two analyses.
 
+{{< pagebreak >}}
+
 # Summary scorecard {#sec-scorecard}
 
 ::: {.callout-note}
@@ -148,7 +156,7 @@ The co-authors review and sign off on each rating.
 :::
 
 | Practice | Rating | Main gap | Section |
-|:-----------------------|:--------|:----------------------------------------------|:-------|
+|:----------------------|:----------|:----------------------------------------|:---------------|
 | Predict and update | Partly | Updates start by hand; no record per delivery of what changed | @sec-predict |
 | Evaluate | Partly | No check of simulated vegetation dynamics; a failed check does not stop a delivery | @sec-evaluate |
 | Reusable | Partly | Same-seed reruns not tested; seeds not printed in the reports | @sec-reusable |
@@ -162,6 +170,8 @@ The co-authors review and sign off on each rating.
 | Indicators and the current condition | Partly | No combined departure measure; no uncertainty range on the current condition | @sec-indicators |
 | Sensitivity to model choices | Not yet | No sensitivity runs | @sec-sensitivity |
 | Alberta NRV guidance | Pending | Guidance not yet reviewed (#146) | @sec-alberta |
+
+: Draft rating of LandWeb v3 against each practice, its main gap, and the section that assesses it. {#tbl-scorecard}
 
 {{< pagebreak >}}
 
@@ -196,6 +206,8 @@ Each study-area group reruns on its own when its boundaries or inputs change (re
 | A rerun starts when someone decides on one; nothing flags a new release of an input. | Check each registered input's source for a newer release on a schedule. | Open |
 | No record, per delivery, of what changed for a study area since the last delivery. | An output manifest for each run (report 06), and a dated list of changes in each report 05 appendix. | Output manifest planned (report 06) |
 
+: Predict and update: gaps, the fix for each, and its status. {#tbl-gaps-predict}
+
 ## Evaluate {#sec-evaluate}
 
 PERFICT asks that predictions be compared with data the model was not fitted to, and that the comparison be repeated as the model changes [@McIntire:2022; @Augusiak:2014].
@@ -213,6 +225,8 @@ For the current condition, the share of old forest in the current-condition age 
 | Simulated fire sizes follow a rule of thumb (95% of the area burned in 5% of the fires), not the fire records. | Kept; simulated sizes are compared with the records in the burn summaries. | Decided |
 | Whether each fire reached its intended size is recorded but not checked. | Run the per-fire attainment check in the burn summaries. | Open |
 | The bootstrap refits of the growth curves predate the current model versions and are reported nowhere. | Rebuild them and report each trait's spread in report 01. | Open |
+
+: Evaluate: gaps, the fix for each, and its status. {#tbl-gaps-evaluate}
 
 ## Reusable {#sec-reusable}
 
@@ -232,6 +246,8 @@ A container image holding that environment is being set up to build automaticall
 | The reports do not print the seeds, though report 06 says they will. | Add the base seed and the per-replicate rule to the build-provenance appendix. | Open |
 | The full pipeline has run only on the project's Linux compute nodes. | Run it inside the container image. | In progress (#145) |
 
+: Reusable: gaps, the fix for each, and its status. {#tbl-gaps-reusable}
+
 ## Freely accessible {#sec-free}
 
 PERFICT and the FAIR principles ask for open code and data that others can find, obtain and reuse [@McIntire:2022; @Wilkinson:2016].
@@ -246,6 +262,8 @@ Every input dataset has a record of its source, version, licence, retrieval date
 | Results are shared on an access-controlled drive and not archived. | Archive the summary tables (not the maps) with a DOI at each delivery, as partner agreements allow. | Decision needed |
 | `r n_hash` of the `r n_rec` manifest records carry a checksum. | Add checksums for the files small enough to hash routinely. | Open |
 | The outputs are not yet listed in a manifest like the inputs. | An output manifest built from the pipeline's own records (report 06). | Planned |
+
+: Freely accessible: gaps, the fix for each, and its status. {#tbl-gaps-free}
 
 ## Interoperable {#sec-interop}
 
@@ -262,6 +280,8 @@ All contact with the SpaDES framework passes through one adapter package, so a c
 | Most modules run from forks, so their use elsewhere depends on keeping the forks in step with the shared versions. | Send each fix upstream as well as to the fork. | Ongoing; forks last synchronised November 2026 |
 | The columns of the NRV output tables are not published as a schema. | Document them in the NRV_summary and `nrvtools` documentation. | Open |
 
+: Interoperable: gaps, the fix for each, and its status. {#tbl-gaps-interop}
+
 ## Continuous and tested {#sec-tested}
 
 PERFICT asks for code tests and ecological checks that run automatically with the workflow [@McIntire:2022]; the Ten Simple Rules ask for the same scripted, version-controlled steps [@Sandve:2013].
@@ -275,6 +295,8 @@ A further check finds any two components that ask for different versions of the 
 | The project code that turns simulation outputs into report numbers (percentiles, boundary comparisons) has no tests. | Tests with small hand-built cases whose answers are known. | Open |
 | Module tests check interfaces and single functions, not simulated dynamics. | Short validation runs (@sec-evaluate). | Planned |
 | Pipeline steps outside the simulation stages rerun on a package change only if their command names that package. | Name the package in those commands, and add a check that finds steps that do not. | Done for the known cases; check open |
+
+: Continuous and tested: gaps, the fix for each, and its status. {#tbl-gaps-tested}
 
 ## Model description: ODD and TRACE {#sec-odd}
 
@@ -290,7 +312,7 @@ Appendix B indexes the existing material under the eight TRACE elements, which s
 | No ODD description of LandWeb v3. | Write one from the module documentation, following the 2020 update of the protocol. | Open |
 | No TRACE document. | Appendix B is its index; fill the gaps it shows. | Index drafted (Appendix B) |
 
-{{< pagebreak >}}
+: Model description (ODD and TRACE): gaps, the fix for each, and its status. {#tbl-gaps-odd}
 
 # Part II: Natural range of variation practice {#sec-part2}
 
@@ -314,6 +336,8 @@ Fire cycles vary across the Canadian boreal forest [@Bergeron:2002]; the map car
 | Climate is held at the period the fire records and the fire-cycle map represent, and there is no range for a future climate [@Millar:2007; @Keane:2009]. | Simulate future climates as a separate range, compared with the historical one [@Keane:2018]. | Decision needed |
 | Insects, disease, wind and partial fire mortality are not simulated, as the 2021 reports also noted. | Name them in each report 05 discussion as known sources of error. | Open (author text) |
 
+: What the reference represents: gaps, the fix for each, and its status. {#tbl-gaps-reference}
+
 ## Simulation design {#sec-design}
 
 The practice for simulated ranges sets out four requirements.
@@ -334,6 +358,8 @@ How the v2 reports described their sampling, and how that compares with v3, is i
 | Successive landscapes within a replicate are not independent. | Measured from the yearly series of every replicate (@sec-autocorr). | `r if (is.null(ac)) "In progress" else "Done (this report)"` |
 | Whether `r fmt(n_reps)` replicates are enough had not been tested. | Measured here (@sec-replicates). | `r if (is.null(ps)) "In progress" else "Done (this report)"` |
 | The NRV tables carry a 95% interval of the mean, which is not the range and assumes independent landscapes. | Say so in the module documentation, and never report it as the range. | Open |
+
+: Simulation design: gaps, the fix for each, and its status. {#tbl-gaps-design}
 
 ### Independence of successive landscapes {#sec-autocorr}
 
@@ -373,7 +399,7 @@ if (is.null(ac)) {
 #| tbl-cap: "Autocorrelation of the simulated landscapes over the NRV years, by study-area group: the binding series (the one whose sampled landscapes are worth the fewest independent ones; for a vegetation type, the share of the forest it leads), that share averaged over the NRV years, its autocorrelation time tau (years), the correlation r of its landscapes one sampling interval apart, the independent landscapes the sampled ones are worth in all (Indep.) and per replicate, and the replicates needed for 100 independent landscapes; last, the longest autocorrelation time of any of the group's series (Max tau)."
 if (!is.null(ac)) {
   out <- ac[, .(
-    Group = study_area,
+    Group = sa_label(study_area),
     `Binding series` = sub("^Leading: ", "", binding_series),
     Share = fifelse(is.na(binding_share), "", sprintf("%.2f", binding_share)),
     tau = round(binding_tau),
@@ -384,7 +410,8 @@ if (!is.null(ac)) {
     `Max tau` = round(slowest_tau)
   )]
   kbl(out, booktabs = TRUE, longtable = TRUE) |>
-    kable_styling(latex_options = "repeat_header", font_size = 7)
+    kable_styling(latex_options = "repeat_header", font_size = 7) |>
+    column_spec(1, latex_column_spec = ">{\\\\raggedright\\\\arraybackslash}p{1.5in}")
 }
 ```
 
@@ -399,7 +426,7 @@ if (!is.null(ac_series)) {
     geom_point(colour = "grey65", size = 1.2) +
     geom_point(data = d[binding == TRUE], colour = "black", size = 2) +
     geom_vline(xintercept = n_per_rep, linetype = "dashed") +
-    scale_y_discrete(limits = rev) +
+    scale_y_discrete(limits = rev, labels = sa_label) +
     labs(x = "Independent landscapes per replicate", y = NULL) +
     theme_bw()
 }
@@ -471,6 +498,8 @@ Changes in tenure boundaries since v2 are measured for each tenure (report 05).
 |:----------------------------------|:----------------------------------|:--------------|
 | No minimum size for a reporting unit: small sub-regions are reported with wide ranges and no warning. | Mark units below a set size in report 05, for example 10,000 ha, the low end of the range Keane et al. suggest. | Decision needed |
 
+: Reporting units and scale: gaps, the fix for each, and its status. {#tbl-gaps-units}
+
 ### Alberta NRV guidance {#sec-alberta}
 
 ::: {.callout-note}
@@ -498,6 +527,8 @@ Known gaps in the current-condition stand ages are stated for each group (report
 | The current condition has no uncertainty range; known gaps in its ages are stated in words. | Turn the measured gaps into a range for the current condition where they can be quantified. | Open |
 | The landscape and patch metrics the NRV package computes are not reported. | Decide with the partners whether any should join the indicators. | Decision needed |
 
+: Indicators and the current condition: gaps, the fix for each, and its status. {#tbl-gaps-indicators}
+
 ## Sensitivity to model choices {#sec-sensitivity}
 
 The range depends on the model's design, including which disturbances it simulates and in how much detail [@Keane:2009, p. 1033], so the practice is to report how much.
@@ -509,6 +540,8 @@ LandWeb v3 runs one version of each uncertain input: the *Intermediate* of the t
 | No runs with the other northwest Alberta fire-cycle scenarios. | Run one affected group under the *Shortest* and *Longest* scenarios. | Open (needs new runs) |
 | Growth-curve uncertainty is not carried into the simulations. | Run replicates with traits from the bootstrap refits. | Open (needs new runs) |
 | Fire-spread parameter uncertainty is not carried into the simulations. | Run replicates with other parameter sets that fit equally well. | Open (needs new runs) |
+
+: Sensitivity to model choices: gaps, the fix for each, and its status. {#tbl-gaps-sensitivity}
 
 {{< pagebreak >}}
 
@@ -529,13 +562,15 @@ LandWeb v3 runs one version of each uncertain input: the *Intermediate* of the t
 | Buffer | `_targets.R` LandWeb_preamble parameters `bufferDist`, `bufferDistLarge`; reporting uses `studyAreaReporting` |
 | Positions in the range | `report05_percentiles()` in `R/report_data.R` |
 | Interval of the mean in NRV tables | `nrvtools::summarize_nrv()`, columns `se` and `ci` |
-| Autocorrelation | NRV_summary `autocorr` event (FOR-CAST/NRV_summary a955911); results in `outputs/_extended_analyses/nrv_autocorrelation/` |
+| Autocorrelation | NRV_summary `autocorr` event (FOR-CAST/NRV_summary a955911); results in `nrv_autocorrelation/` under `outputs/_extended_analyses/` |
 | Trend test over the sampled years | NRV_summary `stability` event (on its development branch) |
-| Replicate analysis | `scripts/nrv_percentile_stability.R`; results in `outputs/_extended_analyses/nrv_percentile_stability/` |
+| Replicate analysis | `scripts/nrv_percentile_stability.R`; results in `nrv_percentile_stability/` under `outputs/_extended_analyses/` |
 | Input manifest | `_input_manifest.json`, built by `R/build_input_manifest.R` |
 | Pinned environment | `renv.lock`; container `docker/LandWeb-standalone.Dockerfile`, built by `.github/workflows/docker-image.yaml` |
 | Automated tests | modules: `.github/workflows/testthat-module.yaml`, `tests/testthat/test-metadata.R`; packages: `R-CMD-check.yaml`, `test-coverage.yaml`; this repository: `.github/workflows/tests.yaml`, `dep-branch-audit.yaml` |
 | Public repositories | the URLs in `.gitmodules`; visibility checked on GitHub, 2026-12-08 |
+
+: Where each statement in this report is set or recorded. {#tbl-evidence}
 
 {{< pagebreak >}}
 
@@ -551,6 +586,8 @@ LandWeb v3 runs one version of each uncertain input: the *Intermediate* of the t
 | 6. Model output verification | Report 02 (calibration fit, fire-return-interval attainment); report 06 (old forest against the fire-cycle expectation) | No vegetation check (@sec-evaluate) |
 | 7. Model analysis | This report (@sec-autocorr, @sec-replicates) | No sensitivity analysis (@sec-sensitivity) |
 | 8. Model output corroboration | Burn summaries against the national fire records | No comparison of simulated vegetation with independent data (@sec-evaluate) |
+
+: Where LandWeb v3 documents each TRACE element, and what is missing. {#tbl-trace}
 
 {{< pagebreak >}}
 

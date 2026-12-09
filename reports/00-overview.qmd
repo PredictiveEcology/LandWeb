@@ -167,25 +167,31 @@ if (!is.na(sa_report_png)) {
 if (!is.null(sa_tab)) {
   out <- sa_tab[, .(`#` = id, `Study area group` = group, Prov = province, N = n_members,
                     `Member tenures` = members,
-                    `Area (km^2^)` = format(area_km2, big.mark = ","), Mpix = mpix)]
-  kbl(out, booktabs = TRUE, longtable = TRUE, align = "rllrlrr") |>
-    kable_styling(latex_options = c("striped", "repeat_header"), font_size = 7) |>
-    column_spec(5, width = "16em")
+                    `Area (sq. km)` = format(area_km2, big.mark = ","), Mpix = mpix)]
+  kbl(out, format = "latex", booktabs = TRUE, longtable = TRUE, align = "rllrlrr") |>
+    kable_styling(latex_options = c("striped", "repeat_header"), font_size = 8) |>
+    column_spec(5, width = "14em")
 } else {
   knitr::asis_output("*(study-area lookup not found --- run `scripts/make_sa_reference.R`)*")
 }
 ```
 
+::: {.landscape}
+
 ```{r}
 #| label: fig-sa-facets
 #| fig-cap: "Member forest tenures (blue) of each study-area group, one panel per group. All panels share a single map scale, so group sizes are directly comparable both within and between pages. The tan area is the ecoregion the group is named for, which is what defines its membership, so it is clear where a group's tenures spill beyond it; dashed lines are ecoprovince boundaries, shown for ecological context. Tenure labels are the curated short names used throughout the reporting, and panel numbers match @fig-sa-groups and @tbl-sa-groups."
 #| out-width: "100%"
+## landscape pages: the plates (10 x 5.8 in) print at ~0.8 of their saved size, so their labels
+## stay legible; scripts/make_sa_reference.R sizes the text for that scale
 if (length(sa_facet_pngs)) {
   knitr::include_graphics(normalizePath(unlist(sa_facet_pngs)))
 } else {
   knitr::asis_output("*(study-area facet plate not found --- run `scripts/make_sa_reference.R`)*")
 }
 ```
+
+:::
 
 `r if (!is.null(sa_tab)) sprintf("The %d groups cover %s km^2^ across %d member tenures in British Columbia, Alberta, Saskatchewan, Manitoba, Ontario, and the Northwest Territories. They span roughly %s-fold in area (%s--%s km^2^), so run cost varies accordingly.", nrow(sa_tab), format(sum(sa_tab$area_km2), big.mark = ","), sum(sa_tab$n_members), round(max(sa_tab$area_km2) / min(sa_tab$area_km2)), format(min(sa_tab$area_km2), big.mark = ","), format(max(sa_tab$area_km2), big.mark = ","))` `r if (!is.null(sa_tab)) sprintf("The v3 pipeline was first validated end-to-end on **WesternAlbertaUpland** (group %d), whose %d member tenures make it the densest-tenure group and therefore the most demanding test of the per-tenure reporting described next.", sa_tab[group == "WesternAlbertaUpland", id], sa_tab[group == "WesternAlbertaUpland", n_members])`
 
@@ -225,15 +231,15 @@ suite <- data.table(
     "Study-area vegetation: SCANFI composition, and the kNN (v2) to SCANFI (v3) initial-condition change.",
     "Fire-model inputs: the LandMine LTHFC v10 (2026 NW Alberta) update vs the previous v8c / Spray Lake layers.",
     "Code and module changes v2 to v3: per-module/package history; SpaDES framework breakage and the targets switch.",
-    "Output differences v2 vs v3: how the simulated NRV and burn summaries change (planned).",
-    "Per-study-area summary: the templated NRV report, rendered once per study-area group with results for each tenure in it --- the client-facing deliverable (planned).",
+    "Output differences v2 vs v3: how the simulated NRV and burn summaries change.",
+    "Per-study-area summary: the templated NRV report, rendered once per study-area group with results for each tenure in it --- the client-facing deliverable.",
     "Provenance: the input-data manifest and how the assembled and derived inputs were built (the output manifest is still planned).",
     "Best-practices alignment: v3 against the PERFICT principles and natural-range-of-variation practice, with each gap, its fix and its status (draft).",
     "User guide / manual (migrating from bookdown to a Quarto book), tracked by issue #128."
   )
 )
-knitr::kable(suite, align = "ll", booktabs = TRUE) |>
-  kable_styling(font_size = 8.5, latex_options = "hold_position") |>
+kbl(suite, format = "latex", align = "ll", booktabs = TRUE) |>
+  kable_styling(font_size = 8.5, latex_options = "HOLD_position") |>
   column_spec(1, width = "3.5em") |>
   column_spec(2, width = "38em")
 ```
@@ -253,7 +259,7 @@ knitr::kable(suite, align = "ll", booktabs = TRUE) |>
 - **Method:** rendered by the gated `landweb.extended_analyses` factory as a `tar_quarto()` target on the control node; no pipeline data dependencies.
 - **Pipeline:** the shared steps are targets `factorial` (`Biomass_speciesFactorial`, the growth-curve library) and `growthCurves` (`Biomass_speciesParameters`, the fit), built once in `outputs/_factorial/` and `outputs/_growthCurves/`; the `SpaDES`-to-`targets` glue is the `SpaDES.targets` package, and heavy stages run on remote workers through `crew.ssh`.
 - **Fire records:** NBAC `NBAC_1972to2025_20260513` [@nbac-2026]; NFDB pre-1972 archive release 20250630 (`NFDB_poly_pre1972.zip`, data preparation) [@nfdb-2025]; NFDB release 20210707 (the backfill of the historic burn map) [@nfdb-2021].
-- **Study-area grouping:** the membership table is `LandWebUtils::studyAreaCrosswalk()`, summarised in `outputs/_reference/studyAreaGroups.csv` by `scripts/make_sa_reference.R`.
+- **Study-area grouping:** the membership table comes from `studyAreaCrosswalk()` in `LandWebUtils`, and is summarised in `studyAreaGroups.csv` (in `outputs/_reference/`) by `scripts/make_sa_reference.R`.
 - **Reporting-unit names:** crossed units are named `<tenure> <layer>` (e.g. `SprayLake ANSR`), and the sub-regions within them `<sub-region> <tenure>`.
 
 {{< include _provenance-appendix.qmd >}}

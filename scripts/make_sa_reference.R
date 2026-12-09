@@ -225,6 +225,12 @@ lab <- cbind(sf::st_drop_geometry(grp),
              sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(grp))))
 bb <- sf::st_bbox(grp)
 pad <- 1.2e5
+mapLim <- list(
+  x = unname(bb[c("xmin", "xmax")]) + c(-1, 1) * pad,
+  y = unname(bb[c("ymin", "ymax")]) + c(-1, 1) * pad
+)
+## height / width of the map window; the report PNG is sized to it so the page carries no blank band
+mapAsp <- diff(mapLim$y) / diff(mapLim$x)
 
 sa_map <- function(standalone = FALSE) {
   p <- ggplot() +
@@ -267,12 +273,13 @@ sa_map <- function(standalone = FALSE) {
       pad_x = unit(0.05, "in"), pad_y = unit(0.05, "in"),
       style = ggspatial::north_arrow_fancy_orienteering
     ) +
-    coord_sf(xlim = bb[c("xmin", "xmax")] + c(-1, 1) * pad,
-             ylim = bb[c("ymin", "ymax")] + c(-1, 1) * pad, expand = FALSE)
+    ggspatial::annotation_scale(location = "bl") +
+    coord_sf(xlim = mapLim$x, ylim = mapLim$y, expand = FALSE) +
+    labs(x = "Longitude", y = "Latitude")
 
   if (!standalone) {
     ## report version: the figure caption and the adjacent crosswalk table do the explaining
-    return(p + theme_bw() + theme(axis.title = element_blank(), panel.grid = element_blank()))
+    return(p + theme_bw() + theme(panel.grid = element_blank()))
   }
 
   ## standalone version: must explain itself with no surrounding text, so it carries a title and a
@@ -294,7 +301,7 @@ sa_map <- function(standalone = FALSE) {
     ) +
     theme_bw() +
     theme(
-      axis.title = element_blank(), panel.grid = element_blank(),
+      panel.grid = element_blank(),
       plot.title = element_text(face = "bold", size = 13),
       plot.subtitle = element_text(size = 8, colour = "grey30", lineheight = 1.1)
     )
@@ -327,7 +334,11 @@ sa_facets <- function(page = 1L, perPage = 6L, ncol = 3L) {
   }, numeric(1))
   winW <- max(spans) * 1.08
   winH <- winW / aspect
-  panels <- lapply(ids, function(i) {
+  ## axis titles on the outer panels only: "Latitude" down the left column, "Longitude" along the
+  ## bottom row
+  nRows <- ceiling(length(ids) / ncol)
+  panels <- lapply(seq_along(ids), function(k) {
+    i <- ids[[k]]
     d <- mem[mem$id == i, ]
     r <- tab[tab$id == i, ]
     b <- sf::st_bbox(d)
@@ -347,49 +358,42 @@ sa_facets <- function(page = 1L, perPage = 6L, ncol = 3L) {
       ## drawn over it stay visible -- the point is to see how much of a tenure sits in which one.
       geom_sf(fill = "#cfe0f2", colour = "grey10", linewidth = 0.32, alpha = 0.8) +
       geom_sf(data = ecoAll, fill = NA, colour = "grey65", linewidth = 0.18, linetype = "22") +
+      ## Text sizes are set for the report, which prints this plate on a landscape page at ~0.8 of
+      ## its saved size (10 in wide -> 8 in): every label must still print at >= 6 pt there.
       ggrepel::geom_text_repel(
         aes(label = name_short, geometry = geometry), stat = "sf_coordinates",
-        size = 2.1, colour = "grey5", segment.colour = "grey35", segment.size = 0.2,
+        size = 2.7, colour = "grey5", segment.colour = "grey35", segment.size = 0.25,
         min.segment.length = 0, max.overlaps = Inf, seed = 1,
         box.padding = 0.4, point.padding = 0.1, force = 8,
         bg.color = "white", bg.r = 0.2
       ) +
-      ggspatial::annotation_scale(
-        location = "br", height = unit(0.07, "cm"), text_cex = 0.4, line_width = 0.3
+      ggspatial::annotation_north_arrow(
+        location = "tl", which_north = "true",
+        height = unit(0.8, "cm"), width = unit(0.8, "cm"),
+        pad_x = unit(0.1, "cm"), pad_y = unit(0.1, "cm"),
+        style = ggspatial::north_arrow_fancy_orienteering(text_size = 8)
       ) +
-      labs(title = sprintf("%d · %s", r$id, r$group),
-           subtitle = sprintf("%d tenure%s · %s km²", r$n_members,
+      ggspatial::annotation_scale(
+        location = "br", height = unit(0.12, "cm"), text_cex = 0.7, line_width = 0.4
+      ) +
+      labs(x = if ((k - 1L) %/% ncol + 1L == nRows) "Longitude",
+           y = if ((k - 1L) %% ncol == 0L) "Latitude",
+           title = sprintf("%d \u00b7 %s", r$id, r$group),
+           subtitle = sprintf("%d tenure%s \u00b7 %s km\u00b2", r$n_members,
                               ifelse(r$n_members == 1L, "", "s"),
                               format(r$area_km2, big.mark = ","))) +
       coord_sf(xlim = c(cx - w / 2, cx + w / 2), ylim = c(cy - h / 2, cy + h / 2),
                expand = FALSE) +
-      theme_bw(base_size = 7) +
+      theme_bw(base_size = 9.5) +
       theme(
-        axis.title = element_blank(), axis.text = element_blank(), axis.ticks = element_blank(),
         panel.grid = element_blank(),
-        plot.title = element_text(face = "bold", size = 7),
-        plot.subtitle = element_text(size = 5.5, colour = "grey35")
+        plot.title = element_text(face = "bold", size = 10),
+        plot.subtitle = element_text(size = 8.5, colour = "grey35")
       )
   })
 
-  nPages <- ceiling(nrow(tab) / perPage)
-  patchwork::wrap_plots(panels, ncol = ncol) +
-    patchwork::plot_annotation(
-      title = sprintf("LandWeb v3 study-area groups: member forest tenures (%d of %d)",
-                      page, nPages),
-      subtitle = paste(
-        "All panels share ONE map scale, so the groups are directly comparable in size",
-        "(they differ ~45-fold in area, ~6-fold across).\nTenure labels are the curated short names",
-        "used throughout the reporting; panel numbers match the overview map.\nDashed lines are",
-        "ecoprovince boundaries, shown for ecological context; the tan area is the",
-        "ECOREGION the group is NAMED for, which is what defines its membership.",
-        collapse = " "
-      ),
-      theme = theme(
-        plot.title = element_text(face = "bold", size = 13),
-        plot.subtitle = element_text(size = 8, colour = "grey30", lineheight = 1.1)
-      )
-    )
+  ## No plate title or subtitle: the report caption explains the plate.
+  patchwork::wrap_plots(panels, ncol = ncol)
 }
 
 ## The key: a swatch of each group's ACTUAL colour+hatch beside its number and name. Drawn at fixed
@@ -428,14 +432,18 @@ ggsave(file.path(outDir, "studyAreaGroups.png"),
        patchwork::wrap_plots(sa_map(standalone = TRUE), sa_key(), ncol = 1,
                              heights = grid::unit(c(1, 1.35), c("null", "in"))),
        width = 10, height = 10.5, dpi = 200, bg = "white", device = ragg::agg_png)
+## Report map: 7 in wide, height from the map window's aspect plus ~0.6 in for the axis text and
+## titles (the panel itself is ~6.3 in wide once the latitude labels take their share).
 ggsave(file.path(outDir, "studyAreaGroups_report.png"), sa_map(standalone = FALSE),
-       width = 7, height = 7.5, dpi = 200, bg = "white", device = ragg::agg_png)
+       width = 7, height = 6.3 * mapAsp + 0.6, dpi = 200, bg = "white",
+       device = ragg::agg_png)
 ## Paginated: 3 pages of 6 panels. One 18-panel plate shrinks each map (and its tenure labels)
 ## past legibility; 6 to a page keeps them readable and matches how the NRV figure sets paginate.
+## 10 x 5.8 in fills a landscape report page (8 in wide) with room for the caption below.
 nFacetPages <- ceiling(nrow(tab) / 6L)
 for (pg in seq_len(nFacetPages)) {
   ggsave(sprintf("%s/studyAreaGroups_facets_p%d.png", outDir, pg), sa_facets(page = pg),
-         width = 11, height = 8, dpi = 200, bg = "white", device = ragg::agg_png)
+         width = 10, height = 5.8, dpi = 200, bg = "white", device = ragg::agg_png)
 }
 
 ## ---- guard: geometry must not have silently shrunk ---------------------------------------------

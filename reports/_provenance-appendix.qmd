@@ -28,7 +28,7 @@ It is generated at render time from the `workflowtools` `info_*()` family.
 **Build identity.** LandWeb repository, branch `` `r .pv_branch` ``, commit `` `r .pv_head` ``, rendered `` `r .pv_when` `` with `` `r .pv_rver` `` on `` `r .pv_os` `` (`` `r .pv_libs` ``).
 
 ```{r}
-#| label: prov-appendix-modules
+#| label: tbl-prov-appendix-modules
 #| tbl-cap: "SpaDES modules and owned packages at their pipeline-pinned revisions when this report was rendered (workflowtools::info_submodules())."
 if (!is.null(.pv_sm) && nrow(as.data.table(.pv_sm))) {
   smt <- as.data.table(.pv_sm)[, .(
@@ -37,8 +37,10 @@ if (!is.null(.pv_sm) && nrow(as.data.table(.pv_sm))) {
     `Pinned SHA` = substr(commit, 1, 10)
   )]
   setorder(smt, Kind, Component)
-  knitr::kable(smt, booktabs = TRUE, align = "lll") |>
-    kable_styling(font_size = 7.5, latex_options = "hold_position")
+  ## a LaTeX table held in place rather than a longtable, so its ~17 rows are not split across
+  ## pages; the `tbl-` label lets Quarto caption it as it does report 05's kbl() tables
+  kbl(smt, format = "latex", booktabs = TRUE, align = "lll") |>
+    kable_styling(font_size = 7.5, latex_options = "HOLD_position")
 }
 ```
 

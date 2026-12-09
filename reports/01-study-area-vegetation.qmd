@@ -91,10 +91,12 @@ It also documents the **change in starting conditions from v2 to v3**: the under
 
 # Study area composition
 
+@tbl-composition lists each SCANFI species by the share of the study area's forested cells where it has any cover, and @fig-composition shows the same values as bars.
+
 ```{r}
 #| label: tbl-composition
 #| tbl-cap: "SCANFI species prevalence over the LandWeb study area, by cells with any cover (sorted). `LandWeb species` is the LandWeb species group each SCANFI code belongs to."
-knitr::kable(
+kbl(
   veg[, .(
     `SCANFI code` = species,
     `Common name` = common_name,
@@ -102,21 +104,27 @@ knitr::kable(
     `Cells (cover > 0)` = format(n_cover_gt0, big.mark = ","),
     `% of study area` = sprintf("%.3f", pct_forested)
   )],
+  format = "latex",
   align = "lllrr",
-  booktabs = TRUE
+  booktabs = TRUE,
+  longtable = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = c("HOLD_position", "repeat_header"))
 ```
 
 ```{r}
 #| label: fig-composition
-#| fig-cap: "Prevalence (% of forested study-area cells with cover > 0) by SCANFI species; coastal-attribution suspects in red."
+#| fig-cap: "Prevalence (% of forested study-area cells with cover > 0) by SCANFI species. The coastal-attribution suspects are named in red; their bars are too short to see."
+## the suspects' bars are hairline-thin, so their axis labels carry the red as well
+comp_lv <- levels(reorder(veg$common_name, veg$pct_forested))
+comp_col <- ifelse(comp_lv %in% veg[suspect == TRUE, common_name], "firebrick", "grey20")
 ggplot(veg, aes(reorder(common_name, pct_forested), pct_forested, fill = suspect)) +
   geom_col() +
   coord_flip() +
   scale_fill_manual(values = c(`FALSE` = "grey40", `TRUE` = "firebrick"), guide = "none") +
   labs(x = NULL, y = "% of forested study-area cells with cover > 0") +
-  theme_minimal(base_size = 12)
+  theme_minimal(base_size = 12) +
+  theme(axis.text.y = element_text(colour = comp_col))
 ```
 
 The composition is a textbook western-boreal signature --- black spruce dominant, then tamarack, aspen, jack pine, and white spruce.
@@ -126,7 +134,7 @@ The composition is a textbook western-boreal signature --- black spruce dominant
 ```{r}
 #| label: tbl-suspects
 #| tbl-cap: "Coastal-attribution suspects: study-area prevalence and substantial-cover (>= 10%) extent."
-knitr::kable(
+kbl(
   veg[species %in% suspects][
     order(-pct_forested),
     .(
@@ -137,14 +145,15 @@ knitr::kable(
       `Max cover %` = cover_max
     )
   ],
+  format = "latex",
   align = "llrrr",
   booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
 ```
 
 Western hemlock (`TSUG_HET`) covers only **`r sprintf("%.2f", pct("TSUG_HET"))`%** of the LandWeb study area, and western redcedar (`THUJ_PLI`) **`r sprintf("%.2f", pct("THUJ_PLI"))`%** --- rounding errors at the study-area scale.
-By contrast, a stand-alone count over the **Spray Lake FMA** (SW Alberta Rockies) put western hemlock on **~25%** of pixels: a ~175× concentration in the SW corner, exactly where SCANFI bleeds coastal species across the BC boundary.
+By contrast, a stand-alone count over the **Spray Lake FMA** (SW Alberta Rockies) put western hemlock on **~25%** of pixels: a ~175x concentration in the SW corner, exactly where SCANFI bleeds coastal species across the BC boundary.
 Where these species do appear they can reach high cover (up to `r veg[species == "TSUG_HET", cover_max]`% hemlock), but the footprint is tiny and localized.
 
 Neither species is therefore ever simulated on its own, whatever its share of a study area's tree cover.
@@ -171,15 +180,15 @@ Because the model's initial vegetation is read directly from this product, the s
 ```{r}
 #| label: tbl-resolved
 #| tbl-cap: "Tree species each inventory resolves, grouped by LandWeb species group. SCANFI (v3) resolves larch and Douglas-fir --- absent from the kNN product (v2) --- and additionally splits Engelmann spruce and the two *Pinus contorta* varieties."
-knitr::kable(
+kbl(
   grp_cmp[, .(
     `LandWeb species` = landweb_species,
     `kNN (v2, 2001)` = kNN,
     `SCANFI (v3, 2020)` = SCANFI
   )],
-  align = "lll", booktabs = TRUE
+  format = "latex", align = "lll", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position") |>
+  kable_styling(font_size = 8, latex_options = "HOLD_position") |>
   column_spec(2:3, width = "15em")
 ```
 
@@ -192,25 +201,37 @@ SCANFI also resolves Engelmann spruce (in the white spruce group, `Pice_gla`) an
 ```{r}
 #| label: tbl-knn-composition
 #| tbl-cap: "Beaudoin kNN (2001) per-species mean cover and prevalence over the LandWeb study area (sorted by mean cover)."
-knitr::kable(
+kbl(
   knn[, .(
     `kNN species` = common_name,
     `LandWeb species` = landweb_species,
     `Mean cover %` = sprintf("%.2f", mean_cover),
     `% of domain (cover > 0)` = sprintf("%.2f", pct_domain)
   )],
-  align = "llrr", booktabs = TRUE
+  format = "latex", align = "llrr", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
 ```
 
 ```{r}
 #| label: fig-knn-composition
 #| fig-cap: "Beaudoin kNN (2001) mean cover by species over the LandWeb study area, coloured by LandWeb species group. The kNN product carries no larch or Douglas-fir layer."
+## Okabe-Ito colours (colour-blind safe), one per LandWeb species group in a fixed order, so a
+## group keeps its colour whichever groups a product resolves; labelled by common name
+grp_col <- c(
+  Abie_spp = "#E69F00", Lari_spp = "#56B4E9", Pice_gla = "#009E73", Pice_mar = "#F0E442",
+  Pinu_spp = "#0072B2", Popu_spp = "#D55E00", Pseu_men = "#CC79A7"
+)
+grp_lab <- c(
+  Abie_spp = "fir", Lari_spp = "larch", Pice_gla = "white spruce", Pice_mar = "black spruce",
+  Pinu_spp = "pine", Popu_spp = "deciduous", Pseu_men = "Douglas-fir"
+)
+knn_grps <- intersect(names(grp_col), knn$landweb_species)
 ggplot(knn, aes(reorder(common_name, mean_cover), mean_cover, fill = landweb_species)) +
-  geom_col() +
+  geom_col(colour = "grey30", linewidth = 0.2) +
   coord_flip() +
-  labs(x = NULL, y = "Mean cover (%) over the study area", fill = "LandWeb\nspecies") +
+  scale_fill_manual(values = grp_col, breaks = knn_grps, labels = grp_lab[knn_grps]) +
+  labs(x = NULL, y = "Mean cover (%) over the study area", fill = "LandWeb\nspecies group") +
   theme_minimal(base_size = 12)
 ```
 
@@ -239,10 +260,16 @@ Two related initial-condition changes are out of scope here: (1) the **stand-age
 
 # Provenance {.unnumbered}
 
-- **Sources:** SCANFI v2 species crown-closure layers [@scanfi-v2], derived via the SCANFI approach [@scanfi-methods] (`SCANFI_spsCC_<code>_2020_v2_20260119.tif`); and the Beaudoin *k*NN 2001 species layers [@BeaudoinEtAl2014] (`NFI_MODIS250m_2001_kNN_Species_<Sp>_v1.tif`).
+- **Sources:** SCANFI v2 species crown-closure layers [@scanfi-v2], derived via the SCANFI approach [@scanfi-methods], and the Beaudoin *k*NN 2001 species layers [@BeaudoinEtAl2014].
   Both masked to the LandWeb study area (the LTHFC v10 union, `landweb_ltfc_v10`).
-  The simulations read the 2025 SCANFI layers (`SCANFI_spsCC_<code>_2025_v2_20260119.tif`); this summary has not been rerun on them.
-- **Data files:** `` `r relpath(scanfi_csv)` `` (SCANFI); `` `r relpath(knn_csv)` `` (kNN).
+  The simulations read the 2025 SCANFI layers; this summary has not been rerun on them.
+- **Source files:**
+  - SCANFI 2020: `SCANFI_spsCC_<code>_2020_v2_20260119.tif`
+  - SCANFI 2025 (simulations): `SCANFI_spsCC_<code>_2025_v2_20260119.tif`
+  - kNN 2001: `NFI_MODIS250m_2001_kNN_Species_<Sp>_v1.tif`
+- **Data files** (in `` `r dirname(relpath(scanfi_csv))` ``):
+  - SCANFI: `` `r basename(scanfi_csv)` ``
+  - kNN: `` `r basename(knn_csv)` ``
 - **Method:** `R/scanfi_veg_summary.R` (multi-hour over the ~3.0 M km^2^ study area at 30 m) and `R/knn_veg_summary.R` (~40 s at 250 m), both cache-aware `format = "file"` targets built by the gated `landweb.extended_analyses` factory; reused unless the CSV is deleted or a version stamp in its name changes.
 
 {{< include _provenance-appendix.qmd >}}

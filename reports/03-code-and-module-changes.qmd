@@ -79,7 +79,7 @@ The per-component commit counts, last-update dates and pinned revisions in the A
 # From manual orchestration to a targets pipeline
 
 The defining v3 change is orchestration.
-In v2, a chain of hand-run scripts (`00-main.R` ... `03-main-sim.R`) drove `simInit()`/`spades()` calls in sequence, persisting whole `simList` objects between stages and relying on the `reproducible` [@R-reproducible] cache for invalidation.
+In v2, a chain of hand-run scripts (`00-main.R` ... `03-main-sim.R`) drove `simInit()` / `spades()` calls in sequence, persisting whole `simList` objects between stages and relying on the `reproducible` [@R-reproducible] cache for invalidation.
 In v3, a **`targets` pipeline** owns orchestration and caching; the SpaDES modules [@R-SpaDES.core] remain the simulation engine but are wrapped as targets.
 
 | Concern | v2 (manual SpaDES) | v3 (targets pipeline) |
@@ -90,6 +90,8 @@ In v3, a **`targets` pipeline** owns orchestration and caching; the SpaDES modul
 | Persistence | `saveSimList()` / `loadSimList()` | per-object `format = "file"` targets (qs2, spatial) |
 | Reps / scaling | ~15 reps/area, one machine | many reps; multi-node via `crew.ssh` |
 | Post-processing | 3 summary modules | consolidated into `NRV_summary` + `nrvtools` |
+
+: How v2 and v3 run the model: orchestration, caching and scaling. {#tbl-orchestration}
 
 The motivation was reliability, not preference: the `reproducible` cache and `saveSimList()` were fragile with environment references and `terra` pointers, and upstream framework churn (below) kept breaking long-running configurations.
 Routing caching and orchestration through `targets` --- which invalidates by content and rebuilds only what changed --- removed a large, recurring source of failure and made the multi-machine rep-scaling tractable.
@@ -246,12 +248,12 @@ Modules are ordered by pipeline stage: data preparation, simulation, post-proces
 
 ## LandWeb_preamble
 
-The study-area/data-prep setup underwent a large Phase-0 rewrite onto `terra`/`tidyterra` for the `targets` pipeline, swapped in SCANFI as the current-conditions data source (with hand-rolled prepInputs/Drive workarounds), reworked the species set and labelling, and added Spray Lake + C5 (Douglas-fir) landbases.
+The study-area/data-prep setup underwent a large Phase-0 rewrite onto `terra` / `tidyterra` for the `targets` pipeline, swapped in SCANFI as the current-conditions data source (with hand-rolled prepInputs/Drive workarounds), reworked the species set and labelling, and added Spray Lake + C5 (Douglas-fir) landbases.
 As of mid-2026 Phase-0 runs end-to-end for SprayLake; several data steps (30 m CC maps, NTEMS age adjustment, mergeSlivers migration) remain TODO.
 
 ### Phase-0 terra/targets port
-- ~938-line rewrite of `LandWeb_preamble.R` porting the module to `terra`/`tidyterra` for the targets pipeline; Phase-0 runs for SprayLake (c00e79a, 2026-06).
-- Introduced `studyAreaReporting`/`rasterToMatchReporting` outputs and rebuilt geoprocessing on `SpatVector`/`SpatRaster` (`terra::vect`, `terra::project`, `terra::expanse` in place of `sf::st_area`), touching all per-FMA `R/*.R` helpers.
+- ~938-line rewrite of `LandWeb_preamble.R` porting the module to `terra` / `tidyterra` for the targets pipeline; Phase-0 runs for SprayLake (c00e79a, 2026-06).
+- Introduced `studyAreaReporting` / `rasterToMatchReporting` outputs and rebuilt geoprocessing on `SpatVector` / `SpatRaster` (`terra::vect`, `terra::project`, `terra::expanse` in place of `sf::st_area`), touching all per-FMA `R/*.R` helpers.
 - Removed the `map` package dependency and moved plotting functions to LandWebUtils; adopted the native pipe (f0e33c2/a263b57, 2025-08).
 
 ### SCANFI integration and prepInputs workarounds
@@ -261,7 +263,7 @@ As of mid-2026 Phase-0 runs end-to-end for SprayLake; several data steps (30 m C
 
 ### Species relabelling and expanded species set
 - Simulate more tree species with reworked species params (bd3b1d2, 2025-09).
-- Relabelled western redcedar/western hemlock (`THUJ_PLI`/`TSUG_HET`) to `Abie_spp` (fir), treating them as SCANFI over-attribution in AB (a101a9f, 2026-06).
+- Relabelled western redcedar/western hemlock (`THUJ_PLI` / `TSUG_HET`) to `Abie_spp` (fir), treating them as SCANFI over-attribution in AB (a101a9f, 2026-06).
 - Labelled Pinus contorta varieties (shore vs lodgepole) and dropped the vestigial `PINU_CON` in InitSpecies (8033234, 2026-06); added generic names and leading for Douglas-fir (a2b9ca6, 2024-09).
 - Gave each species its own code in place of its fixed species group, which is kept alongside (bf89e9b, 2026-10).
   Which species are simulated on their own is now decided per study area, after the species-data stage: a species runs on its own where it holds at least 1% of the study area's tree cover, and the rest of its group stays together, joins the group's largest species, or is dropped.
@@ -278,7 +280,7 @@ As of mid-2026 Phase-0 runs end-to-end for SprayLake; several data steps (30 m C
 - `studyAreaName` checks updated to allow v3 SprayLake runs; adopted `ltfc_sls_v3`; multiple C5-boundary fixes (2024-09/10).
 
 ### Object/naming restructuring and reporting polygons
-- Renamed core objects for consistency: `rasterToMatchLarge` to `rasterToMatch_biomassParam`, `StudyAreaLandWeb` to `studyAreaLandWeb`, `rstFlammable` to `flammableMap` (2025-10; 65dc365, 2026-07).
+- Renamed core objects for consistency (2025-10; 65dc365, 2026-07): `rasterToMatchLarge` became `rasterToMatch_biomassParam`, `StudyAreaLandWeb` became `studyAreaLandWeb`, and `rstFlammable` became `flammableMap`.
 - Reporting-polygon builder work: national ecozones + ecoregions reporting polys for AB (1eb353c, 2024-05), MB and v8c LTHFC polygons, sliver-merge/`write_sf` cleanup and `maskTo`-based postProcess (2023-09/2024-08).
 
 ## Biomass_speciesData
@@ -288,12 +290,12 @@ Alongside this it gained more robust species inclusion/exclusion, CRS handling, 
 Runs on the FOR-CAST fork line (merged to main 2026-06-29).
 
 ### SCANFI species-layer adoption (replacing kNN)
-- Changed the default `types` parameter from "KNN" to "SCANFI", the 30 m Spatialized Canadian National Forest Inventory product, driven via `LandR::prepSpeciesLayers_SCANFI` (2e3fdc0, 2025-09).
+- Changed the default `types` parameter from "KNN" to "SCANFI", the 30 m Spatialized Canadian National Forest Inventory product, driven via the `LandR` function `prepSpeciesLayers_SCANFI` (2e3fdc0, 2025-09).
 - Expanded selectable layer sources documented in metadata: CASFRI, ForestInventory, KNN, MBFRI, NTEMS, ONFRI, Pickell (most non-kNN requiring proprietary access); added references for KNN, SCANFI, NTEMS (2025-09).
 - Handled SCANFI's 30 m native resolution by aggregating to an RTM resolution (240 m) and using SCANFI's projected CRS, since LandR requires projected rasters for dispersal (2025-09).
 
 ### terra/sf spatial migration and CRS alignment
-- Switched spatial input/output object classes to terra and sf; adopted `postProcessTo`/`projectTo`/`cropTo`/`maskTo` for `rawBiomassMap` and layer preparation instead of `spTransform`/`raster::mask` (2023).
+- Switched spatial input/output object classes to terra and sf; adopted `postProcessTo` / `projectTo` / `cropTo` / `maskTo` for `rawBiomassMap` and layer preparation instead of `spTransform` / `raster::mask` (2023).
 - Late CRS-robustness fix: use `.compareCRS` instead of `terra::compareGeom` (study area may not be a terra object); require RTM as input and standardize on metres (2025).
 
 ### Species inclusion/exclusion and layer integrity
@@ -302,7 +304,7 @@ Runs on the FOR-CAST fork line (merged to main 2026-06-29).
 
 ### Caching, plotting and metadata
 - Added `.studyAreaName`, `dataYear` to `speciesLayers` cache tags for correct keying across years/areas; corrected `useCache` being character not logical (2023-24).
-- Replaced `plotVTM` with the `Plots` function; piped to `Cache()`, removed `pryr`/`figurePath()`, adopted `sppHarmonize` (2023-2026).
+- Replaced `plotVTM` with the `Plots` function; piped to `Cache()`, removed `pryr` / `figurePath()`, adopted `sppHarmonize` (2023-2026).
 - Renamed the study-area-layers object `SAL` to `studyArea_biomassParam`; default `sppEquivCol` set to "LandR"; repeated LandR/SpaDES.core minimum-version bumps (2025).
 
 ## Biomass_borealDataPrep
@@ -311,7 +313,7 @@ Ingests national forest-inventory rasters (land cover, stand age, species cover,
 The headline v3 changes were a full terra migration, moving the input data pipeline from CASFRI/kNN/NTEMS to SCANFI, new longevity-vs-age and young-biomass corrections, and hardening of the nested `Biomass_core` run; it remains the heaviest and most actively developed module, at version `r ver("Biomass_borealDataPrep")` in this report's revision.
 
 ### Input data: terra migration and SCANFI/NTEMS
-- Ported all spatial I/O from sp/raster to terra `SpatRaster`/`SpatVector`, replacing `compareRaster`/`spTransform`/`postProcess` with `.compareRas`/`projectTo`/`postProcessTo` (2023).
+- Ported all spatial I/O from sp/raster to terra `SpatRaster` / `SpatVector`, replacing `compareRaster` / `spTransform` / `postProcess` with `.compareRas` / `projectTo` / `postProcessTo` (2023).
 - Switched land cover from static LCC to NTEMS LCC selectable by `dataYear` (2024), then made SCANFI 2020 the default source for age, LCC, species cover and raw biomass, adding a `dataSource` parameter (default "SCANFI") and `dataYear` (default 2020) (2025, #95).
 - Added NTEMS raw-biomass ingestion (with an `archive` dependency to unzip), documenting NTEMS/SCANFI provenance in metadata and the bibliography (2025).
 
@@ -326,7 +328,7 @@ The headline v3 changes were a full terra migration, moving the input data pipel
 
 ### Serialization and caching
 - Migrated serialization to `qs2` (from qs) in the module and `updateYoungBiomasses` (2026).
-- Tightened caching: explicit `.functionName` tags on many `Cache()` calls, piped to `Cache()`, reworked `speciesEcoregionStack`/`modelBiomass` caching to fix incorrect cache triggers (2023-2025).
+- Tightened caching: explicit `.functionName` tags on many `Cache()` calls, piped to `Cache()`, reworked `speciesEcoregionStack` / `modelBiomass` caching to fix incorrect cache triggers (2023-2025).
 
 ### Nested Biomass_core handling and fork pinning *(FOR-CAST fork)*
 - Moved nested-module code under a `submodules/` subdir (2023-2024).
@@ -357,8 +359,8 @@ In the v3 pipeline it no longer runs inside each study area's data preparation: 
 - Added companion output `speciesGrowthCurvesPSP` (source PSP observations behind the fits) for plotting fitted curves vs PSP points; both outputs always created as empty data.tables when `landis = FALSE` to preserve the createsOutput contract (2026-06).
 
 ### Big-data backend and caching
-- Migrated off deprecated disk.frame to arrow: `cohortDataFactorial`/`speciesTableFactorial` passed as arrow dataset paths (produced by Biomass_speciesFactorial >= 1.0.0), using dplyr syntax and `fs` for factorial file paths (2025-10).
-- Cached `modifySpeciesTable` with `omitArgs`/`cacheExtra` to avoid oversized/long caches (2023-08, 2025-11).
+- Migrated off deprecated disk.frame to arrow: the factorial tables `cohortDataFactorial` and `speciesTableFactorial` are passed as arrow dataset paths (produced by Biomass_speciesFactorial >= 1.0.0), using dplyr syntax and `fs` for factorial file paths (2025-10).
+- Cached `modifySpeciesTable` with `omitArgs` / `cacheExtra` to avoid oversized/long caches (2023-08, 2025-11).
 
 ### Framework, metadata and API
 - Replaced deprecated crayon with cli; adopted native pipe and piping to `Cache()` (2025-10).
@@ -379,8 +381,8 @@ A smaller module retooled in v3 for the targets pipeline: `registerOutputs` wiri
 - Fixed nested-run dependencies: declared pemisc for `factorValues2`, then converged on re-asserting `loadReqdPkgs` rather than over-broad `reqdPkgs` (2026-06).
 
 ### Decoupled execution and cohort parameters
-- Stopped forcing users to run all modules together (2024-04); moved `runExperiment`/`readExperimentFiles` into `init`; switched factorial runs to `times`/`end` instead of hardcoded 0 to 100 (2025-12).
-- Added `minCohortBiomass`, then `initialB`/`minCohortB` params with NA-`initialB` guards, passing `initialB` through the factorial (2025-2026).
+- Stopped forcing users to run all modules together (2024-04); moved `runExperiment` / `readExperimentFiles` into `init`; switched factorial runs to `times` / `end` instead of hardcoded 0 to 100 (2025-12).
+- Added `minCohortBiomass`, then `initialB` / `minCohortB` params with NA-`initialB` guards, passing `initialB` through the factorial (2025-2026).
 
 ## Biomass_core
 
@@ -388,14 +390,14 @@ The most heavily developed of the simulation modules: a new diagnostic/transitio
 Active on the adopted FOR-CAST fork line (main merged 2026-06-29), at version `r ver("Biomass_core")` in this report's revision.
 
 ### Diagnostic and transition plotting
-- Added a species transition-plot subsystem: new `.plotTransitionField`/`.plotTransitionTimes` params, a `plotTransitions` event, and `vegTransitions()`/`plotVegTransitions()` driven by `studyAreaReporting` zones (217ae38, 2026-01).
+- Added a species transition-plot subsystem: new parameters `.plotTransitionField` and `.plotTransitionTimes`, a `plotTransitions` event, and `vegTransitions()` / `plotVegTransitions()` driven by `studyAreaReporting` zones (217ae38, 2026-01).
 - Added a relative-biomass plot and a large plotting revamp (subtitles, presentation, new plots); switched default `.plots` output to png (2025).
 
 ### ggplot2 v4 and cli migration
 - Fixed summary plotting for ggplot2 v4.0 (2025-10); replaced deprecated `crayon` with `cli` for console messaging (2025-10).
 
 ### SCANFI species-layers support (v2.0.0)
-- Bumped module to v2.0.0 for SCANFI; reworked `sim$speciesLayers` sourcing and added SCANFI resolution/projection checks when building the RTM; documented `dataSource`/`dataYear` and added SCANFI/NTEMS citations (2025-10).
+- Bumped module to v2.0.0 for SCANFI; reworked `sim$speciesLayers` sourcing and added SCANFI resolution/projection checks when building the RTM; documented `dataSource` / `dataYear` and added SCANFI/NTEMS citations (2025-10).
 
 ### LandR.CS climate-sensitive support
 - Restored/fixed integration with LandR.CS (climate-sensitive growth/mortality), pinning its dev version rather than master (2026-02).
@@ -420,12 +422,12 @@ The lightest-touch module: essentially maintenance in the v3 window, focused on 
 
 ## LandMine
 
-The fire model was ported off `raster`/`quickPlot` onto `terra`/`ggplot2` and its spread parameters re-fit with DEoptim for 240 m pixels, while the reburn logic, "burny" discontinuous-fuel handling, and reproducible/SpaDES plumbing were hardened.
+The fire model was ported off `raster` / `quickPlot` onto `terra` / `ggplot2` and its spread parameters re-fit with DEoptim for 240 m pixels, while the reburn logic, "burny" discontinuous-fuel handling, and reproducible/SpaDES plumbing were hardened.
 As of mid-2026 the terra rewrite runs and object names are aligned to the scfm/fireSense convention; a few pieces (registerOutputs) are freshly re-enabled.
 
 ### terra migration (away from raster/quickPlot)
-- Large 2025-10 rewrite converting all I/O metadata from `Raster` to `SpatRaster`, dropping `quickPlot`/`fasterize`/`magrittr` for `terra`/`tidyterra`; replaced `compareRaster` with `terra::compareGeom` and `raster()`/`freq` with `terra::rast`/`terra::freq` (aea149b, 2025-10).
-- Rebuilt all plots as `ggplot2` + `tidyterra::geom_spatraster`/`geom_spatvector` (fire-return-interval, flammability, cumulative-burn) writing PNGs, superseding the old `Plot()` path (2025-10).
+- Large 2025-10 rewrite converting all I/O metadata from `Raster` to `SpatRaster`, dropping `quickPlot` / `fasterize` / `magrittr` for `terra` / `tidyterra`; replaced `compareRaster` with `terra::compareGeom` and `raster()` / `freq` with `terra::rast` / `terra::freq` (aea149b, 2025-10).
+- Rebuilt all plots as `ggplot2` + `tidyterra::geom_spatraster` / `geom_spatvector` (fire-return-interval, flammability, cumulative-burn) writing PNGs, superseding the old `Plot()` path (2025-10).
 
 ### Fire-spread re-optimization (DEoptim)
 - Full LandMine optimization rerun with refreshed fire-size diagnostic figures and updated `data/LandMine_DEoptim_params.csv`; adopted the latest optim values tuned for 240 m pixels (2025-10).
@@ -451,9 +453,9 @@ Functional in both single and multi modes.
 - Major single/multi refactor absorbing `LandWeb_output` (and WIP `LandWeb_summary`): single mode saves the inputs multi mode needs as its own outputs to avoid re-loading whole simLists; adds `registerOutputs()`, switches to `qs2`, drops the `map` object, uses terra vectors and `tidyterra`+`ggplot2` for plotting (835b364, 2026-02).
 - Added a `postprocessEvent` parameter to select which post-processing events run, enabling province-specific use e.g. BC vs ON (2024-05).
 
-### Caribou reporting units: v2 → v3 crosswalk
+### Caribou reporting units: v2 to v3 crosswalk
 
-v3 assembles caribou ranges from the six jurisdictional sources (`LandWebUtils::buildCaribouRanges()`; see the provenance report for *why*), where v2 labelled its boreal units from ECCC's national layer --- `Bistcho (BIS)`, `Saskatchewan Boreal Plains (BPL)`, and so on.
+v3 assembles caribou ranges from the six jurisdictional sources (with `buildCaribouRanges()` in `LandWebUtils`; see the provenance report for *why*), where v2 labelled its boreal units from ECCC's national layer --- `Bistcho (BIS)`, `Saskatchewan Boreal Plains (BPL)`, and so on.
 **The ground barely moved, but the unit names did**, and reporting units are keyed by name (`refCode` is slugged from it).
 A v2-to-v3 comparison therefore **cannot match on name**; it has to match on geometry. `scripts/make_caribou_crosswalk.R` produces that mapping once, to `outputs/_reference/caribouCrosswalk.csv`.
 
@@ -473,12 +475,14 @@ if (!is.null(cw)) {
     `boundary-change` = "one-to-one, but the jurisdiction has since revised the boundary",
     split = "one v2 unit resolves into several v3 units (finer granularity)",
     merged = "several v2 units fall inside one v3 unit",
-    reorganised = "many-to-many --- boundaries genuinely redrawn between the two delineations"
+    reorganised = "many-to-many --- boundaries genuinely redrawn between the two delineations",
+    retired = "a v2 unit with no v3 counterpart: no v3 unit overlaps it enough to count",
+    added = "a v3 unit with no v2 counterpart: no v2 unit overlaps it enough to count"
   )
   s <- cw[, .(Pairs = .N), by = relation][order(-Pairs)]
   s[, Meaning := DESC[relation]]
-  knitr::kable(s[, .(Relation = relation, Pairs, Meaning)], align = "lrl", booktabs = TRUE) |>
-    kable_styling(font_size = 9, latex_options = "hold_position") |>
+  kbl(s[, .(Relation = relation, Pairs, Meaning)], format = "latex", align = "lrl", booktabs = TRUE) |>
+    kable_styling(font_size = 9, latex_options = "HOLD_position") |>
     column_spec(3, width = "26em")
 } else {
   knitr::asis_output("*(crosswalk not found --- run `scripts/make_caribou_crosswalk.R`)*")
@@ -514,7 +518,7 @@ So these are units v3 gains by assembling all six jurisdictions uniformly, not u
 
 The remaining classes fall out by jurisdiction in a way that tracks exactly which source v2 had been using:
 
-- **`renamed` is entirely Alberta** (10 pairs, all 100% overlap both ways). v2 took Alberta's *boreal* ranges from ECCC and v3 takes them from Alberta, and the two polygons are geometrically identical --- so only the label changes (`Cold Lake (CLA)` → `Cold Lake`).
+- **`renamed` is entirely Alberta** (10 pairs, all 100% overlap both ways). v2 took Alberta's *boreal* ranges from ECCC and v3 takes them from Alberta, and the two polygons are geometrically identical --- so only the label changes (`Cold Lake (CLA)` -> `Cold Lake`).
 - **`identical` is Alberta and British Columbia mountain/northern herds**, which v2 already sourced provincially, so nothing changed at all.
 - **`merged` is mostly Manitoba** --- v2's ECCC-derived Manitoba units sit inside the larger provincial local-population units v3 uses.
 - **`split` is a granularity *gain*** --- `East Side Athabasca River (ESA)` resolves into 7 Alberta subunits, `Northwest Territories (NWT)` into 3 GNWT planning regions, `Saskatchewan Boreal Plains (BPL)` into 2 conservation units.
@@ -530,14 +534,14 @@ Since `East Side Athabasca River` is the **only** Alberta range where the two gr
 :::
 ### reportingPolygons named-list (replacing the map/ml god-object)
 - Removed the `ml` (map list) output object entirely (2026-03).
-- Stripped all `sim$reportingPolygons@metadata` "map vestige" lookups across `landscapeMetrics`/`patchMetrics`/`patchMetricsSeralBC`/`plotFun`, replacing `md[layerName == p]` indexing with per-polygon named-list access (`rptPoly[["ID"]]`, `"NAME"`) (2026-03).
+- Stripped all `sim$reportingPolygons@metadata` "map vestige" lookups across `landscapeMetrics` / `patchMetrics` / `patchMetricsSeralBC` / `plotFun`, replacing `md[layerName == p]` indexing with per-polygon named-list access (`rptPoly[["ID"]]`, `"NAME"`) (2026-03).
 - Switched per-polygon column selection to the list element's `field` attribute instead of the old `useCol` attribute (2026-02).
 
 ### start(sim)-relative times and summaryPeriod
-- Made `summaryPeriod` and `timeSeriesTimes` default to `start(sim) +` their offsets, keyed the scheduled events off `start(sim)`, and hardened init-time range validation against `start(sim)`/`end(sim)` (2026-02/03).
+- Made `summaryPeriod` and `timeSeriesTimes` default to `start(sim) +` their offsets, keyed the scheduled events off `start(sim)`, and hardened init-time range validation against `start(sim)` / `end(sim)` (2026-02/03).
 
 ### standAge / vegType wiring
-- Moved `vegTypeMap`/`standAgeMap` generation off `sim$` onto `mod$` (module-local), writing rasters to disk and registering them rather than carrying them in the simList; declared both as explicit `createsOutput` objects (2026-03).
+- Moved `vegTypeMap` / `standAgeMap` generation off `sim$` onto `mod$` (module-local), writing rasters to disk and registering them rather than carrying them in the simList; declared both as explicit `createsOutput` objects (2026-03).
 - Relocated object-presence/consistency checks out of `.inputObjects` into `init` so validation runs against the assembled simList (2026-03).
 
 ### Plotting and seral stages via nrvtools
@@ -556,14 +560,14 @@ Its year-0 value is dataPrep's stand-age map (the current-condition composite), 
 - Single/multi refactor: single mode saves the inputs multi needs as its own outputs (avoiding unreliable simList loads), incorporates `timeSinceFire`, adds `registerOutputs()`, `qs2`, terra vectors, and `tidyterra`+`ggplot2` plotting in place of `rasterVis` (2026-02).
 
 ### start(sim) integration and summaryPeriod robustness
-- Offset `analysesOutputsTimes` and the scheduled `save_single` events by `start(sim)`; added an init-time guard that `summaryPeriod` falls within `start(sim)`/`end(sim)` (2026-03).
+- Offset `analysesOutputsTimes` and the scheduled `save_single` events by `start(sim)`; added an init-time guard that `summaryPeriod` falls within `start(sim)` / `end(sim)` (2026-03).
 
 ### fireSense interoperability
 - Accepts differently-named fireSense objects (`flammableRTM` for `flammableMap`, `nonForest_timeSinceDisturbance` for `rstTimeSinceFire`); declares `loadOrder = list(after = c("fireSense", "LandMine", "scfmSpread"))` (2026-03).
 
 ### NFDB retrieval workaround and cumulative burn map
 - Introduced the historical cumulative (mean-annual) burn map from NFDB fire polygons [@nfdb-2021] (2023).
-- Replaced the failing `prepInputs()` NFDB fetch with a manual `download.file` + `archive::archive_extract`, dropping invalid geometries via `terra::is.valid` (avoiding slow `makeValid`) and combining via `tidyterra::bind_spat_rows`; added `archive`/`purrr` to `reqdPkgs` (2026-03).
+- Replaced the failing `prepInputs()` NFDB fetch with a manual `download.file` + `archive::archive_extract`, dropping invalid geometries via `terra::is.valid` (avoiding slow `makeValid`) and combining via `tidyterra::bind_spat_rows`; added `archive` / `purrr` to `reqdPkgs` (2026-03).
 
 ## LandWeb_summary
 
@@ -597,7 +601,7 @@ The v2 module that computed and wrote the time-since-fire (TSF) raster used by s
 **In v3 it is retired**: burnSummaries tracks TSF during the simulation, and NRV_summary + nrvtools cover the reporting.
 
 ### terra/raster migration and paths
-- Reverted to raster from terra to fix a `compareGeom()` `ext`/`extent` mismatch (2023-09), then later re-migrated to terra with refreshed docs (2025-10); removed a duplicate metadata block left by a merge (2026-02).
+- Reverted to raster from terra to fix a `compareGeom()` `ext` / `extent` mismatch (2023-09), then later re-migrated to terra with refreshed docs (2025-10); removed a duplicate metadata block left by a merge (2026-02).
 - Switched to `inputPath()` over `dataPath()`; removed a stray `browser()` (2023-09).
 
 ### Retirement in v3
@@ -620,7 +624,7 @@ These absorb the generic glue (so the modules stay thin) and the LandWeb-specifi
 
 ## SpaDES.targets
 
-A new-for-v3 package that is the SpaDES-to-targets firewall and glue: it runs a `simInitAndSpades()` stage in-process as a `targets` stage and, instead of serializing the whole `simList`, returns a manifest of the files the stage saved (discovered from `outputs(sim)`) as `format = "file"` targets, plus a hard options "firewall" that disables the destructive/non-headless `reproducible`/`SpaDES.core` behaviours.
+A new-for-v3 package that is the SpaDES-to-targets firewall and glue: it runs a `simInitAndSpades()` stage in-process as a `targets` stage and, instead of serializing the whole `simList`, returns a manifest of the files the stage saved (discovered from `outputs(sim)`) as `format = "file"` targets, plus a hard options "firewall" that disables the destructive/non-headless `reproducible` / `SpaDES.core` behaviours.
 First committed `r since("SpaDES.targets")`, and at version `r ver("SpaDES.targets")` in this report's revision.
 
 ### The options firewall
@@ -630,7 +634,7 @@ First committed `r since("SpaDES.targets")`, and at version `r ver("SpaDES.targe
 
 ### The outputs(sim) manifest API
 - `extract_outputs()` reads the files a stage actually saved after a run and returns a `manifest` plus a `files` vector, capturing per-timestep saves, module `registerOutputs()` dumps, and `Plots()` figures with no a-priori declaration (replaced the older `extract_components()`, a breaking change) (2026-06-26).
-- `outputs_spec()` builds a `simInit(outputs=)` table grouped by save function and expanded over `saveTime` (later added `qs`/`csv` groups); emits only `fun`/`package` strings so it adds no dependencies.
+- `outputs_spec()` builds a `simInit(outputs=)` table grouped by save function and expanded over `saveTime` (later added `qs` / `csv` groups); emits only `fun` / `package` strings so it adds no dependencies.
 - `sim_inputs()` builds a `simInit(inputs=)` table from an upstream manifest so a downstream stage reloads file-backed outputs; `sim_objects()` loads a manifest's outputs into memory for `simInit(objects=)` (spatial handoffs a downstream module touches in `.inputObjects()`).
 
 ### Target factory, worker, and per-run scratch isolation
@@ -639,11 +643,11 @@ First committed `r since("SpaDES.targets")`, and at version `r ver("SpaDES.targe
 
 ### Path portability and spatial/provenance helpers
 - Manifest paths stay project-relative even when a stage writes through a symlinked output dir to NFS (re-relativized to the deepest shared component rather than escaping to `../../../mnt/...`).
-- `write_spatial()`/`read_spatial()`/`is_spatial()` terra-first spatial file-target helpers (with an `sf`-to-`SpatVector` bridge for not-yet-converted modules); `provenance_manifest()` records R version/platform, `renv.lock` md5, `modules/` pinned commits, and per-output md5 digests.
+- `write_spatial()` / `read_spatial()` / `is_spatial()` terra-first spatial file-target helpers (with an `sf`-to-`SpatVector` bridge for not-yet-converted modules); `provenance_manifest()` records R version/platform, `renv.lock` md5, `modules/` pinned commits, and per-output md5 digests.
 
 ## spatialutils
 
-A new-for-v3 package collecting generic, project-agnostic `sf`/`terra` spatial helpers: a robust vector-prep pipeline, polygon cleaning/overlay operations, and small convenience wrappers.
+A new-for-v3 package collecting generic, project-agnostic `sf` / `terra` spatial helpers: a robust vector-prep pipeline, polygon cleaning/overlay operations, and small convenience wrappers.
 It underpins the v3 reporting/preamble geometry handling.
 
 ### Vector prep pipeline
@@ -654,7 +658,7 @@ It underpins the v3 reporting/preamble geometry handling.
 - `st_union_analysis()` emulates arcpy `Union_analysis` with multi-attribute transfer and a `union_by` column, later sped up and refactored to use `st_erase()` (2026-01); additional ops `intersect_clean()`, `outerBuffer()`, `perimeter()`.
 
 ### Generic sf/terra helpers, licensing, modernization
-- `create_bbox()`, `calc_centroid()`, `extract_coords()`, `save_gpkg()`, `spatial_join_intersects()`, and `prep_agg_lonlat_raster()` added as one batch (2026-06-17).
+- Six helpers added as one batch (2026-06-17): `spatial_join_intersects()`, `prep_agg_lonlat_raster()`, `create_bbox()`, `calc_centroid()`, `extract_coords()` and `save_gpkg()`.
 - Dropped the `nngeo` dependency for `sf::st_exterior_ring()`; relicensed to Apache-2.0; bumped to R `>= 4.3`; added NEWS and testthat-3 snapshot tests.
 
 ## nrvtools
@@ -663,19 +667,19 @@ A new-for-v3 package providing reusable analytics for Natural Range of Variabili
 It is the shared engine behind the v3 NRV_summary/burnSummaries reporting.
 
 ### Patch and landscape metrics engine
-- Core exports `calculatePatchMetrics()`/`calculatePatchMetricsSeral()` (v0.0.2, 2024-05) and `calculateLandscapeMetrics()`, plus lower-level `patchStats()`/`patchAreas()`/`summarizePatchMetrics()` helpers.
-- Metrics via `landscapemetrics` with per-polygon extraction through `exactextractr::exact_extract()`; parallelized over polygons with `future.apply::future_lapply()` (hardened RNG/globals).
+- Core exports `calculatePatchMetrics()` / `calculatePatchMetricsSeral()` (v0.0.2, 2024-05) and `calculateLandscapeMetrics()`, plus lower-level `patchStats()` / `patchAreas()` / `summarizePatchMetrics()` helpers.
+- Metrics via `landscapemetrics` with per-polygon extraction through `exact_extract()` from `exactextractr`; parallelized over polygons with `future_lapply()` from `future.apply` (hardened RNG/globals).
 
 ### Seral-stage mapping and configurable metric sets
-- `seralStageMapGeneratorBC()`/`writeSeralStageMapBC()` build BC seral-stage maps from current-condition, PGM, and NDT/BEC inputs (iterative factor-level/NDT4 fixes through 2024-06).
-- `default_landscape_metrics()`/`default_patch_metrics()`/`default_patch_metrics_seral()` supply curated lists; all calculators accept a user `funList` override.
+- `seralStageMapGeneratorBC()` / `writeSeralStageMapBC()` build BC seral-stage maps from current-condition, PGM, and NDT/BEC inputs (iterative factor-level/NDT4 fixes through 2024-06).
+- The functions `default_landscape_metrics()`, `default_patch_metrics()` and `default_patch_metrics_seral()` supply curated lists; all calculators accept a user `funList` override.
 
 ### Baked-in ecological polygon data
 - Bundles `ecozones` (25), `ecoprovinces` (68), `ecoregions` (218), and `ecodistricts` (1025) as `sf` datasets sourced from open.canada.ca (2026-03-19), generated via `data-raw/eco.R` with `LazyData` gzip compression.
 
 ### Plotting and modernization
-- `plot_over_time()`/`plot_over_time_by_class()`/`plot_by_class()` produce ggplot2 summaries with `ggforce::facet_wrap_paginate()` pagination.
-- Migrated from `raster` to `terra`; required R `>= 4.1` for the native pipe; added `exactextractr`/`tidyterra`/`qs2` deps (moved `qs`/`SpaDES.tools` to Suggests); adopted the `air` formatter, a GHA R-CMD-check, and testthat-3 tests.
+- `plot_over_time()` / `plot_over_time_by_class()` / `plot_by_class()` produce ggplot2 summaries with `ggforce::facet_wrap_paginate()` pagination.
+- Migrated from `raster` to `terra`; required R `>= 4.1` for the native pipe; added `exactextractr` / `tidyterra` / `qs2` deps (moved `qs` / `SpaDES.tools` to Suggests); adopted the `air` formatter, a GHA R-CMD-check, and testthat-3 tests.
 
 ## workflowtools
 
@@ -686,16 +690,16 @@ First committed `r since("workflowtools")`, and at version `r ver("workflowtools
 - `download_once()` and `drive_download_once()` skip the transfer when the destination exists; `archive_extract_once()` skips re-extraction when the target files are present (selection by filename or numeric index, plus `force`) (2026-03).
 
 ### Google Drive and Microsoft Teams/SharePoint sync
-- `drive_download_folder()`/`drive_upload_folder()` recursively mirror Drive folders in batches (with an HTTP/1.1 hardening helper `.use_http11()` and `with_retry()` backoff).
+- `drive_download_folder()` / `drive_upload_folder()` recursively mirror Drive folders in batches (with an HTTP/1.1 hardening helper `.use_http11()` and `with_retry()` backoff).
 - New `teams_*()` family mirroring the Drive helpers against a Teams channel's SharePoint library: `teams_connect()`, `teams_download_folder()` (recursive walk, `exclude` list), `teams_upload_files()`, `teams_ensure_folder()` (2026-06).
 
 ### Input-data manifest + BibTeX export
-- Manifest API tracking input datasets in `data/input_manifest.json`: `register_input()` (idempotent upsert keyed by `id`), `read_input_manifest()`/`write_input_manifest()`, `input_manifest_record()`/`validate_manifest_record()`, `input_manifest_schema()`; the format carries a JSON-LD `@context` (2026-06).
+- Manifest API tracking input datasets in `data/input_manifest.json` (2026-06): `register_input()` (idempotent upsert keyed by `id`), `read_input_manifest()`, `write_input_manifest()`, `input_manifest_record()`, `validate_manifest_record()` and `input_manifest_schema()`; the format carries a JSON-LD `@context`.
 - `extract_metadata()` S3 generic turns a source into a record (URL + HEAD `Last-Modified` probe; `bcdc_record`). `sync_manifest_to_bibtex()` is a conservative one-way exporter to a sidecar `.bib`, deduplicated against `references.bib`.
 
 ### Reproducibility / provenance capture
-- The `info_*()` introspection family -- `info_git()`, `info_submodules()`, `info_session()`, `info_spatial_libs()`, and the aggregator `info_project()` -- plus `project_path()`/`project_name()` (snake_case migration, 2026-06).
-- `reproducibility_receipt()` wraps these into a git-repo + R-session provenance block for Rmd/Quarto; `packages_from_snapshot()`/`description()` derive project package metadata from an `renv`/`Require` snapshot.
+- The `info_*()` introspection family -- `info_git()`, `info_submodules()`, `info_session()`, `info_spatial_libs()`, and the aggregator `info_project()` -- plus `project_path()` / `project_name()` (snake_case migration, 2026-06).
+- `reproducibility_receipt()` wraps these into a git-repo + R-session provenance block for Rmd/Quarto; `packages_from_snapshot()` / `description()` derive project package metadata from an `renv` / `Require` snapshot.
 
 ## crew.ssh
 
@@ -704,7 +708,7 @@ Workers are placed across nodes by per-node capacity weight so heterogeneous mac
 First committed `r since("crew.ssh")`, and at version `r ver("crew.ssh")` in this report's revision.
 
 ### SSH launcher, controller, and node model
-- `crew_class_launcher_ssh` (R6) places workers across nodes in proportion to per-node capacities; `crew_controller_ssh()` creates the SSH controller; `crew_ssh_node()` describes one machine (host, capacity, optional `rscript`/`projdir`/`ssh_options`) for heterogeneous clusters.
+- `crew_class_launcher_ssh` (R6) places workers across nodes in proportion to per-node capacities; `crew_controller_ssh()` creates the SSH controller; `crew_ssh_node()` describes one machine (host, capacity, optional `rscript` / `projdir` / `ssh_options`) for heterogeneous clusters.
 
 ### Connectivity and robustness
 - `request_tty = TRUE` forces `ssh -tt` so the remote R exits when the local ssh is killed; `tunnel = TRUE` dials the dispatcher back through an SSH reverse tunnel so no inbound port need be open (2026-06).
@@ -716,20 +720,20 @@ First committed `r since("crew.ssh")`, and at version `r ver("crew.ssh")` in thi
 
 ## LandWebUtils
 
-Pre-existing LandWeb-specific helper package, **heavily refactored for v3**: migrated off `sp`/`raster` to `sf`/`terra`, slimmed its dependency stack (notably dropping `LandR`), and gained a reporting-polygon/study-area builder plus test and formatting infrastructure.
+Pre-existing LandWeb-specific helper package, **heavily refactored for v3**: migrated off `sp` / `raster` to `sf` / `terra`, slimmed its dependency stack (notably dropping `LandR`), and gained a reporting-polygon/study-area builder plus test and formatting infrastructure.
 
 ### Consolidating LandWeb and LandMine logic
-- Absorbed LandWeb-specific functions formerly in `LandR` (2023-01) and the LandMine module functions (2023-09): `landmine_burn1()`, the `landmine_optim_*` cluster/fit family, and diagnostic plots `landmine_plot_FRI`/`_LTHFC`/`_areaBurnedOverTime`; extended `landmine_burn1()` for "burny" scenarios and switched optimization to `parallelly` clusters (2024-2025).
+- Absorbed LandWeb-specific functions formerly in `LandR` (2023-01) and the LandMine module functions (2023-09): `landmine_burn1()`, the `landmine_optim_*` cluster/fit family, and diagnostic plots `landmine_plot_FRI` / `_LTHFC` / `_areaBurnedOverTime`; extended `landmine_burn1()` for "burny" scenarios and switched optimization to `parallelly` clusters (2024-2025).
 
 ### sf/terra migration
-- Replaced `sp`/`raster` with `sf`/`terra` across the package (2025-08), touching `polygonClean()`/`.cleanLandWebStudyArea()`, `LargePatches()`, `LeadingVegTypeByAgeClass()`, `rasterListByPoly()`, and the LandMine helpers; `targetCRS`/`LandWebCRS` aligned to SCANFI (2025-09).
+- Replaced `sp` / `raster` with `sf` / `terra` across the package (2025-08), touching the functions `polygonClean()`, `.cleanLandWebStudyArea()`, `LargePatches()`, `LeadingVegTypeByAgeClass()` and `rasterListByPoly()`, and the LandMine helpers; `targetCRS` / `LandWebCRS` aligned to SCANFI (2025-09).
 
 ### Reporting-polygon and study-area builder
-- New `buildReportingPolygons()`, `reportingPolygonLayers()`, `joinReportingPolygons()`, plus prep helpers `prepFMAs()`/`prepFMUs()`/`prepANSRs()` and `prepStudyArea()`/`prepTestStudyArea()`; study-area lookups `LandWebStudyAreas`, `studyAreaProv()`/`studyAreaIn()`, `extractFMA()`/`extractFMU()` (with a name-fallback).
+- New functions `buildReportingPolygons()`, `reportingPolygonLayers()` and `joinReportingPolygons()`, plus prep helpers `prepFMAs()`, `prepFMUs()`, `prepANSRs()`, `prepStudyArea()` and `prepTestStudyArea()`; study-area lookups `LandWebStudyAreas`, `studyAreaProv()`, `studyAreaIn()`, `extractFMA()` and `extractFMU()` (with a name-fallback).
 - Geometry prep delegated to `spatialutils::prep_vector()`; inputs fetched via `workflowtools` idempotent `*_once` helpers.
 
 ### Dependency slimming, modernization, testing
-- Dropped `LandR` from Imports/Remotes, vendoring `equivalentName()`/`equivalentNameColumn()`/`equivalentNameAsList()` (GPL-3) into `R/equivalentName.R` (2026-06); replaced `SDMTools` with `landscapemetrics` (2025-10). (`map` and `pemisc` remain in use.)
+- Dropped `LandR` from Imports and Remotes, vendoring the GPL-3 functions `equivalentName()`, `equivalentNameColumn()` and `equivalentNameAsList()` into `R/equivalentName.R` (2026-06); replaced `SDMTools` with `landscapemetrics` (2025-10). (`map` and `pemisc` remain in use.)
 - Bumped to R `>= 4.4`; adopted the native pipe (`|>`) and `air` formatting; added testthat-3 snapshot tests and refreshed GHA workflows.
 
 # Framework changes and the dependency firewall
@@ -747,13 +751,15 @@ LandWeb v3 insulates itself with a layered strategy:
 Concrete upstream issues encountered and worked around:
 
 | Issue | Symptom | Workaround |
-|---|---|---|
+|--------|---------|---------|
 | SCANFI FAO reproject | full-Canada reproject before crop (many minutes) | crop in source CRS first (seconds) |
 | `prepInputs` empty `cropTo` | silently returns the whole raster | guard for empty geometry before crop |
 | `overlayLCCs` all-NA layer | pixelIndex type mismatch on join | feed a filler layer instead of all-NA |
-| Drive restricted files | content download returns an HTML sign-in page | `workflowtools::drive_download_once()` |
+| Drive restricted files | content download returns an HTML sign-in page | `drive_download_once()` from `workflowtools` |
 | reproducible #447 (WONTFIX) | service-account Drive auth deprecated | direct `googledrive::drive_auth()` |
 | nested-module `reqdPkgs` | inner `simInit` skips loading required pkgs | re-assert `loadReqdPkgs = TRUE` before nested run |
+
+: Upstream issues met in v3 and how each was worked around. {#tbl-upstream-issues}
 
 Platform-wise, v3 moved to **R 4.6** (from 4.5), forcing a clang-21 rebuild and a full `renv` relock, and adopted `qs2`, `cli`, `tidyterra`, `exactextractr`, `landscapemetrics`, and `parallelly`.
 
@@ -802,24 +808,24 @@ Generated from each component's git log at render time (`R/module_changelog.R`);
 #| label: tbl-changelog-modules
 #| tbl-cap: "SpaDES module submodules: commits since 2023, last update, and pinned revision."
 cm <- clog[kind == "module"][order(-commits_since)]
-knitr::kable(
+kbl(
   cm[, .(Module = name, Commits = commits_since, `Last update` = as.character(last_update),
     Branch = branch, SHA = sha)],
-  align = "lrlll", booktabs = TRUE
+  format = "latex", align = "lrlll", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
 ```
 
 ```{r}
 #| label: tbl-changelog-packages
 #| tbl-cap: "Owned R packages: commits since 2023, last update, and pinned revision."
 cp <- clog[kind == "package"][order(-commits_since)]
-knitr::kable(
+kbl(
   cp[, .(Package = name, Commits = commits_since, `Last update` = as.character(last_update),
     Branch = branch, SHA = sha)],
-  align = "lrlll", booktabs = TRUE
+  format = "latex", align = "lrlll", booktabs = TRUE
 ) |>
-  kable_styling(font_size = 8, latex_options = "hold_position")
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
 ```
 
 {{< pagebreak >}}
