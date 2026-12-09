@@ -604,18 +604,18 @@ for (i in seq_len(n_ten)) {
 
 # Appendix B: Data and code {.unnumbered}
 
-This report was built from the LandWeb v3 `targets` pipeline outputs for study area `` `r sa` `` on `r rd$built`.
+This report was built from the LandWeb v3 `targets` pipeline outputs for study area `` `r sa` `` on `r rd$built`; `<group>` in the target names below stands for it.
 
-- Tenure polygons and their ecological sub-regions: target `` `r paste0("reportingPolygons_", sa)` `` (the `FMA` layer and each tenure's sub-region layer, listed in @tbl-codes).
+- Tenure polygons and their ecological sub-regions: target `reportingPolygons_<group>` (the `FMA` layer and each tenure's sub-region layer, listed in @tbl-codes).
 - Simulated and current-condition values: NRV_summary's parquet datasets under `` `r report05_relpath(file.path(rd$sources$postprocess_dir, "_aggregates"))` `` (`lw_FMA`, `lw_FMA_CC` and the matching `lw_<tenure>_<layer>` datasets; metrics `leadingProp` and `totalArea_ge<size>ha`).
   The zero rows NRV_summary writes for a vegetation type absent from a simulated landscape (`` `r rd$sources$lw_zeros_file` ``) are left out of `leadingProp` and kept for the patch areas.
 - Area simulated as forest: `nrvtools::subregion_forested_area()` on the current-condition vegetation-type map, `` `r sub(paste0("^", rd$sources$postprocess_dir, "/"), "", rd$sources$cc_vtm)` `` in the same directory.
 - LCC 2020 forest share: the preamble's LCC 2020 layer on the simulation grid (most common 30 m class per pixel), `` `r sub(paste0("^", dirname(rd$sources$postprocess_dir), "/"), "", rd$sources$lcc2020)` `` beside `postprocess/`; forest is LCC 2020 classes `r paste(rd$sources$lcc2020_forest_classes, collapse = ", ")` (`LandWebUtils::lcc2020_classes()`).
 - Land that starts without trees: land-base pixels (`` `r sub(paste0("^", dirname(rd$sources$postprocess_dir), "/"), "", rd$sources$year0[["rtm"]])` ``) in pixel group 0 of `` `r sub(paste0("^", dirname(rd$sources$postprocess_dir), "/"), "", rd$sources$year0[["pgm"]])` ``, with no vegetation type; their age class is from `` `r sub(paste0("^", dirname(rd$sources$postprocess_dir), "/"), "", rd$sources$year0[["tsf"]])` ``.
-- Growth-curve sources: column `growthTraitSource` of target `` `r paste0("speciesTraits_", sa)` ``; species names from target `` `r paste0("sppList_", sa)` ``.
+- Growth-curve sources: column `growthTraitSource` of target `speciesTraits_<group>`; species names from target `sppList_<group>`.
 - Reporting-boundary comparison: `fma_boundary_compare()` (`R/fma_boundary_change.R`), against the version 2 runs' `ml_preamble.rds` under `outputs_v2/`.
 - Current-condition age caveats: `report05_cc_age_gaps()` and `report05_bc_age_bias_years()` in `R/report_data.R`, which record measurements the run does not save.
-- Report data: target `` `r paste0("report05Data_", sa)` `` (`build_report05_data()`); rendering: `render_report05()` (`R/render_report.R`); the figure threshold `min_area_ha` is `r ha(min_ha)` ha.
+- Report data: target `report05Data_<group>` (`build_report05_data()`); rendering: `render_report05()` (`R/render_report.R`); the figure threshold `min_area_ha` is `r ha(min_ha)` ha.
 - Standalone copies of the figures: `` `r report05_relpath(fig_dir)` ``.
 
 ```{r}
