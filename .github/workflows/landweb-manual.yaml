@@ -80,6 +80,13 @@ jobs:
           bypass-cache: never
         #   profile: '"manual"'
 
+      ## setup-renv's restore leaves packages that renv.lock does not record, and its cache
+      ## carries them into later runs, where a SpaDES.project that a chapter once installed
+      ## broke the book build. Remove them, so the build sees only the lockfile.
+      - name: Remove packages not in renv.lock
+        run: renv::restore(clean = TRUE, prompt = FALSE)
+        shell: Rscript {0}
+
       ## With `output_dir` set, a SUCCESSFUL render leaves knitr's cache at
       ## manual/<book_filename>_cache/ and the figures at <book_filename>_files/ --
       ## `delete_merged_file` removes LandWeb_manual.Rmd before bookdown's on.exit runs,
