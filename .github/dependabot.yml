@@ -1,0 +1,11 @@
+## Dependabot reads this file from the default branch (main) only; its PRs target development.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "development"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]
