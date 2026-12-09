@@ -680,8 +680,8 @@ Maps of each replicate's zones, shaded by target interval and by achieved-to-tar
 
 ```{r}
 #| label: fig-fri-ratio
-#| eval: !expr fri_n_off > 0
-#| include: !expr fri_n_off > 0
+#| eval: !expr isTRUE(get0("fri_n_off", ifnotfound = 0) > 0)
+#| include: !expr isTRUE(get0("fri_n_off", ifnotfound = 0) > 0)
 #| fig-cap: !expr sprintf("Median ratio of achieved to target fire-return interval for each judged zone across the replicates of its study-area group (points), with the 10th to 90th percentile across replicates (whiskers). Within a group, zones are stacked by target interval, shortest at the top. The dotted line marks a zone burning exactly as often as mapped and the shaded band the tolerance (%s to %s); to its right a zone burns too rarely, to its left too often. Zones whose median lies outside the tolerance are labelled with their target interval (years). The axis is logarithmic, so equal distances are equal factors.", fri_tol[1], fri_tol[2])
 #| fig-width: 6.2
 #| fig-height: 6.5
