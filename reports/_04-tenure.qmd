@@ -1,4 +1,4 @@
-## {@name@} {#sec-t-{@slug@}}
+### {@name@} {#sec-t-{@slug@}}
 
 ```{r}
 #| include: false
@@ -19,13 +19,21 @@ tn <- tn_all[vegType %in% panel_types][, panel := panel_lab(vegType)]
 tc <- tc_all[vegType %in% panel_types][, panel := panel_lab(vegType)]
 p_type <- report04_boxplot(tn, tc, ac, "Share of the type's forest area (%)")
 h_type <- 1.7 * ceiling(length(panel_types) / 2) + 0.8
-report05_save_png(p_type, fig_dir, paste0(t, "_types"), 6.5, h_type)
+report05_save_png(p_type, fig_dir, paste0(t, "_types"), 6.2, h_type)
 
 p_patch <- report04_patch_hist(rd$patch_nrv[tenure == t], rd$patch_cc[tenure == t])
-report05_save_png(p_patch, fig_dir, paste0(t, "_oldpatches"), 6.5, 4)
+report05_save_png(p_patch, fig_dir, paste0(t, "_oldpatches"), 6.2, 4)
+h_bnd <- if (has_map) report05_map_height(b$geoms, width = 6.2, side = 1.6) else 4
 
 dt <- rd$delta_type[tenure == t]
 dall <- dt[vegType == "All species"][match(ac, ageClass)]
+## every type either version has, for the table (NA where a version has none)
+dw <- rd$wide_type[tenure == t]
+## fir in version 2 but not in version 3: version 3 does not simulate fir in this tenure's group
+fir_v2_only <- "Fir" %in% tn_all[version == "v2", vegType] &&
+  !"Fir" %in% c(tn_all[version == "v3", vegType], tc_all[version == "v3", vegType])
+has_species <- !is.null(rd$species) && nrow(rd$species) > 0L
+fir_simulated <- has_species && tr$study_area %in% rd$species[group == "Abie_spp", study_area]
 ## the types that lead at least 5% of the forest in either version's median landscape
 major <- rd$pct_share[tenure == t & p50 >= 0.05, unique(vegType)]
 dtypes <- dt[vegType %in% major & !is.na(d_p50)]
@@ -70,7 +78,21 @@ src <- if (cw_t$zone != tr$name) {
   sprintf("Version 2 called this tenure \"%s\".", cw_t$zone)
 }
 if (tr$basis == "author_choice") {
-  src <- c(src, "No 2021 report covers this tenure, and the version 2 runs that include it give different results; the authors chose the run with the most recent summaries, and Appendix B lists the others.")
+  n_r <- uniqueN(rd$crosswalk[tenure == t, run])
+  src <- c(src, sprintf(
+    "Version 2 simulated this tenure in %d runs, which give different results; none of the 2020 and 2021 reports to the partners gave results for it, so the authors chose the run with the most recent summaries (%s), and Appendix B lists the others.",
+    n_r, cw_t$run
+  ))
+} else if (tr$basis == "province_run") {
+  src <- c(src, sprintf(
+    "Version 2 reported on this tenure only in its province-wide run (%s), which simulated the province as one landscape, as the polygon \"%s\"; no run made for the tenure or its licensee covers it.",
+    sub("_logROS.*$", "", basename(tr$run_dir)), gsub("  +", " ", cw_t$zone)
+  ))
+} else if (tr$basis == "geometry") {
+  src <- c(src, sprintf(
+    "Its version 2 results come from the run of the whole LandWeb area, whose polygon matches the tenure; the run made for the tenure (%s) reported on a polygon covering only part of it.",
+    paste(unique(rd$crosswalk[tenure == t & !primary, run]), collapse = ", ")
+  ))
 } else if (tr$basis == "report_2021") {
   src <- c(src, "Its version 2 results come from the run its 2021 report used.")
 }
@@ -104,7 +126,17 @@ big <- if (nrow(dtypes)) {
     tolower(report05_veg_label(x$vegType)), tolower(x$ageClass), pct(x$p50_v2), pct(x$p50_v3)
   )
 }
-cat(c(src, bnd, "", age, big), sep = "\n")
+fir <- if (!has_species) {
+  NULL
+} else if (fir_v2_only && !fir_simulated) {
+  sprintf(
+    "Version 3 does not simulate fir in the %s study-area group, where it holds less than 1%% of the tree cover, so fir is shown for version 2 only.",
+    tr$study_area_label
+  )
+} else if (fir_v2_only) {
+  "Version 3 simulates fir in this tenure's study-area group, but no forest in this tenure is fir-leading, today or in any simulated landscape."
+}
+cat(c(src, bnd, "", age, big, fir), sep = "\n")
 ```
 
 ```{r}
@@ -112,9 +144,10 @@ cat(c(src, bnd, "", age, big), sep = "\n")
 #| eval: !expr has_map
 #| include: !expr has_map
 #| fig-cap: !expr cap_bnd
-#| fig-height: 4.5
+#| fig-height: !expr h_bnd
+#| fig-width: 6.2
 p_bnd <- report05_boundary_map(b$geoms)
-report05_save_png(p_bnd, fig_dir, paste0(t, "_boundary"), 6.5, 4.5)
+report05_save_png(p_bnd, fig_dir, paste0(t, "_boundary"), 6.2, h_bnd)
 p_bnd
 ```
 
@@ -122,7 +155,7 @@ p_bnd
 #| label: fig-type-{@slug@}
 #| fig-cap: !expr cap_type
 #| fig-height: !expr h_type
-#| fig-width: 6.5
+#| fig-width: 6.2
 p_type
 ```
 
@@ -144,7 +177,7 @@ cat(
 #| label: fig-patch-{@slug@}
 #| fig-cap: !expr cap_patch
 #| fig-height: 4
-#| fig-width: 6.5
+#| fig-width: 6.2
 p_patch
 ```
 
@@ -162,30 +195,29 @@ pt <- pd[, .(
   `Current v3 (ha)` = ha(cc_v3),
   `Current v3 (%)` = pct(cc_v3_share)
 )]
-kbl(pt, format = "latex", booktabs = TRUE, align = "lrrrrrrrr") |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+report_kbl(pt, widths = c(6, 5, 4, 5, 4, 5, 4, 5, 4), align = "lrrrrrrrr", font_size = 8)
 ```
 
 ```{r}
 #| label: tbl-delta-{@slug@}
 #| tbl-cap: !expr cap_delta
-d <- copy(dt)
+d <- copy(dw)
 d[, type := report05_veg_label(vegType)]
 d[, key := fifelse(vegType == "All species", "0", type)]
 d[, ageClass := factor(ageClass, levels = ac)]
 setorderv(d, c("key", "ageClass"))
 d[, show := fifelse(seq_len(.N) == 1L, type, ""), by = key]
+na_dash <- function(x, f) fifelse(is.na(x), "--", f(x))
 out <- d[, .(
   `Vegetation type` = show,
   `Age class` = as.character(ageClass),
-  `Current v2` = fifelse(is.na(cc_v2), "--", pct(cc_v2)),
-  `Current v3` = fifelse(is.na(cc_v3), "--", pct(cc_v3)),
-  `Median v2` = pct(p50_v2),
-  `Median v3` = pct(p50_v3),
-  Change = signed1(100 * d_p50)
+  `Current v2` = na_dash(cc_v2, pct),
+  `Current v3` = na_dash(cc_v3, pct),
+  `Median v2` = na_dash(p50_v2, pct),
+  `Median v3` = na_dash(p50_v3, pct),
+  Change = na_dash(100 * d_p50, signed1)
 )]
-kbl(out, format = "latex", booktabs = TRUE, align = "llrrrrr", linesep = c("", "", "", "\\addlinespace")) |>
-  kable_styling(latex_options = "hold_position", font_size = 7)
+report_kbl(out, align = "llrrrrr", font_size = 8, linesep = c("", "", "", "\\addlinespace"))
 ```
 
 ```{r}
@@ -211,17 +243,17 @@ d <- copy(ds)
 d[, ageClass := factor(ageClass, levels = ac)]
 setorderv(d, c("subregion", "ageClass"))
 d[, show := fifelse(seq_len(.N) == 1L, subregion, ""), by = subregion]
+na_dash <- function(x, f) fifelse(is.na(x), "--", f(x))
 out <- d[, .(
   `Sub-region` = show,
   `Age class` = as.character(ageClass),
-  `Current v2` = fifelse(is.na(cc_v2), "--", pct(cc_v2)),
-  `Current v3` = fifelse(is.na(cc_v3), "--", pct(cc_v3)),
-  `Median v2` = pct(p50_v2),
-  `Median v3` = pct(p50_v3),
-  Change = signed1(100 * d_p50)
+  `Current v2` = na_dash(cc_v2, pct),
+  `Current v3` = na_dash(cc_v3, pct),
+  `Median v2` = na_dash(p50_v2, pct),
+  `Median v3` = na_dash(p50_v3, pct),
+  Change = na_dash(100 * d_p50, signed1)
 )]
-kbl(out, format = "latex", booktabs = TRUE, align = "llrrrrr", linesep = c("", "", "", "\\addlinespace")) |>
-  kable_styling(latex_options = "hold_position", font_size = 7)
+report_kbl(out, widths = c(14, NA, NA, NA, NA, NA, NA), align = "llrrrrr", font_size = 8, linesep = c("", "", "", "\\addlinespace"))
 ```
 
 {{< pagebreak >}}

@@ -56,7 +56,8 @@ report04_targets <- function(study_areas, pkg_fp, v2_root = "outputs_v2") {
           reporting_polygons = .(as.name(paste0("reportingPolygons_", sa))),
           postprocess_dir = .(file.path("outputs", sa, "postprocess")),
           v2_root = .(v2_root),
-          crosswalk = v2_v3_crosswalk()
+          crosswalk = v2_v3_crosswalk(),
+          species_units = .(as.name(paste0("sppList_", sa)))$units
         )
       })
     )

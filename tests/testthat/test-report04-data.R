@@ -73,6 +73,21 @@ test_that("read_v2_leading() keeps one polygon, parses landscapes, and drops abs
   expect_error(r04$read_v2_leading(run, "Other", "A"), "no v2 age-class file")
 })
 
+test_that("read_v2_leading() still counts a landscape in which the polygon has no forest", {
+  ## as v2's provSK run has for one polygon in one landscape: every type at 0 pixels
+  run <- withr::local_tempdir()
+  write_v2_leading(run)
+  f <- file.path(run, "boxplots", "leading_Lay_One.csv")
+  d <- data.table::fread(f)
+  empty <- d$zone == "B" & grepl("^rep02", d$group)
+  d[empty, `:=`(NPixels = 0L, totalPixels = 0L, proportion = NaN)]
+  data.table::fwrite(d, f)
+  b <- r04$read_v2_leading(run, "Lay One", "B")
+  expect_false(any(b$nrv$rep == 2L))
+  ## v2's patch files keep that landscape, so the count of landscapes does too
+  expect_identical(nrow(b$landscapes), 2L)
+})
+
 test_that("v2_type_share() gives each type's share of forest, 0 where it is absent", {
   nrv <- data.table::data.table(
     vegType = c("All species", "Fir", "Pine", "All species", "Pine"),
@@ -164,7 +179,8 @@ test_that("every v2 run in the crosswalk has its saved regeneration settings, on
   ## a run that forces no resprouting has no aspen resprouting ages, and one that does has them
   expect_identical(regen$aspen_resprout_ages == "", regen$resprout == "none")
   expect_true(all(grepl("^[1-5]/[1-5]/[1-5]$", regen$shade)))
-  expect_true(all(grepl("^rep[0-9]+/mySimOut", regen$source)))
+  ## a saved simulation state; Saskatchewan's provincial run kept only its data-preparation state
+  expect_true(all(grepl("^rep[0-9]+/(mySimOut|simOutDataPrep_)", regen$source)))
 })
 
 test_that("the saved regeneration settings are added for each tenure of a known run", {
@@ -205,6 +221,66 @@ test_that("v2 labels map onto the v3 reporting codes", {
   expect_error(r04$.v2_snapshot("CC._.X"), "unexpected v2 snapshot labels")
 })
 
+## ---- tenures ------------------------------------------------------------------------------------
+
+test_that(".report05_tenures() names each tenure and finds its jurisdiction from the field it fills", {
+  skip_if_not_installed("terra")
+  skip_if_not_installed("sf")
+  skip_if_not_installed("spatialutils")
+  skip_if_not_installed("LandWebUtils")
+  sq <- function(x0) {
+    sprintf("POLYGON((%d 0, %d 0, %d 1000, %d 1000, %d 0))", x0, x0 + 1000L, x0 + 1000L, x0, x0)
+  }
+  fma <- terra::vect(c(sq(0L), sq(2000L), sq(4000L)), crs = "EPSG:3400")
+  fma$Name <- c("ANC", "DawsonCreek_TSA", "NT_FtProvidence")
+  ## blank and missing fields both count as empty; the NWT polygon fills no jurisdiction's name field
+  fma$FMA_NAME <- c("ANC Timber Ltd.", "", NA)
+  fma$TSA_NUMB_1 <- c(NA, "Dawson Creek TSA", " ")
+  rp <- list(
+    FMA = sf::st_as_sf(fma),
+    `ANC ANSR` = sf::st_as_sf(fma[1]),
+    `DawsonCreek_TSA BEC` = sf::st_as_sf(fma[2]),
+    `NT_FtProvidence Ecoregion` = sf::st_as_sf(fma[3])
+  )
+  x <- r04$.report05_tenures(rp)
+  expect_identical(x$tenure, c("ANC", "DawsonCreek_TSA", "NT_FtProvidence"))
+  expect_identical(x$name, c("ANC Timber Ltd.", "Dawson Creek TSA", "Fort Providence"))
+  expect_identical(x$province, c("AB", "BC", "NT"))
+  expect_identical(x$bc, c(FALSE, TRUE, FALSE))
+  expect_equal(x$area_ha, rep(100, 3))
+})
+
+test_that(".report05_tenures() reads each jurisdiction's field, from any of a tenure's polygons", {
+  skip_if_not_installed("terra")
+  skip_if_not_installed("sf")
+  skip_if_not_installed("spatialutils")
+  skip_if_not_installed("LandWebUtils")
+  sq <- function(x0) {
+    sprintf("POLYGON((%d 0, %d 0, %d 1000, %d 1000, %d 0))", x0, x0 + 1000L, x0 + 1000L, x0, x0)
+  }
+  fma <- terra::vect(vapply(c(0L, 2000L, 4000L, 6000L, 8000L), sq, ""), crs = "EPSG:3400")
+  ## the BC tenure has two polygons, and only the second fills TSA_NUMB_1
+  fma$Name <- c("DawsonCreek_TSA", "DawsonCreek_TSA", "SK_Glaslyn", "MB_FML2", "ON_Kenora")
+  fma$FMA_NAME <- NA_character_
+  fma$TSA_NUMB_1 <- c("", "Dawson Creek TSA", NA, NA, NA)
+  fma$FOREST_NAM <- c(NA, NA, "Glaslyn", NA, NA)
+  fma$FML_NAME <- c(NA, NA, NA, "FML-2", NA)
+  fma$FMU_NAME <- c(NA, NA, NA, NA, "Kenora Forest")
+  rp <- list(FMA = sf::st_as_sf(fma))
+  for (t in unique(fma$Name)) {
+    rp[[paste(t, "Ecoregion")]] <- sf::st_as_sf(fma[fma$Name == t])
+  }
+  x <- r04$.report05_tenures(rp)
+  expect_identical(
+    x$province[match(c("DawsonCreek_TSA", "SK_Glaslyn", "MB_FML2", "ON_Kenora"), x$tenure)],
+    c("BC", "SK", "MB", "ON")
+  )
+  expect_equal(x$area_ha[x$tenure == "DawsonCreek_TSA"], 200)
+  ## a layer cut down to its codes cannot say where a tenure is
+  rp$FMA <- sf::st_as_sf(fma[, "Name"])
+  expect_error(r04$.report05_tenures(rp), "jurisdictions' name fields")
+})
+
 ## ---- comparison ---------------------------------------------------------------------------------
 
 test_that("report04_compare() puts both versions' percentiles side by side", {
@@ -234,18 +310,24 @@ test_that("report04_compare() puts both versions' percentiles side by side", {
   expect_equal(d$d_cc, 0.45)
 })
 
-test_that("report04_compare() leaves out groups that only one version has", {
+test_that("report04_compare() differences only the groups both versions have, and keeps the rest", {
   nrv <- data.table::data.table(
     tenure = "T",
-    vegType = c("Fir", "Fir", "Pine"),
+    vegType = c("Fir", "Fir", "Pine", "Wh_Spruce"),
     ageClass = "Old",
-    version = c("v2", "v3", "v3"),
+    version = c("v2", "v3", "v3", "v2"),
     value = 0.5
   )
   cc <- nrv[, .(tenure, vegType, ageClass, version, value = 0.4)]
   x <- r04$report04_compare(nrv, cc, c("tenure", "vegType", "ageClass"))
-  expect_identical(nrow(x$long), 3L)
+  expect_identical(nrow(x$long), 4L)
   expect_identical(x$delta$vegType, "Fir")
+  ## the tables show every type either version has; the missing version's values are NA
+  expect_identical(x$wide$vegType, c("Fir", "Pine", "Wh_Spruce"))
+  expect_equal(x$wide[vegType == "Pine"]$p50_v3, 0.5)
+  expect_true(is.na(x$wide[vegType == "Pine"]$p50_v2))
+  expect_true(is.na(x$wide[vegType == "Wh_Spruce"]$p50_v3))
+  expect_false(any(c("in_v2", "in_v3") %in% names(x$wide)))
 })
 
 test_that("report04_patch_share() divides by each version's own forest area", {
@@ -421,4 +503,23 @@ test_that("v2_cc_composition() counts forest with a type and an age inside the p
   expect_equal(fir[match(c("Young", "Immature", "Old"), ageClass)]$value, c(0.25, 0.5, 0.25))
   all <- x$by_age[vegType == "All species"]
   expect_equal(sum(all$value), 1)
+})
+
+test_that("a run with two vegetation-type maps is read from the one on the time-since-fire grid", {
+  skip_if_not_installed("terra")
+  run <- withr::local_tempdir()
+  lcc <- r04$.fma_target_crs()
+  tsf <- terra::rast(nrows = 4, ncols = 4, xmin = 0, xmax = 4, ymin = 0, ymax = 4, crs = lcc)
+  terra::values(tsf) <- 10
+  on_grid <- terra::rast(tsf)
+  terra::values(on_grid) <- 1
+  ## a later rewrite, one cell off (as provAB's .grd of 2024 is): the .grd is otherwise preferred
+  off_grid <- terra::shift(on_grid, dx = 1)
+  terra::writeRaster(tsf, file.path(run, "CurrentConditionTSF.tif"))
+  terra::writeRaster(on_grid, file.path(run, "CurrentConditionVTM.tif"))
+  terra::writeRaster(off_grid, file.path(run, "CurrentConditionVTM.grd"), filetype = "RRASTER")
+  expect_identical(basename(r04$.v2_cc_vtm_file(run)), "CurrentConditionVTM.tif")
+  ## on the same grid, the .grd is taken, as before
+  terra::writeRaster(on_grid, file.path(run, "CurrentConditionVTM.grd"), filetype = "RRASTER", overwrite = TRUE)
+  expect_identical(basename(r04$.v2_cc_vtm_file(run)), "CurrentConditionVTM.grd")
 })

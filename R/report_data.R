@@ -60,6 +60,20 @@ report05_bc_age_bias_years <- function() 20L
 
 ## ---- pieces -----------------------------------------------------------------------------------
 
+## A study-area group's readable name (reports 04 and 05): the AAFC ecoregion it is named after,
+## from the group's `Ecoregion` reporting layer ("Mid-Boreal Uplands", "Lake of the Woods"), else the
+## code split at its capitals.
+.report_group_label <- function(study_area, rp) {
+  eco <- rp[["Ecoregion"]]
+  eco_names <- if (!is.null(eco) && "REGION_NAM" %in% names(eco)) {
+    unique(as.character(eco$REGION_NAM))
+  } else {
+    character(0)
+  }
+  hit <- eco_names[gsub("[^A-Za-z]", "", eco_names) == study_area]
+  if (length(hit)) hit[[1L]] else gsub("([a-z])([A-Z])", "\\1 \\2", study_area)
+}
+
 ## The tenures the report covers: the FMA-layer polygons that NRV_summary also crossed with the
 ## sub-region layers. The tenure layer is clipped to the group boundary, which also catches slivers
 ## of neighbouring tenures that belong to another group; LandWebUtils::buildCrossedReportingPolygons()
@@ -81,27 +95,51 @@ report05_bc_age_bias_years <- function() 20L
   full_name <- vapply(
     members,
     function(t) {
-      a <- att[att$Name == t][1L]
+      a <- att[att$Name == t]
       v <- unlist(a[, name_cols, with = FALSE], use.names = FALSE)
       v <- trimws(as.character(v[!is.na(v) & nzchar(trimws(as.character(v)))]))
-      if (length(v)) v[[1L]] else t
+      if (length(v)) v[[1L]] else NA_character_
     },
     character(1)
   )
-  is_bc <- vapply(
+  ## a tenure that fills none of those fields (the NWT areas): its name from the curated codes
+  curated <- LandWebUtils::tenureShortNames()
+  miss <- is.na(full_name)
+  full_name[miss] <- curated$fma_name[match(members[miss], curated$NAME_SHORT)]
+  full_name[is.na(full_name)] <- members[is.na(full_name)]
+  ## The jurisdiction, from which jurisdiction's name field the tenure fills, as
+  ## LandWebUtils::studyAreaCrosswalk() derives it: each field taken from whichever of the tenure's
+  ## polygons fills it, blank fields counting as missing, and `Name` (here the code) given the full
+  ## name, by which the NWT areas are recognised. Without any of those fields the identity function
+  ## would call every tenure "AB", so that is an error.
+  if (!length(name_cols)) {
+    stop(
+      "the FMA reporting layer has none of the jurisdictions' name fields (",
+      "FMA_NAME, FML_NAME, FMU_NAME, TSA_NUMB_1, FOREST_NAM), so the tenures' jurisdictions are unknown",
+      call. = FALSE
+    )
+  }
+  province <- vapply(
     members,
     function(t) {
-      v <- if ("TSA_NUMB_1" %in% names(att)) att$TSA_NUMB_1[att$Name == t] else NA
-      any(!is.na(v) & nzchar(trimws(as.character(v))))
+      a <- as.data.frame(att[att$Name == t])
+      a <- as.data.frame(lapply(a, function(v) {
+        v <- trimws(as.character(v))
+        v <- v[!is.na(v) & nzchar(v)]
+        if (length(v)) v[[1L]] else NA_character_
+      }))
+      a$Name <- full_name[[t]]
+      LandWebUtils:::.fmaMemberIdentity(a)$province
     },
-    logical(1)
+    character(1)
   )
   diss <- terra::aggregate(fma[fma$Name %in% members, "Name"], by = "Name")
   area <- stats::setNames(terra::expanse(diss, unit = "ha", transform = FALSE), diss$Name)
   data.table::data.table(
     tenure = members,
     name = unname(full_name),
-    bc = unname(is_bc),
+    province = unname(province),
+    bc = unname(province == "BC"),
     area_ha = unname(area[members])
   )
 }
@@ -501,15 +539,7 @@ build_report05_data <- function(
   })
   names(boundary) <- tenures$tenure
 
-  ## readable group name: the AAFC ecoregion it is named after, where one matches
-  eco <- rp[["Ecoregion"]]
-  eco_names <- if (!is.null(eco) && "REGION_NAM" %in% names(eco)) {
-    unique(as.character(eco$REGION_NAM))
-  } else {
-    character(0)
-  }
-  hit <- eco_names[gsub("[^A-Za-z]", "", eco_names) == study_area]
-  label <- if (length(hit)) hit[[1L]] else gsub("([a-z])([A-Z])", "\\1 \\2", study_area)
+  label <- .report_group_label(study_area, rp)
 
   age_gaps <- report05_cc_age_gaps()
   ## NRV_summary's `ageClasses` / `ageClassCutOffs` defaults, which _targets.R does not override
@@ -577,11 +607,13 @@ build_report05_data <- function(
     pct_sub = pct_sub,
     pct_patch = pct_patch,
     boundary = boundary,
-    ## how many of v3's tenures v2 simulated (the crosswalk, R/fma_boundary_change.R)
+    ## how many of v3's tenures report 04 compares (the crosswalk, R/fma_boundary_change.R)
     v2_coverage = c(
       v2 = length(unique(v2_v3_crosswalk()$tenure)),
       v3 = nrow(LandWebUtils::tenureShortNames())
     ),
+    ## what v2 did with the tenures it does not compare, all of them and this group's, by geometry
+    v2_uncompared = data.table::as.data.table(v2_uncompared()),
     growth = .report05_growth_sources(species_traits$species, spp_list),
     design = list(
       reps = sort(unique(snapshots$rep)),

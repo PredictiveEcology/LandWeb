@@ -7,10 +7,10 @@ format:
   pdf:
     pdf-engine: pdflatex
     toc: true
-    toc-depth: 2
+    toc-depth: 3
     number-sections: true
     fontsize: 11pt
-fig-width: 6.5
+fig-width: 6.2
 fig-height: 6
 tbl-pos: "H"
 params:
@@ -58,13 +58,27 @@ slug <- function(x) gsub("[^a-z0-9]+", "-", tolower(x))
 and_list <- function(x) {
   if (length(x) < 2L) x else paste(paste(x[-length(x)], collapse = ", "), "and", x[[length(x)]])
 }
+## tenure names in a sentence: separated by semicolons, since several names hold commas and "and"
+## ("Tolko Industries Ltd., Vanderwell Contractors (1971) Ltd. and West Fraser Mills Ltd. (Slave
+## Lake)" is one tenure)
+name_list <- function(x) {
+  ## only the last name's full stop, which would end the sentence twice ("Ltd..")
+  x[length(x)] <- sub("[.]$", "", x[length(x)])
+  if (any(grepl(",| and ", x))) paste(x, collapse = "; ") else and_list(x)
+}
+## height of a by-tenure figure: a row per tenure, a strip per jurisdiction, and the axes and legend
+h_tenures <- function(top = 1) top + 0.21 * n_ten + 0.1 * n_prov
 vlab <- c(v2 = "version 2", v3 = "version 3")
 ## the age classes, youngest first, and their labels
 ac <- rd$age_classes
 age_lab <- report05_age_class_labels(rd$age_classes, rd$age_cutoffs)
 
-ten <- rd$tenures[order(name)]
+## tenures by jurisdiction (in .report04_provinces' order), then by name
+ten <- rd$tenures[order(match(province, names(.report04_provinces)), name)]
 n_ten <- nrow(ten)
+prov_of <- function(t) ten$province[match(t, ten$tenure)]
+prov_name <- function(p) unname(.report04_provinces[p])
+n_prov <- uniqueN(ten$province)
 n_runs <- uniqueN(ten$run)
 n_sa <- uniqueN(ten$study_area)
 n_v3_tenures <- nrow(LandWebUtils::tenureShortNames())
@@ -100,12 +114,31 @@ comp[, dep := 100 * (p50 - cc)]
 comp_types <- intersect(c("Fir", "Decid", "Pine", "Bl_Spruce", "Wh_Spruce", "Doug_fir", "Mixed"), unique(comp$vegType))
 ## per version and type: tenures, and those simulated above their current share
 comp_count <- comp[, .(n = .N, above = sum(dep > 0), median_dep = stats::median(dep)), by = .(version, vegType)]
+## the types the by-tenure composition figures show: those in at least 3 tenures (Douglas-fir leads
+## forest in one tenure only, which its own section shows)
+fig_types <- comp_types[vapply(comp_types, function(v) uniqueN(comp[vegType == v, tenure]) >= 3L, logical(1))]
+rare_types <- setdiff(comp_types, fig_types)
 
 ## old forest in large patches, in ha and as a share of each version's area simulated as forest
 patch_long <- rd$pct_patch
 patch_delta <- rd$delta_patch
 patch_share_long <- rd$pct_patch_share
 patch_share_delta <- rd$delta_patch_share
+
+## what v2 did with the tenures it does not compare, by geometry (v2_uncompared())
+unc <- rd$uncompared
+unc_n <- if (is.null(unc)) NULL else table(factor(
+  unc$status,
+  levels = c("own_polygon", "larger_zone", "not_simulated")
+))
+## what v2 did with the uncompared tenures, as a list of the non-empty categories
+unc_phrase <- function(n) {
+  and_list(c(
+    if (n[["own_polygon"]]) sprintf("reported on %d as polygons of their own only in its province-wide runs", n[["own_polygon"]]),
+    if (n[["larger_zone"]]) sprintf("simulated %d but reported on them only within a larger area", n[["larger_zone"]]),
+    if (n[["not_simulated"]]) sprintf("did not simulate %d", n[["not_simulated"]])
+  ))
+}
 
 ## why each tenure is compared from its v2 run (v2_primary_basis(), R/fma_boundary_change.R)
 basis_of <- function(t) ten$basis[match(t, ten$tenure)]
@@ -139,9 +172,15 @@ cat(
     n_runs, n_sa
   ),
   sprintf(
-    "Of the %d tenures that version 3 reports on, the other %d have no version 2 run.",
-    n_v3_tenures, n_v3_tenures - n_ten
+    "They lie in %s; @sec-by-tenure groups them by jurisdiction.",
+    and_list(ten[, .N, by = province][, sprintf("%s (%d)", prov_name(province), N)])
   ),
+  if (!is.null(rd$uncompared)) {
+    sprintf(
+      "Of the other %d tenures that version 3 reports on, version 2 %s (@sec-matching).",
+      sum(unc_n), unc_phrase(unc_n)
+    )
+  },
   "",
   sprintf(
     "The reporting boundaries changed between the versions: %d of the %d tenures compared kept their area to within 1%%, %d changed by 1 to 10%% and %d by more than 10%% (@sec-boundaries).",
@@ -187,7 +226,7 @@ Each version is compared with its own current condition, the red circles and lin
 
 # How the comparison is made
 
-## Matching version 2 runs to version 3 tenures
+## Matching version 2 runs to version 3 tenures {#sec-matching}
 
 Version 2 ran one study area per tenure or licensee and summarised each of its tenure polygons; version 3 reports by tenure, using the boundaries of an updated FMA map.
 Each version 2 polygon was matched to the version 3 tenure it overlaps, by area, not by name: tenures have changed hands since version 2 was run, so a name can point to a different tenure.
@@ -202,11 +241,16 @@ cwp[, name := name_of(tenure)]
 n_layer <- rd$crosswalk[, .(n_in_layer = .N), by = .(run, layer)]
 cwp <- merge(cwp, n_layer, by = c("run", "layer"))
 cw_show <- cwp[name != zone | n_in_layer > 1L][order(name)]
-kbl(
-  cw_show[, .(`Version 3 tenure` = name, `Version 2 polygon` = zone, `Tenures in the version 2 run` = n_in_layer)],
-  format = "latex", booktabs = TRUE, align = "llr"
-) |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 8)
+report_kbl(
+  cw_show[, .(
+    `Version 3 tenure` = report_short_name(name),
+    `Version 2 polygon` = report_short_name(zone),
+    `Tenures in the version 2 run` = n_in_layer
+  )],
+  widths = c(17, 17, 7),
+  align = "llr",
+  font_size = 9
+)
 ```
 
 ```{r}
@@ -219,22 +263,26 @@ if (nrow(alt)) {
   multi <- unique(alt$tenure)
   by_report <- multi[basis_of(multi) == "report_2021"]
   by_authors <- multi[basis_of(multi) == "author_choice"]
+  n_runs_of <- function(t) uniqueN(rd$crosswalk[tenure == t, run])
   cat(
     sprintf(
-      "%d %s reported on by more than one version 2 run, and the runs give different results for them; Appendix B lists the runs not used.",
+      "%d %s simulated in more than one version 2 run, and the runs give different results for them; Appendix B lists the runs not used.",
       length(multi), if (length(multi) == 1L) "tenure was" else "tenures were"
     ),
     if (length(by_report)) {
       sprintf(
         "%s %s compared with the run that %s 2021 report used, found by matching the numbers in the report to the runs' results.",
-        no_dot(and_list(sort(name_of(by_report)))), if (length(by_report) == 1L) "is" else "are",
+        name_list(sort(name_of(by_report))), if (length(by_report) == 1L) "is" else "are",
         if (length(by_report) == 1L) "its" else "their"
       )
     },
     if (length(by_authors)) {
+      ba <- sort(by_authors)
       sprintf(
-        "No 2021 report covers %s; the authors chose, for %s, the run with the most recent summaries.",
-        no_dot(and_list(sort(name_of(by_authors)))), if (length(by_authors) == 1L) "it" else "each"
+        "Version 2 simulated %s; none of the 2020 and 2021 reports to the partners gave results for %s, and the authors chose, for %s, the run with the most recent summaries.",
+        name_list(sprintf("%s in %d runs", sub("[.]$", "", name_of(ba)), vapply(ba, n_runs_of, integer(1)))),
+        if (length(ba) == 1L) "it" else "them",
+        if (length(ba) == 1L) "it" else "each"
       )
     },
     sep = "\n"
@@ -252,6 +300,58 @@ if (nrow(um)) {
     ),
     sep = "\n"
   )
+}
+```
+
+```{r}
+#| output: asis
+## the province-wide and whole-area v2 runs; the tenures compared from them (basis "province_run",
+## "geometry" in v2_v3_crosswalk()); and what v2 did with the tenures not compared (v2_uncompared())
+prov_ten <- sort(name_of(ten[basis == "province_run", tenure]))
+geom_ten <- sort(name_of(ten[basis == "geometry", tenure]))
+if (!is.null(unc)) {
+  cat(
+    "",
+    "Version 2 also simulated whole provinces and territories (Alberta, Saskatchewan, Manitoba and the southern Northwest Territories) and the whole LandWeb area, each as one landscape, and summarised each province or territory as a whole.",
+    "Version 3 simulates groups of tenures that share an ecoregion and reports by tenure and by group; it has no province-wide results, so the province-wide summaries are not compared.",
+    if (length(prov_ten)) {
+      sprintf(
+        "The provincial runs also reported on tenure polygons, matched to the version 3 tenures by overlap; %s %s compared from them, as no run made for a tenure reported on %s.",
+        name_list(prov_ten), if (length(prov_ten) == 1L) "is" else "are",
+        if (length(prov_ten) == 1L) "it" else "them"
+      )
+    },
+    if (length(geom_ten)) {
+      sprintf(
+        "%s %s compared from the whole-area run, whose polygon matches %s, as the run made for the tenure reported on a polygon covering only part of %s (Appendix B).",
+        name_list(geom_ten), if (length(geom_ten) == 1L) "is" else "are",
+        if (length(geom_ten) == 1L) "it" else "them", if (length(geom_ten) == 1L) "it" else "them"
+      )
+    },
+    {
+      ## the tenures v2 reported on only within a larger polygon: a province, or another unit
+      lz <- unc[status == "larger_zone"]
+      in_prov <- lz[zone %in% prov_name(names(.report04_provinces))]
+      in_unit <- lz[!zone %in% prov_name(names(.report04_provinces))]
+      paste0(
+        sprintf(
+          "Version 2 simulated %d more %s, in %s, but reported on them only within the province",
+          nrow(in_prov), if (nrow(in_prov) == 1L) "tenure" else "tenures",
+          and_list(sort(unique(in_prov$zone)))
+        ),
+        if (nrow(in_unit)) {
+          paste0(", and ", name_list(in_unit[, sprintf(
+            "%s only within %s",
+            sub("[.]$", "", name),
+            fifelse(zone == "C5", "forest management unit C5", zone)
+          )]))
+        },
+        sprintf("; it did not simulate %s.", name_list(sort(unc[status == "not_simulated", name])))
+      )
+    },
+    sep = "\n"
+  )
+  cat("\n")
 }
 ```
 
@@ -407,8 +507,9 @@ if (nrow(nc)) {
 #| label: fig-boundaries
 #| fig-cap: "Change in the reporting area of each tenure, from version 2 to version 3."
 #| fig-height: !expr 0.6 + 0.22 * nrow(cmp)
+#| fig-width: 6.2
 p <- report04_boundary_bars(cmp)
-report05_save_png(p, fig_dir, "boundary_change", 6.5, 0.6 + 0.22 * nrow(cmp))
+report05_save_png(p, fig_dir, "boundary_change", 6.2, 0.6 + 0.22 * nrow(cmp))
 p
 ```
 
@@ -424,8 +525,8 @@ bt <- bs[order(name), .(
   Added = fifelse(is.na(area_added_ha), "", ha(area_added_ha)),
   Dropped = fifelse(is.na(area_dropped_ha), "", ha(area_dropped_ha))
 )]
-kbl(bt, format = "latex", booktabs = TRUE, align = "lrrrrrr") |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 8)
+bt[, Tenure := report_short_name(Tenure)]
+report_kbl(bt, widths = c(14, 5, 5, 4, 5, 4, 4), align = "lrrrrrr", font_size = 8)
 ```
 
 ## Age structure of all forest {#sec-age}
@@ -457,11 +558,12 @@ cat(
 ```{r}
 #| label: fig-age
 #| fig-cap: "Simulated share of all forest in each age class, by tenure: the median (dot) and middle half (bar) of the simulated landscapes, and the current condition (red circle), in version 2 (blue) and version 3 (green)."
-#| fig-height: !expr 1 + 0.26 * n_ten
-d <- copy(all_long)[, name := name_of(tenure)]
+#| fig-height: !expr h_tenures()
+#| fig-width: 6.2
+d <- copy(all_long)[, `:=`(name = name_of(tenure), province = prov_of(tenure))]
 d[, facet := factor(ageClass, levels = ac)]
 p <- report04_range_plot(d, xlab = "Share of all forest (%)")
-report05_save_png(p, fig_dir, "age_structure", 6.5, 1 + 0.26 * n_ten)
+report05_save_png(p, fig_dir, "age_structure", 6.2, h_tenures())
 p
 ```
 
@@ -511,14 +613,55 @@ cat(unlist(lapply(comp_types, type_line)), sep = "\n")
 ```
 
 ```{r}
+#| output: asis
+## fir: version 3 simulates the fir group (LandWeb group Abie_spp) only in the study-area groups where
+## it holds at least 1% of the tree cover (target sppList_<group>, LandWebUtils::landweb_species_units())
+if (!is.null(rd$species) && nrow(rd$species)) {
+  fir_groups <- unique(rd$species[group == "Abie_spp", study_area])
+  no_fir <- ten[!study_area %in% fir_groups]
+  f2 <- rd$pct_share[version == "v2" & vegType == "Fir" & !is.na(cc)]
+  f3 <- rd$pct_share[version == "v3" & vegType == "Fir" & !is.na(cc)]
+  cat(
+    "Version 3 simulates the firs (balsam and subalpine fir, with western redcedar and western hemlock) only in the study-area groups where they hold at least 1% of the tree cover; elsewhere their cover goes to the other species in each stand (report 03).",
+    if (nrow(no_fir)) {
+      sprintf(
+        "%d of the %d tenures compared lie in groups without fir, so version 3 has no fir-leading forest in them, today or in any simulated landscape, and their figures show fir for version 2 only.",
+        nrow(no_fir), n_ten
+      )
+    },
+    if (nrow(f2) && nrow(f3)) {
+      sprintf(
+        "Where version 3 simulates fir, it leads at most %s%% of a tenure's forest today and a median of at most %s%% in the simulated landscapes; version 2's fir led at most %s%% of a tenure's forest today but a median of up to %s%% in its simulated landscapes.",
+        pct(max(f3$cc)), pct(max(f3$p50)), pct(max(f2$cc)), pct(max(f2$p50))
+      )
+    },
+    sep = "\n"
+  )
+  cat("\n")
+}
+if (length(rare_types)) {
+  one <- length(rare_types) == 1L
+  cat(sprintf(
+    "\n%s %s forest in %s only, and %s left out of the figures below; %s section shows %s.\n",
+    and_list(report05_veg_label(rare_types)),
+    if (one) "leads" else "lead",
+    name_list(sort(unique(name_of(comp[vegType %in% rare_types, tenure])))),
+    if (one) "is" else "are",
+    if (uniqueN(comp[vegType %in% rare_types, tenure]) == 1L) "its" else "each tenure's",
+    if (one) "it" else "them"
+  ))
+}
+```
+
+```{r}
 #| label: fig-composition
 #| fig-cap: "Simulated median share of forest led by each vegetation type minus its share in the current condition, by tenure, in version 2 (blue) and version 3 (green). Positive values mean the simulations hold more of the type than the forest does today."
-#| fig-height: !expr 1.2 + 0.26 * n_ten
-#| fig-width: 6.5
-d <- comp[vegType %in% comp_types][, name := name_of(tenure)]
-d[, facet := factor(report05_veg_label(vegType), levels = report05_veg_label(comp_types))]
+#| fig-height: !expr h_tenures(1.3)
+#| fig-width: 6.2
+d <- comp[vegType %in% fig_types][, `:=`(name = name_of(tenure), province = prov_of(tenure))]
+d[, facet := factor(report05_veg_label(vegType), levels = report05_veg_label(fig_types))]
 p <- report04_departure_plot(d)
-report05_save_png(p, fig_dir, "composition_departure", 6.5, 1.2 + 0.26 * n_ten)
+report05_save_png(p, fig_dir, "composition_departure", 6.2, h_tenures(1.3))
 p
 ```
 
@@ -594,18 +737,20 @@ kbl(
   booktabs = TRUE,
   align = "lrrrrrrrr"
 ) |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, latex_column_spec = ">{\\\\raggedright\\\\arraybackslash}p{6em}") |>
+  column_spec(2:9, latex_column_spec = ">{\\\\raggedleft\\\\arraybackslash}p{4em}")
 ```
 
 ```{r}
 #| label: fig-yardstick
 #| fig-cap: "Version 3's simulated share of forest led by each vegetation type, by tenure (green: median and middle half of the simulated landscapes), against version 3's current condition (red circle) and version 2's (blue diamond)."
-#| fig-height: !expr 1.2 + 0.26 * n_ten
-#| fig-width: 6.5
-d <- yd[vegType %in% comp_types][, name := name_of(tenure)]
-d[, facet := factor(report05_veg_label(vegType), levels = report05_veg_label(comp_types))]
+#| fig-height: !expr h_tenures(1.5)
+#| fig-width: 6.2
+d <- yd[vegType %in% fig_types][, `:=`(name = name_of(tenure), province = prov_of(tenure))]
+d[, facet := factor(report05_veg_label(vegType), levels = report05_veg_label(fig_types))]
 p <- report04_yardstick_plot(d)
-report05_save_png(p, fig_dir, "composition_yardstick", 6.5, 1.2 + 0.26 * n_ten)
+report05_save_png(p, fig_dir, "composition_yardstick", 6.2, h_tenures(1.5))
 p
 ```
 
@@ -690,28 +835,30 @@ cat(
 ```{r}
 #| label: fig-patches
 #| fig-cap: "Simulated area of old forest in patches of at least the size shown, by tenure (thousand ha): the median (dot) and middle half (bar) of the simulated landscapes, and the current condition (red circle), in version 2 (blue) and version 3 (green)."
-#| fig-height: !expr 1 + 0.26 * n_ten
-d <- copy(patch_long)[, name := name_of(tenure)]
+#| fig-height: !expr h_tenures()
+#| fig-width: 6.2
+d <- copy(patch_long)[, `:=`(name = name_of(tenure), province = prov_of(tenure))]
 d[, facet := factor(
   sprintf("%s ha or more", ha(min_patch_ha)),
   levels = sprintf("%s ha or more", ha(sort(unique(min_patch_ha))))
 )]
 p <- report04_range_plot(d, scale = 1 / 1000, xlab = "Area of old forest (thousand ha)", free_x = TRUE)
-report05_save_png(p, fig_dir, "old_forest_patches", 6.5, 1 + 0.26 * n_ten)
+report05_save_png(p, fig_dir, "old_forest_patches", 6.2, h_tenures())
 p
 ```
 
 ```{r}
 #| label: fig-patches-share
 #| fig-cap: "Simulated area of old forest in patches of at least the size shown, as a share of each version's area simulated as forest, by tenure: the median (dot) and middle half (bar) of the simulated landscapes, and the current condition (red circle), in version 2 (blue) and version 3 (green)."
-#| fig-height: !expr 1 + 0.26 * n_ten
-d <- copy(patch_share_long)[, name := name_of(tenure)]
+#| fig-height: !expr h_tenures()
+#| fig-width: 6.2
+d <- copy(patch_share_long)[, `:=`(name = name_of(tenure), province = prov_of(tenure))]
 d[, facet := factor(
   sprintf("%s ha or more", ha(min_patch_ha)),
   levels = sprintf("%s ha or more", ha(sort(unique(min_patch_ha))))
 )]
 p <- report04_range_plot(d, xlab = "Old forest in large patches (% of forest)")
-report05_save_png(p, fig_dir, "old_forest_patches_share", 6.5, 1 + 0.26 * n_ten)
+report05_save_png(p, fig_dir, "old_forest_patches_share", 6.2, h_tenures())
 p
 ```
 
@@ -738,7 +885,7 @@ cat(
 
 {{< pagebreak >}}
 
-# Results by tenure
+# Results by tenure {#sec-by-tenure}
 
 ## Reading the figures
 
@@ -746,21 +893,38 @@ Each tenure's box plots summarise the simulated landscapes of both versions, ver
 The box spans the middle half of the values (25th to 75th percentile), the line inside it is the median, the whiskers reach the most extreme values within one and a half box lengths, and the dots beyond them are the rarer values.
 Each set of boxes covers the age classes of one vegetation type, in the simulated landscapes where that type leads some of the forest; in each of those landscapes, the shares of the age classes add up to all of that type's forest.
 The red circle beside each box is that version's current condition.
+Where a version's values hardly vary, for instance where a type is always all of its own forest in one age class, the box is too narrow to see and a square marks its median.
 The histograms show the area of old forest in large patches across the simulated landscapes of each version, with that version's current condition as a red line.
 
-{{< pagebreak >}}
+The tenures are grouped by jurisdiction.
 
 ```{r}
 #| output: asis
-for (i in seq_len(n_ten)) {
-  child <- knitr::knit_expand(
-    tenure_child,
-    tenure = ten$tenure[i],
-    name = ten$name[i],
-    slug = slug(ten$tenure[i]),
-    delim = c("{@", "@}")
+for (p in unique(ten$province)) {
+  tp <- ten[province == p]
+  cat(
+    "{{< pagebreak >}}",
+    "",
+    sprintf("## %s {#sec-p-%s}", prov_name(p), tolower(p)),
+    "",
+    sprintf(
+      "%s: %s.",
+      if (nrow(tp) == 1L) "One tenure" else sprintf("%d tenures", nrow(tp)),
+      name_list(tp$name)
+    ),
+    "",
+    sep = "\n"
   )
-  cat(knit_child_here(text = child, envir = environment(), quiet = TRUE), sep = "\n")
+  for (i in seq_len(nrow(tp))) {
+    child <- knitr::knit_expand(
+      tenure_child,
+      tenure = tp$tenure[i],
+      name = tp$name[i],
+      slug = slug(tp$tenure[i]),
+      delim = c("{@", "@}")
+    )
+    cat(knit_child_here(text = child, envir = environment(), quiet = TRUE), sep = "\n")
+  }
 }
 ```
 
@@ -808,10 +972,12 @@ This report was built from the LandWeb v3 `targets` pipeline on `r rd$built`.
 - Version 2 values: each run's summary files in its folder under `outputs_v2/`: the age-class shares in `boxplots/` (`leading_<layer>.csv`, also for the sub-region layers) and the patch areas in `histograms/` (`largePatches_<layer>_<size>.csv`); for the share of forest by vegetation type today, the run's current-condition maps (`CurrentConditionVTM`, `CurrentConditionTSF.tif`).
   Read back over each version 2 polygon, those maps reproduce the current-condition age-class shares that version 2 saved to within `r format(signif(100 * max(rd$checks$v2_cc_map_vs_saved, na.rm = TRUE), 2))` percentage points.
 - Version 2 area simulated as forest: the mean, over the simulated landscapes, of the forest pixels in each polygon; the share of forest in old-forest patches uses each version's current-condition forest (version 2: the pixels of its current-condition maps with a vegetation type and an age; version 3: the area simulated as forest, as in report 05).
-- Which version 2 run is compared for a tenure that several runs covered: the run its 2021 report used, found by matching the report's old-forest patch ranges to the runs' summary files; where no 2021 report covers the tenure, the run the authors chose, the one with the most recent summaries (column "Why this run"; @tbl-not-compared lists the other runs).
-- Matching of version 2 polygons to version 3 tenures: `v2_v3_crosswalk()` and `v2_unmatched()` in `R/fma_boundary_change.R`; run directories by `v2_run_dir()`, which takes `<run>_highDispersal_logROS`, else `<run>_aspenDispersal_logROS`.
+- Which version 2 run is compared for a tenure that several runs covered: the run its 2021 report used, found by matching the report's old-forest patch ranges to the runs' summary files; where no 2020 or 2021 report gives results for the tenure, the run the authors chose, the one with the most recent summaries (column "Why this run"; @tbl-not-compared lists the other runs).
+- Matching of version 2 polygons to version 3 tenures: `v2_v3_crosswalk()` and `v2_unmatched()` in `R/fma_boundary_change.R`; run directories by `v2_run_dir()`, which takes `<run>_highDispersal_logROS`, else `<run>_aspenDispersal_logROS`, and for the Manitoba provincial run its log-rate-of-spread run of 2023-03-10 (`.v2_dated_runs`); what version 2 did with the tenures not compared: `v2_uncompared()`.
 - Reporting-boundary comparison: `fma_boundary_compare()` (`R/fma_boundary_change.R`), against the version 2 runs' `ml_preamble.rds`.
 - Standalone copies of the figures: `` `r report05_relpath(fig_dir)` ``.
+
+::: {.landscape}
 
 ```{r}
 #| label: tbl-runs
@@ -820,36 +986,36 @@ when <- rd$runs[setting == "summaries_written", .(tenure, when = value)]
 why_run <- c(
   only_run = "only run",
   report_2021 = "2021 report",
-  author_choice = "authors' choice: most recent summaries"
+  author_choice = "authors' choice: most recent summaries",
+  province_run = "provincial run: the only one to report on it",
+  geometry = "whole-area run: its polygon matches"
 )
-rt <- merge(ten, when, by = "tenure", all.x = TRUE)[order(name), .(
-  ## without the legal suffixes ("Ltd."), so the table stays legible when scaled to the page
-  Tenure = gsub(" (Ltd\\.|Inc\\.|Limited|Incorporated)(?=[ ,)]|$)", "", name, perl = TRUE),
-  Code = tenure,
-  `Group (v3)` = study_area,
-  `Run (v2)` = sub("_logROS$", "", basename(run_dir)),
+rt <- merge(ten, when, by = "tenure", all.x = TRUE)[order(match(province, names(.report04_provinces)), name), .(
+  Tenure = report_short_name(name),
+  Jurisdiction = province,
+  `Group (v3)` = study_area_label,
+  `Run (v2)` = sub("_logROS(_[0-9]{4}-[0-9]{2}-[0-9]{2})?$", "", basename(run_dir)),
   `Why this run` = unname(why_run[basis]),
   `Forest v2 (ha)` = ha(forest_v2_cc_ha),
   `Forest v3 (ha)` = ha(forest_v3_ha),
   `v2 summaries` = when
 )]
-## one page wide: scaled to the text width (a longtable cannot be)
-kbl(rt, format = "latex", booktabs = TRUE) |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 6)
+report_kbl(rt, widths = c(13, 4, 8, NA, 8, 5, 5, 6), align = "lllllrrl", font_size = 8, long = TRUE)
 ```
 
 ```{r}
 #| label: tbl-not-compared
 #| tbl-cap: "Version 2 runs and polygons that are not compared: other runs that reported on a compared tenure, and polygons that are not a version 3 tenure."
 nc_alt <- rd$crosswalk[primary == FALSE & tenure %in% cwp$tenure, .(
-  Polygon = zone,
+  Polygon = report_short_name(zone),
   Run = run,
   Layer = layer,
   Why = sprintf("%s is compared from run %s, layer %s", tenure, cwp$run[match(tenure, cwp$tenure)], cwp$layer[match(tenure, cwp$tenure)])
 )]
-nc_um <- rd$unmatched[, .(Polygon = zone, Run = run, Layer = layer, Why = reason)]
-kbl(rbind(nc_alt, nc_um), format = "latex", booktabs = TRUE) |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 7)
+nc_um <- rd$unmatched[, .(Polygon = report_short_name(zone), Run = run, Layer = layer, Why = reason)]
+report_kbl(rbind(nc_alt, nc_um), widths = c(16, NA, NA, 26), align = "llll", font_size = 8, long = TRUE)
 ```
+
+:::
 
 {{< include _provenance-appendix.qmd >}}

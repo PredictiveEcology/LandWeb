@@ -46,7 +46,7 @@ if (length(types_never)) {
     )
 }
 h_type <- 1.6 * ceiling(length(panel_types) / 2) + 0.6
-report05_save_png(p_type, fig_dir, paste0(t, "_types"), 6.5, h_type)
+report05_save_png(p_type, fig_dir, paste0(t, "_types"), 6.2, h_type)
 cap_type <- sprintf(
   "Simulated range (boxes) and current condition (red circles) of the share of forest in each age class, by vegetation type, in %s. The current area of each type is in brackets, followed by the number of the %d simulated landscapes in which it leads where that is fewer than all; its boxes summarise only those landscapes.",
   name_end, n_snap
@@ -69,7 +69,7 @@ if (has_subs) {
   sc <- rd$sub_cc[tenure == t & subregion %in% subs_shown][, panel := sub_lab(subregion)]
   p_sub <- report05_boxplot(sn, sc, des$age_classes, "Share of forest area (%)")
   h_sub <- 1.6 * ceiling(length(subs_shown) / 2) + 0.6
-  report05_save_png(p_sub, fig_dir, paste0(t, "_subregions"), 6.5, h_sub)
+  report05_save_png(p_sub, fig_dir, paste0(t, "_subregions"), 6.2, h_sub)
   cap_sub <- sprintf(
     "Simulated range (boxes) and current condition (red circles) of the share of all forest in each age class, by %s, in %s. The current area simulated as forest in each %s is in brackets.",
     tr$sub_kind, name_end, tr$sub_kind
@@ -81,7 +81,7 @@ pn <- rd$patch_nrv[poly == t]
 pc <- rd$patch_cc[poly == t]
 pp <- rd$pct_patch[tenure == t][order(min_patch_ha)]
 p_patch <- report05_patch_hist(pn, pc)
-report05_save_png(p_patch, fig_dir, paste0(t, "_oldpatches"), 6.5, 4.6)
+report05_save_png(p_patch, fig_dir, paste0(t, "_oldpatches"), 6.2, 4.6)
 cap_patch <- sprintf(
   "Simulated range (grey bars, %d simulated landscapes) and current condition (red line) of the area of old forest in patches of at least %s ha, in %s.",
   n_snap, paste(report05_ha(des$patch_sizes_ha), collapse = ", "), name_end
@@ -102,9 +102,15 @@ cat(
     tr$name, report05_ha(tr$area_ha), report05_ha(tr$forest_ha), report05_pct(tr$forest_ha / tr$area_ha),
     if (is.na(tr$lcc2020_forest)) "" else sprintf("; LCC 2020 maps %s%% of that area as forest", report05_pct(tr$lcc2020_forest))
   ),
+  ## the simulated median goes inside the phrase's own bracket, if it has one
   af[, sprintf(
-    "%s forest makes up %s%% of all forest today, %s (simulated median %s%%).",
-    ageClass, report05_pct(cc), phrase, report05_pct(p50)
+    "%s forest makes up %s%% of all forest today, %s.",
+    ageClass, report05_pct(cc),
+    ifelse(
+      grepl("[)]$", phrase),
+      sub("[)]$", sprintf("; simulated median %s%%)", report05_pct(p50)), phrase),
+      sprintf("%s (simulated median %s%%)", phrase, report05_pct(p50))
+    )
   )],
   if (!is.na(tr$bare) && tr$bare >= bare_min) {
     yb <- rd$cc_with_bare[tenure == t & ageClass == des$age_classes[[1L]]]
@@ -147,7 +153,7 @@ cat(
 #| label: fig-type-{@slug@}
 #| fig-cap: !expr cap_type
 #| fig-height: !expr h_type
-#| fig-width: 6.5
+#| fig-width: 6.2
 p_type
 ```
 
@@ -177,7 +183,7 @@ if (is.na(tr$sub_layer)) {
 #| include: !expr has_subs
 #| fig-cap: !expr if (has_subs) cap_sub else ""
 #| fig-height: !expr if (has_subs) h_sub else 3
-#| fig-width: 6.5
+#| fig-width: 6.2
 p_sub
 ```
 
@@ -202,7 +208,7 @@ cat(
 #| label: fig-patch-{@slug@}
 #| fig-cap: !expr cap_patch
 #| fig-height: 4.6
-#| fig-width: 6.5
+#| fig-width: 6.2
 p_patch
 ```
 

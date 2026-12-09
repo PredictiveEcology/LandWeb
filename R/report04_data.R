@@ -54,6 +54,20 @@
   if (!length(f)) {
     stop("no current-condition vegetation-type map in ", run_dir, call. = FALSE)
   }
+  ## A run whose maps were rewritten later can hold two vegetation-type maps; take the one on the
+  ## time-since-fire map's grid, which the summaries were made with (provAB: the .grd of 2024 is
+  ## offset by a cell from the .tif and the time-since-fire map of 2020).
+  tsf <- file.path(run_dir, "CurrentConditionTSF.tif")
+  if (length(f) > 1L && file.exists(tsf)) {
+    same <- vapply(
+      f,
+      function(x) terra::compareGeom(terra::rast(x), terra::rast(tsf), stopOnError = FALSE),
+      logical(1)
+    )
+    if (any(same)) {
+      f <- f[same]
+    }
+  }
   f[[1L]]
 }
 
@@ -120,9 +134,10 @@
 #' @return A named character vector: `dispersal`, `rate_of_spread`, `pixel_m`, `simulated` (a date),
 #'   then INFO.md's entries.
 read_v2_run_settings <- function(run_dir) {
-  b <- basename(run_dir)
+  ## a run redone later carries the date in its name (`provMB_highDispersal_logROS_2023-03-10`)
+  b <- sub("_[0-9]{4}-[0-9]{2}-[0-9]{2}$", "", basename(run_dir))
   if (!grepl("^.+_[a-z]+Dispersal_[a-zA-Z]+ROS$", b)) {
-    stop("not a v2 baseline run directory: ", b, call. = FALSE)
+    stop("not a v2 baseline run directory: ", basename(run_dir), call. = FALSE)
   }
   vtm <- terra::rast(.v2_cc_vtm_file(run_dir))
   c(
@@ -141,7 +156,7 @@ read_v2_run_settings <- function(run_dir) {
 ## settings, not the simulation's. The table below is what each run's own saved simulation state
 ## holds: the `species` table in `rep*/mySimOut*.rds` (for AlPac and FMANWT2, `mySimOut_1000.qs`,
 ## readable with the `qs` package), identical in the first and last replicate of every run (read
-## 2026-11-25). Every run that forced resprouting gave each species group resprouting probability 1
+## 2026-11-25; the provincial and whole-area runs 2026-12-09, from the files named below). Every run that forced resprouting gave each species group resprouting probability 1
 ## from age 0 to 400, except aspen's start age where noted.
 
 #' The regeneration settings each v2 run saved
@@ -187,7 +202,25 @@ v2_saved_regeneration <- function() {
     Sundre_highDispersal_logROS = "rep01/mySimOut_1000.rds",
     Tolko_AB_N_aspenDispersal_logROS = "rep01/mySimOut_1000.rds"
   )
+  ## the provincial and whole-area runs compared since 2026-12-09, read 2026-12-09 (first and last
+  ## replicate saved, identical): Alberta (simulated September 2019, as the runs above) from its year-100
+  ## states, in rep02 and rep16 (it has no rep01); Manitoba (2022) and the whole area (2020) from their
+  ## year-1000 states; and Saskatchewan, which saved only its data-preparation state, from that (the
+  ## table its simulation started with; Manitoba's data-preparation and year-1000 tables are identical)
+  prov <- rbind(
+    row("provAB_highDispersal_logROS", "all", "0-400", "3/2/3", "rep02/mySimOut_0100.rds"),
+    row(
+      "provMB_highDispersal_logROS_2023-03-10",
+      "all",
+      "25-400",
+      "3/2/3",
+      "rep01/mySimOut_1000.qs"
+    ),
+    row("provSK_highDispersal_logROS", "all", "25-400", "3/2/3", "rep01/simOutDataPrep_provSK.qs"),
+    row("LandWeb_full_highDispersal_logROS", "all", "25-400", "3/2/3", "rep04/mySimOut_1000.qs")
+  )
   rbind(
+    prov,
     row(paste0(march, "_aspenDispersal_logROS"), "none", "", "4/3/4", "rep01/mySimOut.rds"),
     row("Manning_highDispersal_logROS", "all", "0-400", "4/3/4", "rep01/mySimOut.rds"),
     row(
@@ -238,7 +271,8 @@ v2_saved_regeneration <- function() {
 #'   and `cc`, one row per vegetation type and age class (`value`; `NA` where the current condition
 #'   has none of the type). A type absent from a landscape has no age structure there, so its rows are
 #'   left out of `nrv` (as report 05 leaves out v3's zero rows for `leadingProp`); `type_pixels` of the
-#'   remaining rows gives the type's area in each landscape.
+#'   remaining rows gives the type's area in each landscape. `landscapes` lists every simulated
+#'   landscape in the file (`rep`, `time`), the number v2's patch files count.
 read_v2_leading <- function(run_dir, layer, zone) {
   f <- file.path(run_dir, "boxplots", paste0("leading_", .v2_layer_token(layer), ".csv"))
   if (!file.exists(f)) {
@@ -288,7 +322,13 @@ read_v2_leading <- function(run_dir, layer, zone) {
       call. = FALSE
     )
   }
-  list(nrv = nrv[type_pixels > 0 & !is.na(value)], cc = cc)
+  list(
+    nrv = nrv[type_pixels > 0 & !is.na(value)],
+    cc = cc,
+    ## every simulated landscape in the file, including any in which the polygon has no forest at
+    ## all (provSK's L & M Wood Products in rep02, year 1000), which v2's patch files keep, as 0 ha
+    landscapes = unique(nrv[, .(rep, time)])
+  )
 }
 
 #' The share of forest led by each vegetation type in each simulated v2 landscape
@@ -528,6 +568,8 @@ v2_cc_composition <- function(run_dir, geom, age_classes, age_cutoffs) {
 #' @param postprocess_dir NRV_summary's `postprocess/` directory for the group.
 #' @param v2_root Directory holding the v2 runs.
 #' @param crosswalk [v2_v3_crosswalk()]; only its `primary` rows are compared.
+#' @param species_units The `units` table of target `sppList_<sa>`
+#'   ([LandWebUtils::landweb_species_units()]): the species the group simulates, or `NULL`.
 #'
 #' @return `NULL` if no tenure of the group has a v2 run, else a list: `tenures` (one row per
 #'   compared tenure, with its v2 run and the area simulated as forest in each version); the
@@ -535,13 +577,15 @@ v2_cc_composition <- function(run_dir, geom, age_classes, age_cutoffs) {
 #'   `design`, each with a `version` column (`"v2"`, `"v3"`); `boundary` (per tenure, from
 #'   [fma_boundary_compare()], maps simplified to 100 m); `runs` (each v2 run's settings and the date
 #'   of its summary files); `checks` (how closely the v2 current-condition maps reproduce the shares
-#'   v2 saved); and `sources`. It is an error for a compared tenure's v2 run to be missing.
+#'   v2 saved); `species` (the group's simulated units: `unit`, LandWeb `group`, `share` of tree
+#'   cover in percent); and `sources`. It is an error for a compared tenure's v2 run to be missing.
 build_report04_sa <- function(
   study_area,
   reporting_polygons,
   postprocess_dir = file.path("outputs", study_area, "postprocess"),
   v2_root = "outputs_v2",
-  crosswalk = v2_v3_crosswalk()
+  crosswalk = v2_v3_crosswalk(),
+  species_units = NULL
 ) {
   rp <- reporting_polygons
   cw <- data.table::as.data.table(crosswalk)[primary == TRUE]
@@ -549,7 +593,10 @@ build_report04_sa <- function(
   if (!nrow(ten)) {
     return(NULL)
   }
+  ## the label computed outside `[`: inside it, `study_area` is the new column, not the argument
+  sa_label <- .report_group_label(study_area, rp)
   ten[, study_area := study_area]
+  ten[, study_area_label := sa_label]
   ten <- merge(ten, cw[, .(tenure, run, layer, zone, patch_layer, basis)], by = "tenure")
   ten[, run_dir := vapply(run, v2_run_dir, character(1), v2_root = v2_root)]
   if (anyNA(ten$run_dir)) {
@@ -652,8 +699,12 @@ build_report04_sa <- function(
       summaries_written = format(file.mtime(lead_csv), "%Y-%m-%d")
     )
     lead <- read_v2_leading(rd, ten$layer[[i]], ten$zone[[i]])
-    snaps <- unique(lead$nrv[vegType == "All species", .(rep, time)])
-    pat <- read_v2_patches(rd, ten$patch_layer[[i]], ten$zone[[i]], n_snapshots = nrow(snaps))
+    pat <- read_v2_patches(
+      rd,
+      ten$patch_layer[[i]],
+      ten$zone[[i]],
+      n_snapshots = nrow(lead$landscapes)
+    )
     pix_ha <- as.numeric(info[["pixel_m"]])^2 / 1e4
     out$v2 <- list(
       info = info,
@@ -668,11 +719,13 @@ build_report04_sa <- function(
         value
       )],
       patch_cc = pat$cc[, .(tenure = t, min_patch_ha, value)],
-      forest_ha = mean(
-        lead$nrv[vegType == "All species", unique(type_pixels), by = .(rep, time)]$V1
-      ) *
-        pix_ha,
-      snapshots = snaps
+      ## over every landscape, one in which the polygon has no forest counting as 0
+      forest_ha = {
+        fpx <- lead$nrv[vegType == "All species", .(px = unique(type_pixels)), by = .(rep, time)]
+        fpx <- merge(lead$landscapes, fpx, by = c("rep", "time"), all.x = TRUE)
+        mean(data.table::fifelse(is.na(fpx$px), 0, fpx$px)) * pix_ha
+      },
+      snapshots = lead$landscapes
     )
     if (!is.null(cmp$geoms$v2)) {
       comp <- v2_cc_composition(rd, terra::vect(cmp$geoms$v2), age_classes, age_cutoffs)
@@ -789,6 +842,13 @@ build_report04_sa <- function(
         numeric(1)
       )
     ),
+    species = if (is.null(species_units)) {
+      NULL
+    } else {
+      data.table::as.data.table(species_units)[,
+        .(study_area = study_area, unit, group, share)
+      ]
+    },
     sources = list(
       postprocess_dir = postprocess_dir,
       cc_vtm = vtm_file,
@@ -805,9 +865,11 @@ build_report04_sa <- function(
 #' @param by Grouping columns (without `version`).
 #'
 #' @return A list: `long`, [report05_percentiles()] for each version (one row per group and
-#'   version); and `delta`, one row per group present in both versions, with the v2 and v3 median
+#'   version); `delta`, one row per group present in both versions, with the v2 and v3 median
 #'   (`p50_v2`, `p50_v3`), interquartile bounds, current conditions and positions, and the
-#'   differences v3 - v2 of the median (`d_p50`) and of the current condition (`d_cc`).
+#'   differences v3 - v2 of the median (`d_p50`) and of the current condition (`d_cc`); and `wide`,
+#'   the same columns for every group present in either version (`NA` for the version without it),
+#'   for the tables that show each version's values.
 report04_compare <- function(nrv, cc, by) {
   nrv <- data.table::as.data.table(nrv)
   cc <- data.table::as.data.table(cc)
@@ -823,13 +885,16 @@ report04_compare <- function(nrv, cc, by) {
   )
   keep <- c(by, "p25", "p50", "p75", "cc", "position", "n")
   w <- merge(
-    long[version == "v2", keep, with = FALSE],
-    long[version == "v3", keep, with = FALSE],
+    long[version == "v2", keep, with = FALSE][, in_v2 := TRUE],
+    long[version == "v3", keep, with = FALSE][, in_v3 := TRUE],
     by = by,
-    suffixes = c("_v2", "_v3")
+    suffixes = c("_v2", "_v3"),
+    all = TRUE
   )
   w[, `:=`(d_p50 = p50_v3 - p50_v2, d_cc = cc_v3 - cc_v2)]
-  list(long = long, delta = w[])
+  both <- !is.na(w$in_v2) & !is.na(w$in_v3)
+  w[, c("in_v2", "in_v3") := NULL]
+  list(long = long, delta = w[both], wide = w[])
 }
 
 #' Old-forest patch areas as shares of each version's area simulated as forest
@@ -915,6 +980,11 @@ build_report04_data <- function(parts, crosswalk = v2_v3_crosswalk()) {
     built = format(Sys.time(), "%Y-%m-%d %H:%M %Z"),
     crosswalk = cw,
     unmatched = data.table::as.data.table(v2_unmatched()),
+    uncompared = data.table::as.data.table(v2_uncompared())[,
+      name := LandWebUtils::tenureShortNames()$fma_name[
+        match(tenure, LandWebUtils::tenureShortNames()$NAME_SHORT)
+      ]
+    ][],
     tenures = tenures,
     boundary = boundary,
     boundary_stats = bstats,
@@ -926,6 +996,8 @@ build_report04_data <- function(parts, crosswalk = v2_v3_crosswalk()) {
     patch_cc = patch_cc,
     pct_type = type$long,
     delta_type = type$delta,
+    wide_type = type$wide,
+    species = rb("species"),
     pct_patch = patch$long,
     delta_patch = patch$delta,
     pct_patch_share = patch_share$long,

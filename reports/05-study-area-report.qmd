@@ -9,7 +9,7 @@ format:
     toc-depth: 2
     number-sections: true
     fontsize: 11pt
-fig-width: 6.5
+fig-width: 6.2
 fig-height: 6
 tbl-pos: "H"
 params:
@@ -56,11 +56,19 @@ min_ha <- params$min_area_ha
 ## what counting that land would do to its young share (user's choice, 2026-11-10)
 bare_min <- 0.05
 pct1 <- function(x) sprintf("%.1f", 100 * x)
+## a signed number with one decimal, never "-0.0"
+signed1 <- function(x) {
+  r <- round(x, 1)
+  r[!is.na(r) & r == 0] <- 0
+  sprintf("%+.1f", r)
+}
 
 label <- rd$study_area_label
 des <- rd$design
 ten <- rd$tenures[order(name)]
 n_ten <- nrow(ten)
+## "1 tenure", "3 tenures"
+tenures_n <- function(n) sprintf("%d %s", n, if (n == 1L) "tenure" else "tenures")
 n_snap <- length(des$reps) * length(des$times)
 age_lab <- report05_age_class_labels(des$age_classes, des$age_cutoffs)
 types_all <- setdiff(unique(rd$pct_type$vegType), "All species")
@@ -124,7 +132,7 @@ The funding partners, contributors, computing resources, and the land acknowledg
 
 # Executive summary {.unnumbered}
 
-This report compares the current condition of the forest in the `r label` study-area group with its simulated natural range of variation (NRV), separately for each of its `r n_ten` tenures.
+This report compares the current condition of the forest in the `r label` study-area group with its simulated natural range of variation (NRV), `r if (n_ten == 1L) "for its one tenure" else sprintf("separately for each of its %d tenures", n_ten)`.
 The NRV is described by `r n_snap` simulated pre-industrial landscapes per tenure.
 The current share of all forest in each age class, and its place in that range, are in @tbl-exec-summary.
 
@@ -162,8 +170,13 @@ es <- pt_all[, .(
 )]
 es <- dcast(es, name ~ ac, value.var = "cell")
 setnames(es, "name", "Tenure")
-kbl(es, format = "latex", booktabs = TRUE, align = c("l", rep("c", length(des$age_classes)))) |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 8)
+es[, Tenure := report_short_name(Tenure)]
+report_kbl(
+  es,
+  widths = c(15, rep(7, length(des$age_classes))),
+  align = c("l", rep("c", length(des$age_classes))),
+  font_size = 8
+)
 ```
 
 ::: {.callout-note}
@@ -224,8 +237,8 @@ The desired conditions and outcomes agreed with the partners for this area.
 #| output: asis
 cat(
   sprintf(
-    "The %s study-area group covers %s ha in %d tenures, of which %s ha (%s%%) is simulated as forest (@tbl-tenures, @fig-map).",
-    label, ha(rd$group_area_ha), n_ten, ha(rd$group_forest_ha), pct(rd$group_forest_ha / rd$group_area_ha)
+    "The %s study-area group covers %s ha in %s, of which %s ha (%s%%) is simulated as forest (@tbl-tenures, @fig-map).",
+    label, ha(rd$group_area_ha), tenures_n(n_ten), ha(rd$group_forest_ha), pct(rd$group_forest_ha / rd$group_area_ha)
   ),
   "The area simulated as forest is the land that the 2025 SCANFI forest map shows as treed, or as forest land that has recently lost its trees, including land that the 2020 Land Cover of Canada (LCC 2020) maps as shrubland, grassland or wetland; the model burns and regrows all of it as forest.",
   sprintf(
@@ -242,11 +255,12 @@ cat(
 ```{r}
 #| label: fig-map
 #| fig-cap: !expr sprintf("The %s study-area group (black outline) and its tenures, numbered as in @tbl-tenures.", label)
-#| fig-height: 6.5
+#| fig-height: !expr report05_map_height(rd$map$group, width = 6.2, side = 0.6, max = 8)
+#| fig-width: 6.2
 map_ten <- rd$map$tenures
 map_ten$label <- match(map_ten$Name, ten$tenure) ## numbered as in the tenure table
 p_map <- report05_map(rd$map$group, map_ten)
-report05_save_png(p_map, fig_dir, "studyArea", 6.5, 6.5)
+report05_save_png(p_map, fig_dir, "studyArea", 6.2, report05_map_height(rd$map$group, width = 6.2, side = 0.6, max = 8))
 p_map
 ```
 
@@ -263,8 +277,8 @@ tt <- ten[, .(
   `Starts without trees (% of land base)` = fifelse(is.na(bare), "", pct1(bare)),
   `Sub-regions` = fifelse(is.na(sub_kind), "none", paste0(sub_kind, "s"))
 )]
-kbl(tt, format = "latex", booktabs = TRUE, align = "rlrrrrrl") |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 8)
+tt[, Tenure := report_short_name(Tenure)]
+report_kbl(tt, widths = c(2, 12, 5, 5, 4, 4, 5, 5.5), align = "rlrrrrrl", font_size = 8)
 ```
 
 ## Current-condition data
@@ -359,8 +373,8 @@ if (nrow(compared)) {
   cat(
     compared[, sprintf(
       "For %s, the version 2 reporting boundary covered %s ha and the current one covers %s ha (%s%s%%); %s%% of the version 2 area is still inside, %s ha was added and %s ha dropped (@fig-boundary-%s).",
-      name, ha(area_v2_ha), ha(area_v3_ha), fifelse(pct_change >= 0, "+", ""), format(round(pct_change, 1), nsmall = 1),
-      format(round(pct_overlap_of_v2, 1), nsmall = 1), ha(area_added_ha), ha(area_dropped_ha), slug(tenure)
+      name, ha(area_v2_ha), ha(area_v3_ha), "", signed1(pct_change),
+      sprintf("%.1f", round(pct_overlap_of_v2, 1)), ha(area_added_ha), ha(area_dropped_ha), slug(tenure)
     )],
     sep = "\n"
   )
@@ -374,22 +388,63 @@ if (nrow(not_compared)) {
     "the v2 run saved no reporting polygons" = "their version 2 run saved no reporting polygons",
     "the tenure has no v3 reporting polygon" = "they have no reporting polygon in this version"
   )
+  ## a tenure no v2 run is mapped to: what v2 did with it, by geometry (v2_uncompared())
+  unc <- rd$v2_uncompared
+  how <- c(
+    own_polygon = "version 2 reported on them only in its province-wide runs, which report 04 does not compare",
+    larger_zone = "version 2 simulated them but reported on them only within a larger area",
+    not_simulated = "version 2 did not simulate them"
+  )
+  st <- if (is.null(unc)) NA_character_ else unc$status[match(not_compared$tenure, unc$tenure)]
+  not_compared[, why_key := fifelse(
+    reason == "no v2 run is mapped to this tenure" & !is.na(st),
+    st,
+    reason
+  )]
+  where <- function(t) {
+    if (is.null(unc)) {
+      return("")
+    }
+    u <- unc[tenure == t]
+    if (!nrow(u) || u$status == "not_simulated") {
+      ""
+    } else if (u$status == "own_polygon") {
+      sprintf(" (\"%s\" in run %s)", gsub("  +", " ", u$zone), u$run)
+    } else {
+      sprintf(" (within %s)", if (u$zone == "C5") "forest management unit C5" else u$zone)
+    }
+  }
   cat("\n")
-  for (r in unique(not_compared$reason)) {
-    nm <- sort(not_compared[reason == r, name])
+  for (r in unique(not_compared$why_key)) {
+    d <- not_compared[why_key == r][order(name)]
+    txt <- if (r %in% names(how)) how[[r]] else if (r %in% names(why)) why[[r]] else r
     cat(sprintf(
       "There is no earlier boundary to compare for %d of the %d tenures, because %s: %s.\n",
-      length(nm), nrow(bstats), if (is.na(why[r])) r else why[[r]], paste(nm, collapse = "; ")
+      nrow(d), nrow(bstats), txt, paste0(d$name, vapply(d$tenure, where, ""), collapse = "; ")
     ))
   }
 }
+unc_n <- if (is.null(rd$v2_uncompared)) NULL else table(factor(
+  rd$v2_uncompared$status,
+  levels = c("own_polygon", "larger_zone", "not_simulated")
+))
 cat(
   "",
   sprintf(
-    "Version 2 simulated %d of the %d tenures that this version reports on, and report 04 compares the results of the two versions for those %d.",
-    rd$v2_coverage[["v2"]], rd$v2_coverage[["v3"]], rd$v2_coverage[["v2"]]
+    "Report 04 compares the two versions for %d of the %d tenures that this version reports on: those that a version 2 run reported on as a polygon of their own.",
+    rd$v2_coverage[["v2"]], rd$v2_coverage[["v3"]]
   ),
-  "The other tenures have no version 2 results.",
+  if (!is.null(unc_n)) {
+    sprintf(
+      "Of the other %d, version 2 %s.",
+      sum(unc_n),
+      and_list(c(
+        if (unc_n[["own_polygon"]]) sprintf("reported on %d as polygons of their own only in its province-wide runs", unc_n[["own_polygon"]]),
+        if (unc_n[["larger_zone"]]) sprintf("simulated %d but reported on them only within a larger area", unc_n[["larger_zone"]]),
+        if (unc_n[["not_simulated"]]) sprintf("did not simulate %d", unc_n[["not_simulated"]])
+      ))
+    )
+  },
   sep = "\n"
 )
 ```
@@ -398,16 +453,15 @@ cat(
 #| label: tbl-boundary
 #| tbl-cap: "Reporting boundary of each tenure in the earlier reports (v2) and in this report (v3), in hectares."
 bt <- bstats[order(name), .(
-  Tenure = name,
+  Tenure = report_short_name(name),
   v2 = fifelse(is.na(area_v2_ha), "not compared", ha(area_v2_ha)),
   v3 = ha(area_v3_ha),
-  `Change (%)` = fifelse(is.na(pct_change), "", format(round(pct_change, 1), nsmall = 1)),
-  `v2 area kept (%)` = fifelse(is.na(pct_overlap_of_v2), "", format(round(pct_overlap_of_v2, 1), nsmall = 1)),
+  `Change (%)` = fifelse(is.na(pct_change), "", signed1(pct_change)),
+  `v2 area kept (%)` = fifelse(is.na(pct_overlap_of_v2), "", sprintf("%.1f", round(pct_overlap_of_v2, 1))),
   Added = fifelse(is.na(area_added_ha), "", ha(area_added_ha)),
   Dropped = fifelse(is.na(area_dropped_ha), "", ha(area_dropped_ha))
 )]
-kbl(bt, format = "latex", booktabs = TRUE, align = "lrrrrrr") |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 8)
+report_kbl(bt, widths = c(13, 5.5, 5.5, 4.5, 5, 5, 5), align = "lrrrrrr", font_size = 8)
 ```
 
 ```{r}
@@ -416,13 +470,15 @@ kbl(bt, format = "latex", booktabs = TRUE, align = "lrrrrrr") |>
 for (t in compared$tenure) {
   g <- rd$boundary[[t]]$geoms
   p <- report05_boundary_map(g)
-  report05_save_png(p, fig_dir, paste0(t, "_boundary"), 6.5, 5)
+  h_b <- report05_map_height(g, width = 6.2, side = 1.6)
+  report05_save_png(p, fig_dir, paste0(t, "_boundary"), 6.2, h_b)
   nm <- ten$name[match(t, ten$tenure)]
   cat(knit_child_here(
     text = c(
       sprintf("```{r}\n#| label: fig-boundary-%s", slug(t)),
       sprintf("#| fig-cap: \"Reporting boundary of %s in the earlier reports (v2, dashed) and in this report (v3, solid), with the area added and dropped.\"", nm),
-      "#| fig-height: 5",
+      sprintf("#| fig-height: %.2f", h_b),
+      "#| fig-width: 6.2",
       "p",
       "```"
     ),
@@ -565,8 +621,11 @@ This report was built from the LandWeb v3 `targets` pipeline outputs for study a
 ```{r}
 #| label: tbl-codes
 #| tbl-cap: "Tenure codes used in file and target names."
-kbl(ten[, .(Code = tenure, Tenure = name, `Sub-region layer` = fifelse(is.na(sub_layer), "", sub_layer))], format = "latex", booktabs = TRUE) |>
-  kable_styling(latex_options = c("hold_position", "scale_down"), font_size = 8)
+report_kbl(
+  ten[, .(Code = tenure, Tenure = report_short_name(name), `Sub-region layer` = fifelse(is.na(sub_layer), "", sub_layer))],
+  widths = c(NA, 17, 14),
+  font_size = 8
+)
 ```
 
 {{< include _provenance-appendix.qmd >}}

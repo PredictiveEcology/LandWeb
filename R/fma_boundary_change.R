@@ -34,16 +34,19 @@
 ## v2 ran one study area per tenure or licensee (`outputs_v2/<run>_<dispersal>_logROS/`) and
 ## summarised each of its reporting layers polygon by polygon; v3 reports by tenure, keyed by the
 ## curated `NAME_SHORT` code (LandWebUtils::tenureShortNames()). v2_v3_crosswalk() matches each v2
-## polygon to the v3 tenure it is, by geometry: each primary pair overlaps by at least 93% of the v2
-## polygon and 56% of the v3 tenure, and 20 of the 27 by more than 99% of both (measured 2026-11-25
-## against the v10 FMA layer; reports 04 and 05 show each tenure's change). Names are no guide: the
+## polygon to the v3 tenure it is, by geometry. Checked 2026-12-08 against every polygon of every v2
+## run (v3 tenures simplified to 1 km): each primary pair overlaps by at least 81% of the v3 tenure
+## (Dawson Creek, whose v3 boundary grew) and 92% of the v2 polygon, and 28 of the 33 by more than 96%
+## of both; v2_uncompared() records what v2 did with the other v3 tenures. Names are no guide: the
 ## polygon v2 called "Millar Western Forest Products Ltd." is v3's CanforWhitecourt, and v2's
 ## "West Fraser Mills Ltd. (Slave Lake)" is v3's MillarWestern.
 ##
 ## A tenure that several v2 runs summarised has one `primary` row, the run compared: the run its 2021
 ## report used, found by matching the report's numbers (WF_Edson: the 2021 Edson Forest Products report's
-## old-forest patch ranges are WestFraser_S's, not those of the Edson run). No 2021 report covers
-## Tolko_Vand_WF_SL or WF_Tolko, and the runs' polygons for them are the same; the authors chose
+## old-forest patch ranges are WestFraser_S's, not those of the Edson run). No 2020 or 2021 report gives
+## results for Tolko_Vand_WF_SL or WF_Tolko (the 2020 Upper Peace report's study area includes part of
+## WF_Tolko, but reports by FMA only for Canfor and Weyerhaeuser), and the runs' polygons for them are
+## the same; the authors chose
 ## WestFraser_N for both, the run with the most recent summaries (2023; user decision 2026-11-25). The
 ## other rows record the alternatives.
 
@@ -52,11 +55,15 @@
 #' @return A `data.frame`, one row per v2 polygon and v3 tenure that are the same unit: `tenure` (v3
 #'   `NAME_SHORT`), `run` (the v2 run's base name, see [v2_run_dir()]), `layer` (the reporting layer
 #'   in the run's `ml_preamble.rds`; its summary files use the name with spaces replaced by
-#'   underscores), `zone` (the polygon's `Name` in that layer and in the summary files),
-#'   `primary` (`TRUE` for the one row per tenure that is compared), `patch_layer` (the layer's
-#'   name in the run's patch-area files, `histograms/largePatches_<layer>_<size>.csv`: the same,
-#'   except that v2's DMI run wrote those under "Mercer"), and `basis`, why a row is or is not the one
-#'   compared (see [v2_primary_basis()]).
+#'   underscores), `zone` (the polygon's name in the summary files), `polygon` (its `Name` in that
+#'   layer of the run's `ml_preamble.rds`: the same as `zone`, except where they differ in a
+#'   provincial run), `map_polygon` (its `Name` in the run's copy of v2's FMA map, layer "FMA
+#'   Boundaries Updated"; `NA` where the map does not hold it), `primary` (`TRUE` for the one row per
+#'   tenure that is compared),
+#'   `patch_layer` (the layer's name in the run's patch-area files,
+#'   `histograms/largePatches_<layer>_<size>.csv`: the same, except that v2's DMI run wrote those
+#'   under "Mercer"), and `basis`, why a row is or is not the one compared (see
+#'   [v2_primary_basis()]).
 v2_v3_crosswalk <- function() {
   row <- function(
     tenure,
@@ -65,13 +72,17 @@ v2_v3_crosswalk <- function() {
     zone,
     primary = TRUE,
     patch_layer = layer,
-    basis = if (primary) "only_run" else "alternative"
+    basis = if (primary) "only_run" else "alternative",
+    polygon = zone,
+    map_polygon = polygon
   ) {
     data.frame(
       tenure = tenure,
       run = run,
       layer = layer,
       zone = zone,
+      polygon = polygon,
+      map_polygon = map_polygon,
       primary = primary,
       patch_layer = patch_layer,
       basis = basis,
@@ -97,7 +108,16 @@ v2_v3_crosswalk <- function() {
     row("FortStJohn_TSA", "LP_BC", "LP BC", "Fort St. John"),
     row("MB_FML3", "LP_MB", "LP MB", "Mountain"),
     row("Manning", "Manning", "Manning", "Manning Diversified Forest Products Ltd."),
-    row("Mercer_E", "DMI", "DMI AB E", "Mercer Peace River Pulp Ltd. (East)", TRUE, "Mercer AB E"),
+    ## Mercer_E: the DMI run's East polygon covers only 56% of the v3 tenure; the whole-area run's
+    ## covers 99% (user decision 2026-12-09)
+    row(
+      "Mercer_E",
+      "LandWeb_full",
+      "DMI AB E",
+      "Mercer Peace River Pulp Ltd. (East)",
+      basis = "geometry"
+    ),
+    row("Mercer_E", "DMI", "DMI AB E", "Mercer Peace River Pulp Ltd. (East)", FALSE, "Mercer AB E"),
     row("Mercer_E", "DMI", "DMI Full", "Mercer Peace River Pulp Ltd. (East)", FALSE, "Mercer Full"),
     row("Mercer_W", "DMI", "DMI Full", "Mercer Peace River Pulp Ltd. (West)", TRUE, "Mercer Full"),
     row("MillarWestern", "WestFraser_N", "West Fraser N", "West Fraser Mills Ltd. (Slave Lake)"),
@@ -141,6 +161,58 @@ v2_v3_crosswalk <- function() {
       "WeyCo_PT",
       "WeyCo PT",
       "Weyerhaeuser Company Limited (Pembina Timberland)"
+    ),
+    ## reported on only by a provincial run, as a polygon of its own (user decision 2026-12-09;
+    ## overlap with the v3 tenure 97-100% both ways, v2_uncompared() before)
+    row(
+      "SK_PrinceAlbert",
+      "provSK",
+      "SK FMAs",
+      "Prince Albert FMA Saskatchewan",
+      basis = "province_run",
+      map_polygon = "Prince Albert FMA"
+    ),
+    row(
+      "SK_NorthEast",
+      "provSK",
+      "SK FMAs",
+      "Mee-Toos Saskatchewan",
+      basis = "province_run",
+      map_polygon = "Mee-Toos"
+    ),
+    row(
+      "SK_NorthCentral",
+      "provSK",
+      "SK FMAs",
+      "Kitsaki Zelensky Saskatchewan",
+      basis = "province_run",
+      map_polygon = "Kitsaki Zelensky"
+    ),
+    row(
+      "SK_Glaslyn",
+      "provSK",
+      "SK FMAs",
+      "L  M Wood Products Saskatchewan",
+      basis = "province_run",
+      map_polygon = "L  M Wood Products"
+    ),
+    ## FML-2 and G15 (a forest management unit) are not in v2's FMA map
+    row(
+      "MB_FML2",
+      "provMB",
+      "MB FMLA",
+      "FML-2",
+      basis = "province_run",
+      polygon = "FML-2 Manitoba",
+      map_polygon = NA_character_
+    ),
+    row(
+      "Canfor",
+      "provAB",
+      "AB FMU Boundaries",
+      "G15",
+      basis = "province_run",
+      map_polygon = NA_character_
     )
   )
   rownames(x) <- NULL
@@ -188,8 +260,16 @@ v2_primary_basis <- function() {
     only_run = "the tenure's only version 2 run",
     report_2021 = "the run the tenure's 2021 report used, matched by the report's numbers",
     author_choice = paste(
-      "no 2021 report covers the tenure, and the authors chose this run:",
+      "no 2020 or 2021 report gives results for the tenure, and the authors chose this run:",
       "of the runs that include it, it has the most recent summaries"
+    ),
+    province_run = paste(
+      "no run made for the tenure or its licensee reported on it; a provincial run did, as a",
+      "polygon of its own"
+    ),
+    geometry = paste(
+      "the run whose polygon matches the v3 tenure: the tenure's own run reported on a polygon",
+      "covering only part of it"
     ),
     alternative = "another version 2 run of a tenure that is compared from its primary run"
   )
@@ -214,11 +294,91 @@ v2_unmatched <- function() {
   )
 }
 
-## The v2 baseline runs: one per tenure or licensee, with the log rate of spread and high (else
-## aspen) seed dispersal. Trial v3 runs (`*_v3*`), FMU, provincial and whole-area runs, and the
-## dispersal, succession, resolution and rate-of-spread experiments are not baselines.
+#' What v2 did with each v3 tenure that is not compared
+#'
+#' The v3 tenures with no primary row in [v2_v3_crosswalk()], and the v2 polygon that covers each
+#' best, by geometry, over every run in `outputs_v2/` (baseline, provincial and whole-area runs): each
+#' v3 tenure (`outputs/_reference/studyAreaGroups.gpkg`, layer `members`, simplified to 1 km)
+#' intersected with every polygon of every run's `ml_preamble.rds` and with the area the run
+#' simulated, 2026-12-08. A polygon counts as summarised where the run's `boxplots/leading_<layer>.csv`
+#' holds it.
+#'
+#' `status`:
+#' - `"own_polygon"`: a provincial or whole-area run summarised the tenure as a polygon of its own,
+#'   but no run made for the tenure did (none now: the six found, 97-100% overlap both ways, are
+#'   compared from those runs, [v2_v3_crosswalk()]);
+#' - `"larger_zone"`: v2 simulated the tenure but summarised it only within a larger polygon (a
+#'   province, or the Spray Lake run's C5 forest management unit);
+#' - `"not_simulated"`: no v2 run simulated more than 2% of it.
+#'
+#' @return A `data.frame`: `tenure` (v3 code), `status`, `run`, `layer`, `zone` (`NA` where not
+#'   simulated), `pct_of_v3` (share of the v3 tenure inside the zone, or inside the run's simulated
+#'   area where not simulated), `pct_of_v2` (share of the zone inside the v3 tenure).
+v2_uncompared <- function() {
+  row <- function(tenure, status, run, layer, zone, pct_of_v3, pct_of_v2) {
+    data.frame(
+      tenure = tenure,
+      status = status,
+      run = run,
+      layer = layer,
+      zone = zone,
+      pct_of_v3 = pct_of_v3,
+      pct_of_v2 = pct_of_v2,
+      stringsAsFactors = FALSE
+    )
+  }
+  full <- "LandWeb_full_highDispersal_logROS"
+  bc <- function(t, p3, p2) {
+    row(t, "larger_zone", full, "LandWeb Provinces", "British Columbia", p3, p2)
+  }
+  on <- function(t, p3, p2) row(t, "larger_zone", full, "LandWeb Provinces", "Ontario", p3, p2)
+  none <- function(t, p3) row(t, "not_simulated", NA, NA, NA, p3, NA)
+  x <- rbind(
+    row(
+      "Crowsnest",
+      "larger_zone",
+      "SprayLake_highDispersal_logROS",
+      "Spray Lake C5",
+      "C5",
+      99.0,
+      54.5
+    ),
+    bc("FortNelson_TSA", 99.8, 40.5),
+    bc("Mackenzie_TSA", 99.8, 7.0),
+    bc("PrinceGeo_TSA", 86.1, 4.9),
+    bc("Cranbrook_TSA", 73.0, 3.1),
+    on("ON_BoundaryWtrs", 99.7, 4.9),
+    on("ON_Caribou", 99.4, 3.6),
+    on("ON_Dryden", 100, 1.9),
+    on("ON_EnglishRiver", 99.2, 1.0),
+    on("ON_Kenora", 99.9, 7.1),
+    on("ON_LacSeul", 99.9, 6.6),
+    on("ON_RedLake", 100, 1.9),
+    on("ON_TroutLake", 100, 6.3),
+    on("ON_Wabigoon", 99.9, 4.0),
+    on("ON_WhiskeyJack", 100, 6.5),
+    on("ON_Whitefeather", 100, 7.1),
+    none("Golden_TSA", 1.0),
+    none("Invermere_TSA", 0.2),
+    none("RobsonValley_TSA", 2.0),
+    none("ON_Ogoki", 1.9),
+    none("ON_Kenogami", 0)
+  )
+  rownames(x) <- NULL
+  x
+}
+
+## The v2 runs compared: one per tenure or licensee, with the log rate of spread and high (else
+## aspen) seed dispersal, plus the provincial and whole-area runs that alone reported on a v3 tenure
+## as a polygon of its own (provSK, provMB, provAB) or matched it better (LandWeb_full, for
+## Mercer_E). Trial v3 runs (`*_v3*`), FMU runs, and the dispersal, succession, resolution and
+## rate-of-spread experiments are not compared.
 .v2_baseline_runs <- c(
   "ANC",
+  "LandWeb_full",
+  "provAB",
+  "provMB",
+  "provSK",
   "AlPac",
   "BlueRidge",
   "DMI",
@@ -243,10 +403,15 @@ v2_unmatched <- function() {
   "WeyCo_SK"
 )
 
+## Runs whose log-rate-of-spread directory carries the date it was redone: the one compared, by name
+## (the Manitoba provincial run was redone several times; this is the log-ROS run of 2023-03-10).
+.v2_dated_runs <- c(provMB = "provMB_highDispersal_logROS_2023-03-10")
+
 #' Locate a v2 baseline run
 #'
 #' The run directory is `<run>_highDispersal_logROS` where it exists, else
-#' `<run>_aspenDispersal_logROS`, matched exactly, so a trial v3 run (`SprayLake_v3`), a variant
+#' `<run>_aspenDispersal_logROS` (or, for a run in `.v2_dated_runs`, the dated directory named there),
+#' matched exactly, so a trial v3 run (`SprayLake_v3`), a variant
 #' (`SprayLake_highDispersal_logROS_lthfc_8c`, `ANC_aspenDispersal_logROS_fri1_res50`,
 #' `SprayLake_highDispersal_burnyROS`) or a run sharing the prefix (`FMANWT2_...` for `FMANWT`) is
 #' never taken.
@@ -258,6 +423,10 @@ v2_unmatched <- function() {
 v2_run_dir <- function(run, v2_root = "outputs_v2") {
   if (is.na(v2_root) || !dir.exists(v2_root)) {
     return(NA_character_)
+  }
+  if (run %in% names(.v2_dated_runs)) {
+    d <- file.path(v2_root, .v2_dated_runs[[run]])
+    return(if (dir.exists(d)) d else NA_character_)
   }
   cand <- file.path(v2_root, paste0(run, c("_highDispersal_logROS", "_aspenDispersal_logROS")))
   cand <- cand[dir.exists(cand)]
@@ -332,17 +501,18 @@ read_v2_fma_boundary <- function(tenure, v2_root = "outputs_v2") {
   }
   v <- get_layer(layer)
   ## a layer can hold several tenures (v2's Tolko AB South holds three): keep this one's polygon
-  zone <- lk$zone[[i]]
+  zone <- lk$polygon[[i]]
   if (!"Name" %in% names(v) || !any(v$Name %in% zone)) {
     stop("No polygon '", zone, "' in v2 reporting layer '", layer, "' of ", ml_rds, call. = FALSE)
   }
   v <- v[v$Name %in% zone, ]
   ## the same tenure in the FMA map v2 drew its reporting polygons from, and the simulated area
   map_geom <- NULL
-  if (exists("FMA Boundaries Updated", envir = x@.xData, inherits = FALSE)) {
+  map_zone <- lk$map_polygon[[i]]
+  if (!is.na(map_zone) && exists("FMA Boundaries Updated", envir = x@.xData, inherits = FALSE)) {
     m <- get_layer("FMA Boundaries Updated")
-    if ("Name" %in% names(m) && any(m$Name %in% zone)) {
-      map_geom <- .fma_dissolve(m[m$Name %in% zone, ], .fma_target_crs())
+    if ("Name" %in% names(m) && any(m$Name %in% map_zone)) {
+      map_geom <- .fma_dissolve(m[m$Name %in% map_zone, ], .fma_target_crs())
     }
   }
   sr <- grep(" SR( |$)", ls(x@.xData), value = TRUE)
