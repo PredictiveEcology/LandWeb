@@ -29,25 +29,6 @@ library(kableExtra)
 ## display absolute pipeline paths as short project-relative paths
 relpath <- function(p) sub("^.*/((?:inputs|outputs)/.*)$", "\\1", p, perl = TRUE)
 
-## Per-run FRI attainment diagnostics, written by LandMine's summary events. Study-area
-## specific, so they live under outputs/<studyArea>/mainSim/. Prefer the multi-replicate
-## files; fall back to rep01. Missing artifacts degrade to a short note rather than an error.
-.fri <- function(f) {
-  roots <- c("outputs", "../outputs")
-  cand <- unlist(lapply(roots, function(r) {
-    d <- list.dirs(r, recursive = FALSE)
-    c(file.path(d, "mainSim", f), file.path(d, "mainSim", "rep01", f))
-  }))
-  cand <- cand[file.exists(cand)]
-  if (length(cand)) cand[1] else NA_character_
-}
-fri_diag_csv <- .fri("LandMine_FRI_diagnostics_multi.csv")
-if (is.na(fri_diag_csv)) fri_diag_csv <- .fri("LandMine_FRI_diagnostics.csv")
-fri_diag <- if (!is.na(fri_diag_csv)) fread(fri_diag_csv) else NULL
-
-fri_map_png <- .fri("figures/LandMine/LandMine_FRI_zones_diagnostic_multi.png")
-if (is.na(fri_map_png)) fri_map_png <- .fri("figures/LandMine/LandMine_FRI_zones_diagnostic.png")
-
 ## Read the LTHFC version summary from the pipeline; fall back to the seeded
 ## extended-analyses CSV so this report also renders standalone.
 lthfc_csv <- tryCatch(
@@ -132,30 +113,44 @@ The island term is therefore down-weighted with coarsening resolution (`LandWebU
 #| label: calib-load
 .calibDir <- c("outputs/_calibration", "../outputs/_calibration")
 .calibDir <- .calibDir[dir.exists(.calibDir)][1]
-.readCalib <- function(res, what) {
-  if (is.na(.calibDir)) return(NULL)
-  f <- file.path(.calibDir, sprintf("landmine_%s_%dm.rds", what, res))
-  if (file.exists(f)) readRDS(f) else NULL
-}
-.calibRes <- c(240, 120)
-.deopt <- stats::setNames(lapply(.calibRes, .readCalib, what = "DEoptim_result"), .calibRes)
-.comps <- stats::setNames(lapply(.calibRes, .readCalib, what = "calib_components"), .calibRes)
-.haveCalib <- any(!vapply(.deopt, is.null, logical(1)))
-```
-
-```{r}
-#| label: calib-guard
-#| results: asis
-if (!.haveCalib) {
-  cat(
-    "::: {.callout-warning}\n",
-    "## Calibration outputs not present\n\n",
-    "No `landmine_DEoptim_result_*.rds` was found under `outputs/_calibration/`. ",
-    "Run the calibration (`LandWebUtils::landmine_optim_calibrate()`) to populate this section; ",
-    "the figures below are regenerated from those artifacts on every render.\n",
-    ":::\n",
-    sep = ""
+.calibRes <- c("240", "120")
+.calibFile <- function(what) {
+  stats::setNames(
+    file.path(.calibDir, sprintf("landmine_%s_%sm.rds", what, .calibRes)),
+    .calibRes
   )
+}
+.deoptFiles <- .calibFile("DEoptim_result")
+.compsFiles <- .calibFile("calib_components")
+.calibMissing <- c(.deoptFiles, .compsFiles)[!file.exists(c(.deoptFiles, .compsFiles))]
+if (length(.calibMissing)) {
+  stop(
+    "Calibration outputs missing: ", paste(.calibMissing, collapse = ", "),
+    ". Run LandWebUtils::landmine_optim_calibrate() at 240 m and 120 m pixels."
+  )
+}
+.deopt <- lapply(.deoptFiles, readRDS)
+.comps <- lapply(.compsFiles, readRDS)
+
+## The 240 m and 120 m fits side by side at text width, as one figure. Each panel is titled with
+## its pixel size; the plot functions' subtitles are dropped where the caption says the same thing,
+## or wrapped to the narrower panel where they carry a per-run number.
+.calibPair <- function(plots, ylab = NULL, wrapSubtitle = FALSE) {
+  plots <- Map(function(p, r) {
+    sub <- if (wrapSubtitle) {
+      paste(strwrap(ggplot2::get_labs(p)$subtitle, width = 36), collapse = "\n")
+    }
+    p <- p +
+      ggplot2::labs(title = sprintf("%s m pixels", r), subtitle = sub) +
+      ggplot2::theme_bw(base_size = 10)
+    if (!is.null(ylab)) {
+      p <- p + ggplot2::labs(y = ylab)
+    }
+    p
+  }, plots, names(plots))
+  patchwork::wrap_plots(unname(plots), nrow = 1) +
+    patchwork::plot_layout(guides = "collect", axis_titles = "collect") &
+    ggplot2::theme(legend.position = "bottom")
 }
 ```
 
@@ -163,77 +158,77 @@ if (!.haveCalib) {
 
 ```{r}
 #| label: tbl-calib-params
-#| tbl-cap: "Fitted fire-spread parameters by resolution. `spawnNewActive` and `sizeCutoffs` are fitted as base-10 logarithms and shown here on the natural scale. Fire sizes were held identical in hectares across resolutions, so differences reflect resolution, sampling noise, or both --- see the caveats below."
-if (.haveCalib) {
-  .rows <- lapply(names(.deopt), function(r) {
-    d <- .deopt[[r]]
-    if (is.null(d)) return(NULL)
-    p <- LandWebUtils::landmine_optim_unpack(d$optim$bestmem)
-    data.frame(
-      resolution = paste0(r, " m"),
-      spawn1 = p$spawnNewActive[1], spawn2 = p$spawnNewActive[2],
-      spawn3 = p$spawnNewActive[3], spawn4 = p$spawnNewActive[4],
-      cutoff1_ha = p$sizeCutoffs[1], cutoff2_ha = p$sizeCutoffs[2],
-      spreadProb = p$spreadProb,
-      islandWeight = LandWebUtils::landmine_optim_islandWeight(as.numeric(r)),
-      objective = d$optim$bestval
-    )
-  })
-  .tbl <- do.call(rbind, .rows)
-  knitr::kable(.tbl, digits = c(0, 4, 4, 4, 4, 0, 0, 3, 3, 4))
+#| tbl-cap: "Fitted fire-spread parameters by pixel size. The four spawn probabilities and the two size cutoffs are fitted as base-10 logarithms and shown here on the natural scale. Fire sizes were held identical in hectares across resolutions, so differences reflect resolution, sampling noise, or both --- see the caveats below."
+.tbl <- rbindlist(lapply(names(.deopt), function(r) {
+  d <- .deopt[[r]]
+  p <- LandWebUtils::landmine_optim_unpack(d$optim$bestmem)
+  data.table(
+    resolution = paste0(r, " m"),
+    spawn1 = p$spawnNewActive[1], spawn2 = p$spawnNewActive[2],
+    spawn3 = p$spawnNewActive[3], spawn4 = p$spawnNewActive[4],
+    cutoff1_ha = p$sizeCutoffs[1], cutoff2_ha = p$sizeCutoffs[2],
+    spreadProb = p$spreadProb,
+    islandWeight = LandWebUtils::landmine_optim_islandWeight(as.numeric(r)),
+    objective = d$optim$bestval
+  )
+}))
+.tblCalib <- kbl(
+  .tbl,
+  format = "latex", booktabs = TRUE,
+  digits = c(0, 4, 4, 4, 4, 0, 0, 3, 3, 4),
+  format.args = list(big.mark = ","),
+  align = c("l", rep("r", 9)),
+  col.names = c(
+    "Resolution", "Spawn prob. 1", "Spawn prob. 2", "Spawn prob. 3", "Spawn prob. 4",
+    "Size cutoff 1 (ha)", "Size cutoff 2 (ha)", "Spread prob.", "Island weight", "Objective"
+  )
+) |>
+  kable_styling(font_size = 8, latex_options = "HOLD_position")
+for (i in 2:10) {
+  .tblCalib <- column_spec(
+    .tblCalib, i,
+    ## four backslashes: kableExtra inserts the spec with sub(), which halves them
+    latex_column_spec = ">{\\\\raggedleft\\\\arraybackslash}p{3.6em}"
+  )
 }
+.tblCalib
 ```
 
 ## Convergence
 
 ```{r}
 #| label: fig-calib-convergence
-#| fig-cap: "Best-of-population objective across DEoptim generations, with a dotted line at the last improvement. A flat tail means the run converged; a still-falling curve means it hit `itermax` while improving. On these fits improvement stops well before the end, so iteration count is not the limiting factor --- objective noise is, which is what replication addresses."
-#| fig-width: 7
-#| fig-height: 3.5
-if (.haveCalib) {
-  for (r in names(.deopt)) {
-    if (is.null(.deopt[[r]])) next
-    print(
-      LandWebUtils::landmine_plot_calibConvergence(.deopt[[r]]) +
-        ggplot2::labs(title = sprintf("Calibration convergence (%s m pixels)", r))
-    )
-  }
-}
+#| fig-cap: "Best-of-population objective across DEoptim generations at 240 m (left) and 120 m (right) pixels, with a dotted line at the last improvement. A flat tail means the run converged; a still-falling curve means it hit `itermax` while improving. On these fits improvement stops well before the end, so iteration count is not the limiting factor --- objective noise is, which is what replication addresses."
+#| fig-width: 6.2
+#| fig-height: 3.2
+#| fig-pos: "H"
+.calibPair(lapply(.deopt, LandWebUtils::landmine_plot_calibConvergence), wrapSubtitle = TRUE)
 ```
 
 ## Fit against Andison's statistics
 
 ```{r}
 #| label: fig-calib-shape
-#| fig-cap: "Simulated fire shape against the relationship Andison fitted, `SHAPE = 1.770 + 0.041 log10(AREA)^4`. The solid line is his **empirical** fit; the dashed line is the fit to his own model's output, shown only for context --- targeting it would be circular. The shaded band marks the 10--3,000 ha range the relationship was fitted over. Small fires at coarse resolution are quantization-limited: a 50 ha fire is only 9 pixels at 240 m and cannot express a convoluted perimeter."
-#| fig-width: 7
-#| fig-height: 4.5
-if (.haveCalib) {
-  for (r in names(.comps)) {
-    if (is.null(.comps[[r]])) next
-    print(
-      LandWebUtils::landmine_plot_calibShape(.comps[[r]]) +
-        ggplot2::labs(title = sprintf("Fire shape vs. area (%s m pixels)", r))
-    )
-  }
-}
+#| fig-cap: "Simulated fire shape against the relationship Andison fitted, `SHAPE = 1.770 + 0.041 log10(AREA)^4`, at 240 m (left) and 120 m (right) pixels. The solid line is his **empirical** fit; the dashed line is the fit to his own model's output, shown only for context --- targeting it would be circular. The shaded band marks the 10--3,000 ha range the relationship was fitted over. Small fires at coarse resolution are quantization-limited: a 50 ha fire is only 9 pixels at 240 m and cannot express a convoluted perimeter."
+#| fig-width: 6.2
+#| fig-height: 3.6
+#| fig-pos: "H"
+.calibPair(
+  lapply(.comps, LandWebUtils::landmine_plot_calibShape),
+  ylab = "Shape index (perimeter /\ncircle of equal area)"
+)
 ```
 
 ```{r}
 #| label: fig-calib-islands
-#| fig-cap: "Simulated remnant-island fraction against Andison Table 3.5 (empirical column; the model column of that table is not a target). Islands under 2 ha are excluded, following Andison. This statistic is resolution-limited by construction --- see the down-weighting note above --- so departures at coarse resolution are expected rather than diagnostic of a poor fit."
-#| fig-width: 7
-#| fig-height: 4.5
-if (.haveCalib) {
-  for (r in names(.comps)) {
-    if (is.null(.comps[[r]])) next
-    print(
-      LandWebUtils::landmine_plot_calibIslands(.comps[[r]]) +
-        ggplot2::labs(title = sprintf("Remnant islands (%s m pixels)", r))
-    )
-  }
-}
+#| fig-cap: "Simulated remnant-island fraction against Andison Table 3.5 (empirical column; the model column of that table is not a target), at 240 m (left) and 120 m (right) pixels. The target steps up at fire sizes of 500 and 1,000 ha. Islands under 2 ha are excluded, following Andison. This statistic is resolution-limited by construction --- see the down-weighting note above --- so departures at coarse resolution are expected rather than diagnostic of a poor fit."
+#| fig-width: 6.2
+#| fig-height: 3.4
+#| fig-pos: "H"
+.calibPair(
+  lapply(.comps, LandWebUtils::landmine_plot_calibIslands),
+  ylab = "Percent of fire area\nin remnant islands"
+)
 ```
 
 ## How much to trust these values
@@ -298,13 +293,16 @@ Against the original 100-year default, the adopted intervals of **40--55 years**
 This section is derived directly from the LTHFC shapefiles in `inputs/` by `R/lthfc_summary.R` (area-by-FRI over each layer).
 The three layers span slightly different extents and schemas: **v10** (`r km("v10")` km^2^, field `LTFC10`, LCC projection), **v8c** (`r km("v8c")` km^2^, field `LTHFC`, UTM 11N), and **SLS v3** (`r km("sls_v3")` km^2^, field `LTHFC`, UTM 11N).
 
+::: {.landscape}
+
 ## Where the change is
 
 ```{r}
 #| label: fig-lthfc-map
-#| fig-cap: "Fire-return interval across the LandWeb study area under v8c (previous) and v10 (2026). Colour runs red (short fire cycle) to yellow (long), following the NWAB mapping convention. The Northwest Alberta area revised in 2026 is outlined in black: inside it, v10 shifts toward red (shorter intervals), while the rest of the map is largely unchanged."
-#| fig-width: 8
-#| fig-height: 5.5
+#| fig-cap: "Fire-return interval across the LandWeb study area under v8c (previous) and v10 (2026). Colour runs from dark red (short fire cycle) to yellow (long), following the red-to-yellow convention of the NWAB maps. The Northwest Alberta area revised in 2026 is outlined in black: inside it, v10 shifts toward dark red (shorter intervals), while the rest of the map is largely unchanged."
+#| fig-width: 9
+#| fig-height: 4.8
+#| fig-pos: "H"
 library(sf)
 gpkg <- tryCatch(
   tar_read(lthfc_change_map_gpkg),
@@ -316,42 +314,63 @@ gpkg <- tryCatch(
     cand[file.exists(cand)][1]
   }
 )
+if (is.na(gpkg) || !file.exists(gpkg)) {
+  stop("lthfc_change_map.gpkg not found: build the lthfc_change_map_gpkg target.")
+}
+.gpkgMissing <- setdiff(c("lthfc", "aoi", "provinces"), sf::st_layers(gpkg)$name)
+if (length(.gpkgMissing)) {
+  stop("Layer(s) missing from ", gpkg, ": ", paste(.gpkgMissing, collapse = ", "), ".")
+}
 mp <- st_read(gpkg, layer = "lthfc", quiet = TRUE)
 mp$band <- cut(mp$fri, breaks = c(0, 40, 60, 80, 120, Inf),
   labels = c("1-40", "41-60", "61-80", "81-120", "121+"))
 mp$version <- factor(mp$version, levels = c("v8c (previous)", "v10 (2026)"))
-aoi <- tryCatch(st_read(gpkg, layer = "aoi", quiet = TRUE), error = function(e) NULL)
-prov <- tryCatch(st_read(gpkg, layer = "provinces", quiet = TRUE), error = function(e) NULL)
+aoi <- st_read(gpkg, layer = "aoi", quiet = TRUE)
+prov <- st_read(gpkg, layer = "provinces", quiet = TRUE)
 
-## red (short cycle) -> yellow (long cycle), per the NWAB convention
-band_cols <- setNames(
-  colorRampPalette(c("red", "yellow"))(5),
-  c("1-40", "41-60", "61-80", "81-120", "121+")
+## dark red (short cycle) -> yellow (long cycle), per the NWAB convention; the darkest classes are
+## spaced far enough apart in lightness to tell the two shortest cycles apart
+band_cols <- c(
+  "1-40" = "#5E0000", "41-60" = "#B30000", "61-80" = "#EE5A24",
+  "81-120" = "#F7A541", "121+" = "#FFEB7A"
 )
 
-p <- ggplot()
-if (!is.null(prov)) p <- p + geom_sf(data = prov, fill = "grey96", color = "grey75", linewidth = 0.2)
-p <- p + geom_sf(data = mp, aes(fill = band), color = NA)
-if (!is.null(prov)) p <- p + geom_sf(data = prov, fill = NA, color = "grey40", linewidth = 0.2)
-if (!is.null(aoi)) p <- p + geom_sf(data = aoi, fill = NA, color = "black", linewidth = 0.7)
+## scale bar and north arrow on the right-hand (v10) panel only
+furniture_facet <- data.frame(version = factor("v10 (2026)", levels = levels(mp$version)))
+
 bb <- sf::st_bbox(mp)
-p +
-  scale_fill_manual(values = band_cols, name = "Fire-return\ninterval (yr)", drop = FALSE) +
+ggplot() +
+  geom_sf(data = prov, fill = "grey96", color = "grey75", linewidth = 0.2) +
+  geom_sf(data = mp, aes(fill = band), color = NA) +
+  geom_sf(data = prov, fill = NA, color = "grey40", linewidth = 0.2) +
+  geom_sf(data = aoi, fill = NA, color = "black", linewidth = 0.7) +
+  ggspatial::annotation_scale(
+    data = furniture_facet, location = "bl",
+    height = unit(0.15, "cm"), text_cex = 0.7
+  ) +
+  ggspatial::annotation_north_arrow(
+    data = furniture_facet, location = "tr", which_north = "true",
+    style = ggspatial::north_arrow_fancy_orienteering(text_size = 6),
+    height = unit(0.9, "cm"), width = unit(0.9, "cm")
+  ) +
+  scale_fill_manual(values = band_cols, name = "Fire-return interval (years)", drop = FALSE) +
   coord_sf(xlim = bb[c("xmin", "xmax")], ylim = bb[c("ymin", "ymax")]) +
   facet_wrap(~version) +
-  theme_bw(base_size = 11) +
-  theme(axis.text = element_text(size = 6), legend.position = "right") +
-  labs(x = NULL, y = NULL)
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom") +
+  labs(x = "Longitude", y = "Latitude")
 ```
 
-The two versions are near-identical outside Northwest Alberta; within the outlined AOI, v10 shifts toward red (shorter fire cycles).
+:::
+
+The two versions are near-identical outside Northwest Alberta; within the outlined AOI, v10 shifts toward dark red (shorter fire cycles).
 The difference map below isolates that change directly.
 
 ```{r}
 #| label: fig-lthfc-diff
-#| fig-cap: "Change in fire-return interval, v10 minus v8c (years), over areas burnable in both versions. Red = v10 shortened the fire cycle (more fire); blue = lengthened; grey = unchanged. The change is concentrated in the outlined Northwest Alberta AOI, where the 2026 update roughly halved the cycle."
-#| fig-width: 7
-#| fig-height: 5.5
+#| fig-cap: "Change in fire-return interval, v10 minus v8c (years), over areas burnable in both versions. Red: v10 shortened the fire cycle (more fire); blue: v10 lengthened it; grey: changed by 5 years or less. White areas lie outside the layers or are not burnable in one of the versions. The change is concentrated in the outlined Northwest Alberta AOI, where the 2026 update roughly halved the cycle."
+#| fig-width: 6.2
+#| fig-height: 4.6
 library(terra)
 library(tidyterra)
 dtif <- tryCatch(
@@ -364,34 +383,57 @@ dtif <- tryCatch(
     cand[file.exists(cand)][1]
   }
 )
+if (is.na(dtif) || !file.exists(dtif)) {
+  stop("lthfc_diff.tif not found: build the lthfc_diff_tif target.")
+}
 dr <- terra::rast(dtif)
 
-pd <- ggplot()
-if (!is.null(prov)) pd <- pd + geom_sf(data = prov, fill = "grey96", color = "grey75", linewidth = 0.2)
-pd <- pd + tidyterra::geom_spatraster(data = dr, maxcell = 5e5)
-if (!is.null(prov)) pd <- pd + geom_sf(data = prov, fill = NA, color = "grey40", linewidth = 0.2)
-if (!is.null(aoi)) pd <- pd + geom_sf(data = aoi, fill = NA, color = "black", linewidth = 0.7)
-pd +
-  scale_fill_gradient2(
-    low = "red", mid = "grey92", high = "blue", midpoint = 0,
-    na.value = "transparent", name = "FRI change\n(yr; v10 - v8c)"
+## Seven classes symmetric about zero, binned rather than continuous: on a continuous scale the
+## largest changes (about -200 years) set the colour range, and the 30-50 year shortening across NW
+## Alberta came out pale. The change is in whole years, so the cut points sit between integers and
+## each class label is exact; the outer classes are open-ended.
+chg_labels <- c(
+  "-40 or less", "-39 to -20", "-19 to -6", "-5 to 5", "6 to 19", "20 to 39", "40 or more"
+)
+chg_cols <- setNames(
+  c("#B2182B", "#EF8A62", "#FDDBC7", "#BDBDBD", "#D1E5F0", "#67A9CF", "#2166AC"),
+  chg_labels
+)
+chg_cuts <- c(-Inf, -39.5, -19.5, -5.5, 5.5, 19.5, 39.5, Inf)
+dcls <- terra::classify(dr, cbind(head(chg_cuts, -1), chg_cuts[-1], seq_along(chg_labels)))
+levels(dcls) <- data.frame(id = seq_along(chg_labels), change = chg_labels)
+
+ggplot() +
+  geom_sf(data = prov, fill = "white", color = NA) +
+  tidyterra::geom_spatraster(data = dcls, maxcell = 5e5) +
+  geom_sf(data = prov, fill = NA, color = "grey30", linewidth = 0.25) +
+  geom_sf(data = aoi, fill = NA, color = "black", linewidth = 0.7) +
+  ggspatial::annotation_scale(location = "bl", height = unit(0.15, "cm"), text_cex = 0.7) +
+  ggspatial::annotation_north_arrow(
+    location = "tr", which_north = "true",
+    style = ggspatial::north_arrow_fancy_orienteering(text_size = 6),
+    height = unit(0.9, "cm"), width = unit(0.9, "cm")
+  ) +
+  scale_fill_manual(
+    values = chg_cols, limits = chg_labels, breaks = rev(chg_labels), drop = FALSE,
+    na.translate = FALSE, name = "Change in fire-return\ninterval (years,\nv10 minus v8c)"
   ) +
   coord_sf(xlim = bb[c("xmin", "xmax")], ylim = bb[c("ymin", "ymax")]) +
-  theme_bw(base_size = 11) +
-  theme(axis.text = element_text(size = 6)) +
-  labs(x = NULL, y = NULL)
+  theme_bw(base_size = 10) +
+  labs(x = "Longitude", y = "Latitude")
 ```
 
 ## Area by fire-return interval
 
 ```{r}
 #| label: tbl-area-bin
-#| tbl-cap: "Study-area area (thousand km2) by fire-return-interval band (years) under v8c vs v10 (burnable polygons only)."
+#| tbl-cap: "Study-area area (thousand km^2^) by fire-return-interval band (years) under v8c vs v10 (burnable polygons only)."
 cmp_tbl <- copy(cmp)
 for (v in c("v8c", "v10")) set(cmp_tbl, j = v, value = round(cmp_tbl[[v]] / 1000, 1))
-knitr::kable(cmp_tbl, align = "lrr", booktabs = TRUE,
-  col.names = c("FRI band (yr)", "v8c (1000 km2)", "v10 (1000 km2)")) |>
-  kable_styling(font_size = 9, latex_options = "hold_position")
+## escape = FALSE for the km$^2$ headers; the cells are band labels and numbers, no LaTeX specials
+kbl(cmp_tbl, format = "latex", align = "lrr", booktabs = TRUE, escape = FALSE,
+  col.names = c("FRI band (yr)", "v8c (1000 km$^2$)", "v10 (1000 km$^2$)")) |>
+  kable_styling(font_size = 9, latex_options = "HOLD_position")
 ```
 
 ```{r}
@@ -403,7 +445,7 @@ ggplot(pd, aes(bin, area_km2 / 1000, fill = version)) +
   geom_col(position = position_dodge(width = 0.8), width = 0.75) +
   scale_fill_manual(values = c(v8c = "grey60", v10 = "firebrick"),
     labels = c(v8c = "v8c (previous)", v10 = "v10 (2026)")) +
-  labs(x = "Fire-return interval (years)", y = "Area (thousand km2)", fill = NULL) +
+  labs(x = "Fire-return interval (years)", y = expression("Area (thousand km"^2 * ")"), fill = NULL) +
   theme_minimal(base_size = 12) +
   theme(legend.position = "top")
 ```
@@ -424,65 +466,323 @@ It is included here for the requested comparison but is not the current pipeline
 
 # Fire-return-interval attainment
 
-Whether the simulation actually *delivers* the intervals mapped above is a separate question from what the layer says.
-LandMine writes a per-zone attainment check every run; this section reads it.
-
 ```{r}
-#| label: fri-verdict
-#| results: asis
-if (is.null(fri_diag)) {
-  cat("_No FRI diagnostics found. They are written by LandMine's summary events; ",
-      "run the main simulation to populate them._\n", sep = "")
+#| label: fri-load
+## LandMine's per-zone attainment check, one table per study-area group and replicate. A group is
+## a folder with a mainSim/ run; underscore-prefixed folders are shared, not study-area groups.
+.friRoot <- c("outputs", "../outputs")
+.friRoot <- .friRoot[dir.exists(.friRoot)][1]
+if (is.na(.friRoot)) {
+  stop("outputs/ not found: the fire-return-interval diagnostics are read from it.")
+}
+## Only the groups and replicates of the current run: those NRV_summary summarised, whose
+## partitions (`postprocess/_aggregates/lw_FMA/replicate=repNN/`) reports 04 and 05 read. Replicate
+## folders a stage leaves from an earlier, larger run, and groups no longer simulated, stay out.
+.friAgg <- Sys.glob(file.path(.friRoot, "*", "postprocess", "_aggregates", "lw_FMA"))
+.friGroups <- basename(dirname(dirname(dirname(.friAgg))))
+.friKeep <- !startsWith(.friGroups, "_") & dir.exists(file.path(.friRoot, .friGroups, "mainSim"))
+.friAgg <- .friAgg[.friKeep]
+.friGroups <- .friGroups[.friKeep]
+if (!length(.friGroups)) {
+  stop("No study-area group under ", .friRoot, "/ has both a mainSim/ run and NRV summaries.")
+}
+fri_files <- lapply(stats::setNames(seq_along(.friGroups), .friGroups), function(i) {
+  reps <- sub("^replicate=", "", basename(Sys.glob(file.path(.friAgg[[i]], "replicate=*"))))
+  f <- file.path(.friRoot, .friGroups[[i]], "mainSim", reps, "LandMine_FRI_diagnostics.csv")
+  if (!length(f) || !all(file.exists(f))) {
+    stop(
+      "LandMine_FRI_diagnostics.csv missing for replicate(s) ",
+      paste(reps[!file.exists(f)], collapse = ", "), " of ", .friGroups[[i]],
+      " (outputs/<group>/mainSim/<rep>/); LandMine writes it at the end of each run."
+    )
+  }
+  f
+})
+fri_reps <- rbindlist(lapply(names(fri_files), function(g) {
+  rbindlist(lapply(fri_files[[g]], function(f) {
+    fread(f)[, `:=`(group = g, rep = basename(dirname(f)))]
+  }), use.names = TRUE, fill = TRUE)
+}), use.names = TRUE, fill = TRUE)
+
+## readable group names: the ecoregion each group is named after, as report 05 titles them
+## ("Lake of the Woods", "Mid-Boreal Uplands"), else the folder name split at capitals
+.ecoDbf <- c("inputs/Ecoregions/ecoregions.dbf", "../inputs/Ecoregions/ecoregions.dbf")
+.ecoDbf <- .ecoDbf[file.exists(.ecoDbf)][1]
+.ecoNames <- if (is.na(.ecoDbf)) {
+  character(0)
 } else {
-  cat("Source: `", relpath(fri_diag_csv), "`.\n\n", sep = "")
-  cat(LandWebUtils::landmine_fri_verdict(fri_diag), "\n", sep = "")
+  unique(foreign::read.dbf(.ecoDbf, as.is = TRUE)$REGION_NAM)
+}
+.groupLabel <- function(g) {
+  vapply(g, function(x) {
+    hit <- .ecoNames[gsub("[^A-Za-z]", "", .ecoNames) == x]
+    if (length(hit)) hit[[1L]] else gsub("([a-z])([A-Z])", "\\1 \\2", x)
+  }, character(1), USE.NAMES = FALSE)
+}
+
+## LandMine calls landmine_fri_metrics() with its default tolerance and severity bounds; the
+## median across replicates is judged against the same bounds, by the same classifier
+.friArgs <- formals(LandWebUtils::landmine_fri_metrics)
+fri_tol <- eval(.friArgs$tolerance)
+fri_severe <- eval(.friArgs$severe)
+
+.friStatus <- c(
+  "ok" = "Within tolerance",
+  "under" = "Burns too rarely",
+  "under (severe)" = "Burns too rarely (severe)",
+  "over" = "Burns too often",
+  "over (severe)" = "Burns too often (severe)",
+  "too few ignitions to judge" = "Too few fires to judge",
+  "not evaluated" = "Not evaluated"
+)
+.friUnknown <- setdiff(unique(fri_reps$status), names(.friStatus))
+if (length(.friUnknown)) {
+  stop("Unrecognised FRI status value(s): ", paste(.friUnknown, collapse = ", "), ".")
+}
+
+## one row per zone (group x target interval): a replicate counts towards the median only where
+## LandMine judged the zone in that replicate
+fri_reps[, judged_rep := !status %in% c("too few ignitions to judge", "not evaluated") &
+  is.finite(ratio)]
+.q <- function(x, p) if (length(x)) unname(stats::quantile(x, p)) else NA_real_
+fri <- fri_reps[, .(
+  n_rep = sum(judged_rep),
+  ratio = .q(ratio[judged_rep], 0.5),
+  ratio_lo = .q(ratio[judged_rep], 0.1),
+  ratio_hi = .q(ratio[judged_rep], 0.9),
+  FRI = .q(FRI[judged_rep], 0.5),
+  areaHa = stats::median(areaHa),
+  pctInStudyArea = stats::median(pctInStudyArea),
+  status_rep = names(which.max(table(status)))
+), by = .(group, LTHFC)]
+fri[, group_label := .groupLabel(group)]
+fri[, judged := n_rep > 0L]
+fri[, status := LandWebUtils:::.fri_status(ratio, fri_tol, fri_severe)]
+fri[, status_label := unname(.friStatus[status])]
+fri[judged == FALSE, status_label := unname(.friStatus[status_rep])]
+fri[judged == FALSE & pctInStudyArea %in% 0, status_label := "Outside study area"]
+
+## replicates per group, said once in the text
+.friNrep <- fri_reps[, uniqueN(rep), by = group]$V1
+fri_rep_txt <- if (min(.friNrep) == max(.friNrep)) {
+  as.character(min(.friNrep))
+} else {
+  sprintf("%d to %d", min(.friNrep), max(.friNrep))
+}
+
+## numbers for the prose; a ratio that rounds onto a tolerance bound gets a third decimal, so a
+## zone marked off target never shows the bound itself
+.and <- function(x) {
+  if (length(x) <= 1L) x else paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+}
+.bounds <- c(fri_tol, fri_severe)
+.fr <- function(x) {
+  ifelse(
+    round(x, 2) %in% .bounds & !x %in% .bounds,
+    sprintf("%.3f", x),
+    sprintf("%.2f", x)
+  )
+}
+fri_n_groups <- uniqueN(fri$group)
+fri_n_zones <- nrow(fri)
+fri_j <- fri[judged == TRUE]
+fri_n_judged <- nrow(fri_j)
+fri_ok <- fri_j[status == "ok"]
+fri_off <- fri_j[status != "ok"]
+fri_n_off <- nrow(fri_off)
+fri_nj <- fri[judged == FALSE]
+
+fri_txt_ok <- if (nrow(fri_ok)) {
+  sprintf(
+    "Of the %d judged zones, %d have a median ratio within tolerance, between %s and %s.",
+    fri_n_judged, nrow(fri_ok), .fr(min(fri_ok$ratio)), .fr(max(fri_ok$ratio))
+  )
+} else {
+  sprintf("None of the %d judged zones has a median ratio within tolerance.", fri_n_judged)
+}
+.friWide <- fri_ok[ratio_lo < fri_tol[1] | ratio_hi > fri_tol[2], .N]
+fri_txt_spread <- if (.friWide) {
+  sprintf(
+    "In %d of those, the 10th to 90th percentile reaches beyond the tolerance, so at least one replicate in ten falls outside it.",
+    .friWide
+  )
+} else {
+  ""
+}
+fri_txt_off <- if (fri_n_off) {
+  sprintf(
+    "The other %d are off target: %d burn too rarely and %d too often, %d of them severely; together they make up %.1f%% of the judged area, summed over groups.",
+    fri_n_off, fri_off[ratio > 1, .N], fri_off[ratio < 1, .N],
+    fri_off[grepl("severe", status, fixed = TRUE), .N],
+    100 * sum(fri_off$areaHa) / sum(fri_j$areaHa)
+  )
+} else {
+  "No judged zone is off target."
+}
+fri_txt_worst <- if (fri_n_off) {
+  w <- head(fri_off[order(-pmax(ratio, 1 / ratio))], 3L)
+  km2 <- w$areaHa / 100
+  km2 <- ifelse(km2 < 1, "less than 1", format(round(km2), big.mark = ",", trim = TRUE))
+  sprintf(
+    "Median ratios across the judged zones run from %s to %s; the largest departures are in %s.",
+    .fr(min(fri_j$ratio)), .fr(max(fri_j$ratio)),
+    .and(sprintf(
+      "the %s-year zone of %s (median ratio %s, 10th to 90th percentile %s to %s; area %s km^2^)",
+      format(w$LTHFC, trim = TRUE), w$group_label, .fr(w$ratio), .fr(w$ratio_lo),
+      .fr(w$ratio_hi), km2
+    ))
+  )
+} else {
+  ""
+}
+fri_txt_nj <- if (!nrow(fri_nj)) {
+  ""
+} else if (isTRUE(all(fri_nj$pctInStudyArea == 0))) {
+  sprintf(
+    "The remaining %d zones lie wholly outside their group's study area, where the model cannot burn, so they are not judged.",
+    nrow(fri_nj)
+  )
+} else {
+  sprintf(
+    "The remaining %d zones have too little burnable area inside their group's study area to be judged.",
+    nrow(fri_nj)
+  )
 }
 ```
 
-```{r}
-#| label: tbl-fri-attainment
-#| tbl-cap: "Achieved versus target fire-return interval by zone. `ratio` is achieved/target over the area the fire model can actually burn, so a value above 1 means the zone burns too rarely. `% in study area` is the share of each zone inside that burnable area: where it is low, the uncorrected ratio (`ratio, all pixels`) is badly inflated, because pixels the model cannot reach still sit in the denominator."
-if (!is.null(fri_diag)) {
-  tab <- fri_diag[, .(
-    `target (yr)` = LTHFC,
-    `achieved (yr)` = round(FRI, 1),
-    ratio = round(ratio, 2),
-    status,
-    `% in study area` = round(pctInStudyArea, 1),
-    `% flammable` = round(pctFlam, 1),
-    `ratio, all pixels` = round(ratioUnmasked, 2)
-  )]
-  kbl(tab, booktabs = TRUE, linesep = "") |>
-    kable_styling(latex_options = c("hold_position", "scale_down"))
-}
-```
+Whether the simulation actually *delivers* the intervals mapped above is a separate question from what the layer says.
+At the end of each run, LandMine checks every zone of each study-area group, a zone being all the pixels of the group that share one target fire-return interval.
+The achieved interval is one over the average yearly rate at which the zone's burnable pixels burned, and the ratio of achieved to target interval measures attainment: above 1 the zone burns too rarely, below 1 too often.
+Each value in this section summarises the `r fri_rep_txt` simulation runs (replicates) of each group: a zone's ratio is the median across replicates, its spread is the 10th to 90th percentile across them, and the zone is judged on the median.
+A zone is within tolerance when its median ratio lies between `r fri_tol[1]` and `r fri_tol[2]`, and severely off target when it lies outside `r fri_severe[1]` to `r fri_severe[2]`.
 
 ```{r}
-#| label: fig-fri-drivers
-#| fig-cap: "What separates any off-target zones from the rest. Points are FRI zones, labelled by target interval; above the dotted line a zone burns too rarely. The y axis is log2, so equal distances are equal factors."
-#| fig-width: 8
-#| fig-height: 4
-if (!is.null(fri_diag)) {
-  LandWebUtils::landmine_plot_fri_drivers(fri_diag, "")
-}
+#| label: fri-summary
+#| results: asis
+## one paragraph, one sentence per line; the sentences depend on whether any zone is off target
+.friSentences <- c(
+  sprintf(
+    "The %d study-area groups contain %d zones, of which %d could be judged.",
+    fri_n_groups, fri_n_zones, fri_n_judged
+  ),
+  fri_txt_ok, fri_txt_spread, fri_txt_off, fri_txt_worst, fri_txt_nj,
+  if (fri_n_off) {
+    "@fig-fri-ratio shows every judged zone, and @tbl-fri-attainment lists every zone."
+  } else {
+    "@tbl-fri-attainment lists every zone; with none off target, no figure of departures is shown."
+  }
+)
+cat(.friSentences[nzchar(.friSentences)], sep = "\n")
+cat("\n")
 ```
 
+Maps of each replicate's zones, shaded by target interval and by achieved-to-target ratio, are saved with that replicate's simulation outputs in `outputs/<group>/mainSim/rep<NN>/figures/LandMine/`.
+
 ```{r}
-#| label: fig-fri-zones
-#| fig-cap: "FRI zones by target interval (left) and by achieved/target ratio (right). Red marks zones burning too rarely, blue too often; near-neutral is on target."
-if (!is.na(fri_map_png)) {
-  knitr::include_graphics(normalizePath(fri_map_png))
-}
+#| label: fig-fri-ratio
+#| eval: !expr fri_n_off > 0
+#| include: !expr fri_n_off > 0
+#| fig-cap: !expr sprintf("Median ratio of achieved to target fire-return interval for each judged zone across the replicates of its study-area group (points), with the 10th to 90th percentile across replicates (whiskers). Within a group, zones are stacked by target interval, shortest at the top. The dotted line marks a zone burning exactly as often as mapped and the shaded band the tolerance (%s to %s); to its right a zone burns too rarely, to its left too often. Zones whose median lies outside the tolerance are labelled with their target interval (years). The axis is logarithmic, so equal distances are equal factors.", fri_tol[1], fri_tol[2])
+#| fig-width: 6.2
+#| fig-height: 6.5
+#| fig-pos: "H"
+.friCls <- c("Within tolerance", "Outside tolerance", "Severely off target")
+.friLv <- rev(sort(unique(fri$group_label)))
+fri_plot <- fri_j[, .(
+  group_label, LTHFC, ratio, ratio_lo, ratio_hi,
+  cls = factor(
+    fcase(
+      status == "ok", .friCls[1],
+      grepl("severe", status, fixed = TRUE), .friCls[3],
+      default = .friCls[2]
+    ),
+    levels = .friCls
+  )
+)]
+## one row per group; a group's zones are spread within its row, shortest interval at the top
+setorder(fri_plot, group_label, LTHFC)
+fri_plot[, y := match(group_label, .friLv) +
+  if (.N > 1L) seq(0.3, -0.3, length.out = .N) else 0, by = group_label]
+.brk <- c(0.25, 0.5, 1, 2, 4, 8, 16, 32)
+ggplot(fri_plot, aes(ratio, y)) +
+  annotate(
+    "rect", xmin = fri_tol[1], xmax = fri_tol[2], ymin = -Inf, ymax = Inf, fill = "grey88"
+  ) +
+  geom_hline(yintercept = seq(1.5, length(.friLv) - 0.5), colour = "grey85", linewidth = 0.3) +
+  geom_vline(xintercept = 1, linetype = "dotted") +
+  geom_linerange(aes(xmin = ratio_lo, xmax = ratio_hi, colour = cls), linewidth = 0.4) +
+  geom_point(aes(colour = cls), size = 1.6) +
+  ggrepel::geom_text_repel(
+    data = fri_plot[cls != .friCls[1]], aes(label = LTHFC),
+    size = 2.8, min.segment.length = 0, seed = 1
+  ) +
+  scale_x_continuous(
+    transform = "log2", breaks = .brk,
+    labels = function(x) format(x, drop0trailing = TRUE, trim = TRUE)
+  ) +
+  scale_y_continuous(
+    breaks = seq_along(.friLv), labels = .friLv, expand = expansion(add = 0.5)
+  ) +
+  ## keep the severe bounds in view, so the axis reads the same on both sides of 1
+  expand_limits(x = fri_severe) +
+  scale_colour_manual(
+    values = c("#4D4D4D", "#E08214", "#B2182B"), breaks = .friCls, limits = .friCls, drop = FALSE
+  ) +
+  labs(
+    x = "Achieved / target fire-return interval (log scale)", y = NULL, colour = "Median ratio"
+  ) +
+  theme_bw(base_size = 10) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank()
+  )
 ```
 
 ::: {.callout-note}
-## Reading the two ratio columns
+## Reading the ratio and % in study area columns
 
-LandMine masks both its rate-of-spread map and its spread probability to the study area, so a pixel outside that polygon can be neither ignited nor spread into.
-The fire-return-interval raster is not similarly masked and routinely overhangs the polygon.
-Any such pixel therefore enters a zone's achieved-interval denominator while contributing no opportunity to burn, which is what `ratio, all pixels` reports and what earlier `LandMine_FRI_summary.csv` files contain.
-Where `% in study area` is well below 100, the two columns diverge sharply, and only `ratio` is meaningful.
+The fire model can start and spread fires only inside each group's study area, but the fire-return-interval map extends beyond it, so many zones lie partly outside.
+Pixels outside can never burn, so the ratio is computed over the part of each zone inside the study area; counting them as well would make the zone appear to burn far too rarely.
+The % in study area column of @tbl-fri-attainment gives the share of the zone, as mapped around the group, that lies inside.
+Where it is low, the ratio describes only a small part of the zone.
 :::
+
+```{r}
+#| label: tbl-fri-attainment
+#| tbl-cap: "Achieved versus target fire-return interval for every zone of every study-area group, summarised over the replicates of each group. Ratio is achieved over target: above 1 the zone burns too rarely, below 1 too often. The status is judged on the median ratio, and the 10th to 90th percentile shows how much the ratio varies between replicates. Replicates is the number of runs the zone was judged in. % in study area is the share of the zone inside the area the fire model can burn, over which the ratio is computed. A dash marks a zone that could not be judged."
+.num <- function(x, d) {
+  ifelse(is.finite(x), formatC(x, format = "f", digits = d, big.mark = ","), "--")
+}
+fri_tab <- fri[order(group_label, LTHFC)]
+.friIdx <- fri_tab[, .N, by = group_label]
+tab <- fri_tab[, .(
+  `Target (yr)` = LTHFC,
+  `Median achieved (yr)` = .num(FRI, 0),
+  `Median ratio` = ifelse(judged, .fr(ratio), "--"),
+  `Ratio, 10th--90th percentile` = ifelse(judged, paste0(.fr(ratio_lo), "--", .fr(ratio_hi)), "--"),
+  Replicates = ifelse(judged, as.character(n_rep), "--"),
+  Status = status_label,
+  `% in study area` = .num(pctInStudyArea, 1)
+)]
+.tblFri <- kbl(
+  tab,
+  format = "latex", booktabs = TRUE, longtable = TRUE, linesep = "",
+  align = c("r", "r", "r", "r", "r", "l", "r")
+) |>
+  kable_styling(font_size = 9, latex_options = c("HOLD_position", "repeat_header")) |>
+  pack_rows(index = setNames(.friIdx$N, .friIdx$group_label), indent = FALSE)
+.friWidths <- c(3.5, 4.5, 3.8, 6, 5, 10, 4.5)
+## four backslashes: kableExtra inserts the spec with sub(), which halves them
+.friRag <- c(rep("\\\\raggedleft", 5), "\\\\raggedright", "\\\\raggedleft")
+for (i in seq_along(.friWidths)) {
+  .tblFri <- column_spec(
+    .tblFri, i,
+    latex_column_spec = sprintf(">{%s\\\\arraybackslash}p{%sem}", .friRag[i], .friWidths[i])
+  )
+}
+.tblFri
+```
 
 # Expected effect on the simulated fire regime
 
@@ -508,5 +808,9 @@ Quantifying that shift in simulated outputs (v2 vs v3) is the subject of the out
   Areas are geodesic (each layer reprojected to EPSG:4326, then `sf::st_area`) so the differently-projected layers are comparable.
   The scan is light and cached as a `format = "file"` target; delete the CSV to recompute.
 - **FRI-by-NSR table** reproduced from @peterson-nwab-data, Table 2-5.
+- **Fire-return-interval attainment:** `outputs/<group>/mainSim/rep*/LandMine_FRI_diagnostics.csv`, one per replicate of each study-area group, written by LandMine at the end of each run (`LandWebUtils::landmine_fri_metrics()`, called with its default tolerance and severity bounds).
+  Per zone, the report takes the median and the 10th and 90th percentiles (`stats::quantile()`, type 7) of the ratio over the replicates in which LandMine judged the zone, and classifies the median with LandMine's own rule (`LandWebUtils:::.fri_status()`).
+  Group names are matched to `REGION_NAM` in `inputs/Ecoregions/ecoregions.dbf`.
+- **Calibration:** `outputs/_calibration/landmine_DEoptim_result_<res>m.rds` and `landmine_calib_components_<res>m.rds`, for 240 m and 120 m pixels, plotted with `LandWebUtils::landmine_plot_calib*()`.
 
 {{< include _provenance-appendix.qmd >}}

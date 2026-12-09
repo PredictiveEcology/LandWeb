@@ -117,6 +117,9 @@ get_targets_extended_analyses <- function(local) {
       deployment = "main"
     ),
 
+    ## Its fire-return-interval attainment section reads every group's LandMine_FRI_diagnostics.csv
+    ## (outputs/<group>/mainSim/rep*/), for the replicates the NRV summaries cover; those files are not
+    ## targets, so re-render it after a new mainSim run.
     tarchetypes::tar_quarto(
       report_fire_model_inputs,
       path = "reports/02-fire-model-inputs.qmd",

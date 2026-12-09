@@ -73,13 +73,13 @@ fmas <- file.path("inputs/FMA_Boundary_Updated_2024.shp") |>
 
 ## ----------------------------------------------------------------------------
 
-## build a linear palette across all possible values (multiples of 5)
+## build a linear palette across all possible values (multiples of 5): dark red (short fire cycle)
+## to yellow (long), anchored at the same colours as report 02's fire-return-interval map, so the
+## shortest cycles stay distinguishable from one another
 lthfc_range <- range(as.integer(as.character(lthfc$LTHFC)), na.rm = TRUE)
 lthfc_all_vals <- seq(lthfc_range[1], lthfc_range[2], by = 5)
-lthfc_all_cols <- setNames(
-  colorRampPalette(c("red", "yellow"))(length(lthfc_all_vals)),
-  as.character(lthfc_all_vals)
-)
+lthfc_ramp <- colorRampPalette(c("#5E0000", "#B30000", "#EE5A24", "#F7A541", "#FFEB7A"))
+lthfc_all_cols <- setNames(lthfc_ramp(length(lthfc_all_vals)), as.character(lthfc_all_vals))
 lthfc_cols <- lthfc_all_cols[levels(lthfc$LTHFC)] ## subset to only values present in data
 
 gg_lthfc <- ggplot2::ggplot() +
