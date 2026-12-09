@@ -616,27 +616,6 @@
       ],
       "Hash": "6a72e94a8c9be4ef719af3aa3628f2dc"
     },
-    "SpaDES.config": {
-      "Package": "SpaDES.config",
-      "Version": "1.0.7.9009",
-      "Source": "GitHub",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteUsername": "PredictiveEcology",
-      "RemoteRepo": "SpaDES.config",
-      "RemoteRef": "development",
-      "RemoteSha": "72ddf54659c8d1a26766ee0a879fb6f0963324ed",
-      "Requirements": [
-        "R",
-        "R6",
-        "crayon",
-        "fs",
-        "methods",
-        "rprojroot",
-        "utils"
-      ],
-      "Hash": "0d4f75951b8f376704f3202db0308199"
-    },
     "SpaDES.core": {
       "Package": "SpaDES.core",
       "Version": "3.2.1.9080",

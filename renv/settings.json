@@ -10,6 +10,7 @@
     "rgeos",
     "scfmutils",
     "SpaDES",
+    "SpaDES.config",
     "SpaDES.project",
     "SpaDES.shiny"
   ],

@@ -468,7 +468,7 @@ See R's `?file.link` to set these up on your machine.
 :::
 
 ```{r dir-structure-setup, echo = FALSE, eval = TRUE, results = 'hide'}
-prjDir <- SpaDES.config::findProjectPath(from_wd = FALSE)
+prjDir <- workflowtools::project_path()
 
 ## create these directories if they don't exist (e.g., GHA)
 file.path(prjDir, c("inputs", "outputs")) |>

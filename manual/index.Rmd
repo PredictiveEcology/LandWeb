@@ -107,7 +107,7 @@ These are described in further detail in [Model outputs].
 ```{r news, eval = TRUE, echo = FALSE, results = 'asis'}
 ## The project's NEWS.md, from its first version heading on. The lines above that heading are a
 ## link written as raw HTML, which the PDF and EPUB formats drop.
-news <- readLines(file.path(SpaDES.config::findProjectPath(from_wd = FALSE), "NEWS.md"))
+news <- readLines(file.path(workflowtools::project_path(), "NEWS.md"))
 cat(news[grep("^### ", news)[1]:length(news)], sep = "\n")
 ```
 

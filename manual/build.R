@@ -6,7 +6,7 @@ library(SpaDES.docs)
 ## bibtex, data.table and RefManageR are used INSIDE SpaDES.docs, not here. RefManageR
 ## is only a Suggests there, so it has to stay in renv.lock (currently 1.4.0).
 
-prjDir <- SpaDES.config::findProjectPath(from_wd = FALSE)
+prjDir <- workflowtools::project_path()
 manDir <- file.path(prjDir, "manual") ## raw files; edit these, not the ones in `docsDir`!
 
 ## the book root is manual/, and its _bookdown.yml sets output_dir to ../docs
