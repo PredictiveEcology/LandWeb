@@ -562,6 +562,9 @@ v2_province_runs <- function() {
 #' @param v2_root Directory holding the v2 runs.
 #' @param v2_polygons [v2_province_polygons()].
 #' @param v2_runs [v2_province_runs()].
+#' @param species_units Named list, one element per study-area group: the `units` table of target
+#'   `sppList_<group>` ([LandWebUtils::landweb_species_units()]), the species the group simulates; or
+#'   `NULL`.
 #'
 #' @return A list: `tenures` (every tenure pooled, with `in_v2`, whether its v2 polygon is pooled
 #'   too); `sets` (per province and set, `"all"` tenures or `"v2"` those with a v2 polygon, and
@@ -571,17 +574,35 @@ v2_province_runs <- function() {
 #'   of old forest in large patches) and `patch_share` (the same over the area simulated as forest
 #'   today); `v2_whole` (v2's whole-province share of all forest by age class, percentiles, with the
 #'   run and its `kind`); `v2_runs` (each pooled v2 run's settings: `province`, `run_dir`, `setting`,
-#'   `value`, as report 04's `runs`); and
+#'   `value`, as report 04's `runs`); `species` (each group's simulated units: `study_area`, `unit`,
+#'   LandWeb `group`, `share` of tree cover; `NULL` without `species_units`); and
 #'   `checks` (largest share x count distance from a whole number, v3; largest difference between
 #'   v2's current-condition maps and the current share of all forest by age class it saved).
 pool_provinces <- function(
   parts,
   v2_root = "outputs_v2",
   v2_polygons = v2_province_polygons(),
-  v2_runs = v2_province_runs()
+  v2_runs = v2_province_runs(),
+  species_units = NULL
 ) {
   rb <- function(k) {
     data.table::rbindlist(lapply(parts, function(p) p[[k]]), use.names = TRUE)
+  }
+  ## the species each group pooled simulates
+  species <- NULL
+  if (!is.null(species_units)) {
+    sas <- vapply(parts, `[[`, character(1), "study_area")
+    ok <- vapply(
+      sas,
+      function(sa) all(c("unit", "group", "share") %in% names(species_units[[sa]])),
+      logical(1)
+    )
+    if (!all(ok)) {
+      stop("no simulated species for ", paste(sas[!ok], collapse = ", "), call. = FALSE)
+    }
+    species <- data.table::rbindlist(lapply(sas, function(sa) {
+      data.table::as.data.table(species_units[[sa]])[, .(study_area = sa, unit, group, share)]
+    }))
   }
   tenures <- rb("tenures")
   dup <- tenures$tenure[duplicated(tenures$tenure)]
@@ -777,6 +798,7 @@ pool_provinces <- function(
     ),
     v2_whole = v2_whole,
     v2_runs = data.table::rbindlist(lapply(sets, `[[`, "run")),
+    species = species,
     checks = list(
       v3_max_frac = max(vapply(parts, `[[`, numeric(1), "max_frac")),
       v3_common_factor = sum(vapply(parts, function(x) as.numeric(x$common_factor), numeric(1))),

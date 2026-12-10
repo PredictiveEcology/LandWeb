@@ -169,6 +169,40 @@ test_that("pool_provinces() pools each province's tenures over their common land
   expect_identical(nrow(x$age$delta), 0L)
 })
 
+test_that("pool_provinces() keeps each group's simulated species, and stops on a group without them", {
+  skip_if_not_installed("LandWebUtils")
+  units <- list(
+    G1 = data.table(
+      unit = c("Pinu_ban", "Abie_bal"),
+      group = c("Pinu_spp", "Abie_spp"),
+      share = c(60, 2)
+    ),
+    G2 = data.table(unit = "Pinu_ban", group = "Pinu_spp", share = 90)
+  )
+  x <- pp$pool_provinces(
+    parts,
+    v2_root = NA,
+    v2_polygons = none_v2,
+    v2_runs = none_runs,
+    species_units = units
+  )
+  expect_identical(x$species[group == "Abie_spp", study_area], "G1")
+  expect_setequal(x$species$study_area, c("G1", "G2"))
+  expect_null(
+    pp$pool_provinces(parts, v2_root = NA, v2_polygons = none_v2, v2_runs = none_runs)$species
+  )
+  expect_error(
+    pp$pool_provinces(
+      parts,
+      v2_root = NA,
+      v2_polygons = none_v2,
+      v2_runs = none_runs,
+      species_units = units["G1"]
+    ),
+    "no simulated species for G2"
+  )
+})
+
 test_that("pool_provinces() stops on a tenure in two groups", {
   skip_if_not_installed("LandWebUtils")
   twice <- list(parts[[1L]], make_part("G3", "A", "AB", data.table(rep = 1:2, time = 700L)))

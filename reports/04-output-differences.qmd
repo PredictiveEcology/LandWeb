@@ -1175,8 +1175,47 @@ p_types <- intersect(
 )
 minor_types <- setdiff(all_types, p_types)
 dec <- p_share[set == "all" & version == "v3" & vegType == "Decid"]
+## the fir panel: the jurisdictions none of whose study-area groups simulate the fir group (as in
+## @sec-composition), and of those, the ones whose fir rows show version 2 only. Every group's species
+## (pv$species), not rd$species, which holds only the groups with a tenure compared one by one (a
+## primary row in v2_v3_crosswalk()).
+fir_line <- NULL
+if ("Fir" %in% p_types) {
+  if (is.null(pv$species) || !nrow(pv$species)) {
+    stop("provincePooled holds no simulated species (targets sppList_<group>); the fir sentence needs them.")
+  }
+  fir_groups <- unique(pv$species[group == "Abie_spp", study_area])
+  no_fir <- intersect(p_order, pv$tenures[, .(fir = any(study_area %in% fir_groups)), by = province][fir == FALSE, province])
+  ## the figure rows (jurisdiction and set) with version 2's fir and no version 3 fir
+  f <- p_share[vegType == "Fir"]
+  v2_only <- fsetdiff(unique(f[version == "v2", .(province, set)]), unique(f[version == "v3", .(province, set)]))
+  unexplained <- setdiff(v2_only$province, no_fir)
+  if (length(unexplained)) {
+    stop(
+      "fir shows for version 2 only in ", paste(unexplained, collapse = ", "),
+      ", where some study-area group simulates fir; the fir sentence does not cover that."
+    )
+  }
+  no_fir_v2 <- intersect(no_fir, v2_only$province)
+  if (length(no_fir)) {
+    fir_line <- sprintf(
+      "Version 3 simulates no fir in the study-area groups that hold the tenures of %s (@sec-composition), so it has no fir-led forest there, today or in any simulated landscape%s.",
+      and_list(prov_the(no_fir)),
+      if (length(no_fir_v2)) {
+        sprintf(
+          "; in the fir panel, %s %s values for version 2 only",
+          and_list(prov_the(no_fir_v2)),
+          if (length(no_fir_v2) == 1L) "has" else "have"
+        )
+      } else {
+        ""
+      }
+    )
+  }
+}
 cat(
   "@fig-prov-share shows the pooled share of forest that each vegetation type leads.",
+  fir_line,
   if (length(minor_types)) {
     sprintf(
       "%s %s less than 2%% of the forest in every province and territory, in both versions and today, and %s not shown.",
@@ -1387,7 +1426,7 @@ Its metrics are the share of all forest in each age class, the share of each veg
 
 This report was built from the LandWeb v3 `targets` pipeline on `r rd$built`.
 
-- Report data: target `report04Data` (`build_report04_data()`, `R/report04_data.R`), from one target per study-area group, `report04Tenures_<group>` (`build_report04_sa()`).
+- Report data: target `report04Data` (`build_report04_data()`, `R/report04_data.R`), from one target per study-area group, `report04Tenures_<group>` (`build_report04_sa()`), which also reads the group's simulated species, `sppList_<group>`.
 - Version 3 values: NRV_summary's parquet datasets `lw_FMA` and `lw_FMA_CC`, and each tenure's sub-region datasets, in `_aggregates/` under each group's `postprocess/` directory (metrics `leadingProp`, `leadingShare` and `totalArea_ge<size>ha`), read as report 05 reads them; area simulated as forest from the current-condition vegetation-type map in `_reportingMaps/`.
 - Version 2 values: each run's summary files in its folder under `outputs_v2/`: the age-class shares in `boxplots/` (`leading_<layer>.csv`, also for the sub-region layers) and the patch areas in `histograms/` (`largePatches_<layer>_<size>.csv`); for the share of forest by vegetation type today, the run's current-condition maps (`CurrentConditionVTM`, `CurrentConditionTSF.tif`).
   Read back over each version 2 polygon, those maps reproduce the current-condition age-class shares that version 2 saved to within `r format(signif(100 * max(rd$checks$v2_cc_map_vs_saved, na.rm = TRUE), 2))` percentage points.
@@ -1395,7 +1434,7 @@ This report was built from the LandWeb v3 `targets` pipeline on `r rd$built`.
 - Which version 2 run is compared for a tenure that several runs covered: the run its 2021 report used, found by matching the report's old-forest patch ranges to the runs' summary files; where no 2020 or 2021 report gives results for the tenure, the run the authors chose, the one with the most recent summaries (column "Why this run"; @tbl-not-compared lists the other runs).
 - Matching of version 2 polygons to version 3 tenures: `v2_v3_crosswalk()` and `v2_unmatched()` in `R/fma_boundary_change.R`; run directories by `v2_run_dir()`, which takes `<run>_highDispersal_logROS`, else `<run>_aspenDispersal_logROS`, and for the Manitoba provincial run its log-rate-of-spread run of 2023-03-10 (`.v2_dated_runs`); for the Northwest Territories run, the run of 2021-03-08 (`.v2_province_dirs`, `R/province_pool.R`); what version 2 did with the tenures not compared: `v2_uncompared()`.
 - Reporting-boundary comparison: `fma_boundary_compare()` (`R/fma_boundary_change.R`), against the version 2 runs' `ml_preamble.rds`.
-- Province-wide results: target `provincePooled` (`pool_provinces()`, `R/province_pool.R`), from one target per study-area group, `provinceCounts_<group>` (`province_tenure_counts()`).
+- Province-wide results: target `provincePooled` (`pool_provinces()`, `R/province_pool.R`), from one target per study-area group, `provinceCounts_<group>` (`province_tenure_counts()`), and each group's simulated species, `sppList_<group>`.
   Version 3's pixels of each vegetation type and age class are `leadingShare` times each tenure's forest pixels, counted from the vegetation-type and time-since-fire maps `NRV_summary` read, within each tenure clipped to its group's reporting area as `NRV_summary` clips it.
   The area simulated as forest in @tbl-provinces counts these pixels (forest with an age class), so it can differ slightly from the sum of the tenures' areas in @tbl-runs.
   Every product is a whole number to within `r format(signif(pv$checks$v3_max_frac, 2))` pixels, and in `r if (pv$checks$v3_common_factor == 0) "every one" else sprintf("all but %s", format(pv$checks$v3_common_factor, big.mark = ","))` of the `r format(pv$checks$v3_landscapes, big.mark = ",")` tenure-landscapes (current conditions included) the counts have no common factor, so a whole product fixes the count.

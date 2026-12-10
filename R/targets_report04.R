@@ -19,7 +19,8 @@
 ##                         and simulated landscape, from NRV_summary's shares and the maps they were
 ##                         computed from.
 ##   provincePooled        pool_provinces(): the tenures pooled by province, and v2 over the same
-##                         tenures from its provincial runs.
+##                         tenures from its provincial runs; with each group's simulated species
+##                         (sppList_<sa>).
 ##   provinceCsvs          write_province_csvs(): the pooled percentiles, one CSV per province in
 ##                         outputs/_provinces/.
 ##   report_output_differences      tar_quarto() render of reports/04-output-differences.qmd into
@@ -97,6 +98,16 @@ report04_targets <- function(study_areas, pkg_fp, v2_root = "outputs_v2") {
     )
   })
   prov_parts <- as.call(c(as.name("list"), lapply(prov_names, as.name)))
+  ## each group's simulated species: list(<sa> = sppList_<sa>$units, ...)
+  prov_species <- as.call(c(
+    as.name("list"),
+    stats::setNames(
+      lapply(study_areas, function(sa) {
+        call("$", as.name(paste0("sppList_", sa)), as.name("units"))
+      }),
+      study_areas
+    )
+  ))
   list(
     per_sa,
     prov_sa,
@@ -104,7 +115,7 @@ report04_targets <- function(study_areas, pkg_fp, v2_root = "outputs_v2") {
       "provincePooled",
       bquote({
         pkgs <- .(pkg_fp) ## re-run when a co-developed package changes
-        pool_provinces(.(prov_parts), v2_root = .(v2_root))
+        pool_provinces(.(prov_parts), v2_root = .(v2_root), species_units = .(prov_species))
       })
     ),
     ## the per-province percentile tables, CSVs the report names
