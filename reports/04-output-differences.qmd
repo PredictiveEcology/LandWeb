@@ -823,11 +823,32 @@ share_lines <- vapply(sort(unique(patch_share_delta$min_patch_ha)), function(s) 
     ha(s), sum(d$d_p50 > 0), nrow(d)
   )
 }, character(1))
+## Version 3's current condition understates old forest: its stand ages are averaged from 30 m onto the
+## 240 m grid (LandWeb_preamble.R, `method = "average"`), which in the 2026-12-08 check
+## (_tmp/report_review_2026-12/agecheck_results.csv) cut the share aged 120+ 1.05-1.3 times in the
+## groups whose ages are mostly inventory (foothills and mountains of AB and BC), 1.6-2.5 times in the
+## other groups, and 4.4-8.9 times in Churchill River, Slave River, Mid-Boreal Lowland and Interlake,
+## whose 30 m ages are themselves low (5.7-7.2% aged 120+). The next rebuild changes the averaging (user, 2026-12-10).
+old_v3 <- all_long[version == "v3" & ageClass == ac[[length(ac)]]]
+low_old <- old_v3[!is.na(prov_of(tenure)) & !prov_of(tenure) %in% c("AB", "BC") & cc < 0.25 * p50]
+low_old_txt <- c(
+  "Version 3's current condition understates today's old forest, and with it today's area of old forest in large patches: the stand ages of today's forest are averaged from 30 m cells onto the 240 m simulation grid, which lowers the share of old stands, least where forest inventories supply the ages (in Alberta and British Columbia) and several-fold in some groups where they come from satellite estimates and records of disturbance.",
+  if (nrow(low_old)) {
+    sprintf(
+      "In %d %s outside Alberta and British Columbia (%s), version 3's current condition holds less than a quarter of the median simulated share of old forest.",
+      nrow(low_old), if (nrow(low_old) == 1L) "tenure" else "tenures",
+      name_list(sort(name_of(low_old$tenure)))
+    )
+  },
+  "The next rebuild of version 3 changes the averaging; in some groups the stand ages themselves date few stands as old, which that change does not affect."
+)
 cat(
   "@fig-patches shows the median and middle half of the simulated area of old forest in large patches, and the current condition, in both versions, in hectares; @fig-patches-share shows the same as a share of each version's area simulated as forest.",
   "Hectares also change with the reporting boundary (@sec-boundaries) and with the area each version simulates as forest, which the share removes.",
   patch_lines,
   share_lines,
+  "",
+  low_old_txt,
   sep = "\n"
 )
 ```

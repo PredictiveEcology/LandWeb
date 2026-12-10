@@ -309,6 +309,32 @@ if (length(cv$bc_tenures)) {
     )
   )
 }
+## Today's old forest is understated: the stand ages are averaged from 30 m onto the 240 m grid
+## (LandWeb_preamble.R, `method = "average"`), which in the 2026-12-08 check
+## (_tmp/report_review_2026-12/agecheck_results.csv) cut the share aged 120+ 1.05-1.3 times in the
+## groups whose ages are mostly inventory (foothills and mountains of AB and BC), 1.6-2.5 times in the
+## other groups, and 4.4-8.9 times in Churchill River, Slave River, Mid-Boreal Lowland and Interlake,
+## whose 30 m ages are themselves low (5.7-7.2% aged 120+). The next rebuild changes the averaging (user, 2026-12-10).
+old_cc <- pt_all[ageClass == des$age_classes[[length(des$age_classes)]]]
+old_prov <- ten$province[match(old_cc$tenure, ten$tenure)]
+low_old <- old_cc[!is.na(old_prov) & !old_prov %in% c("AB", "BC") & cc < 0.25 * p50]
+lines <- c(
+  lines,
+  "The current condition understates today's old forest, and with it today's area of old forest in large patches: the stand ages of today's forest are averaged from 30 m cells onto the 240 m simulation grid, which lowers the share of old stands, least where forest inventories supply the ages (in Alberta and British Columbia) and several-fold in some groups where they come from satellite estimates and records of disturbance.",
+  if (nrow(low_old)) {
+    sprintf(
+      "In %s, the current condition holds less than a quarter of the median simulated share of old forest.",
+      if (nrow(low_old) == n_ten) {
+        if (n_ten == 1L) "this group's tenure" else "every tenure of this group"
+      } else {
+        nm <- sort(low_old$name)
+        ## names with commas or "and" (joint tenures) are separated by semicolons
+        if (any(grepl(",| and ", nm))) paste(nm, collapse = "; ") else and_list(nm)
+      }
+    )
+  },
+  "The next rebuild of version 3 changes the averaging; in some groups the stand ages themselves date few stands as old, which that change does not affect."
+)
 if (!length(lines)) {
   lines <- "No known gap or bias in the current-condition stand ages applies to this study-area group."
 }
