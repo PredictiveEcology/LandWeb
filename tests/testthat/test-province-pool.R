@@ -357,3 +357,23 @@ test_that(".v2_province_run_dir() finds the Northwest Territories run by its dat
   expect_identical(basename(pp$.v2_province_run_dir("provAB", root)), "provAB_highDispersal_logROS")
   expect_true(is.na(pp$.v2_province_run_dir("provSK", root)))
 })
+
+test_that(".v2_cc_check() compares the rows both hold, and stops when they share none", {
+  map <- data.table(vegType = "All species", ageClass = ac, value = c(0.4, 0.3, 0.2, 0.1))
+  saved <- data.table(
+    vegType = c(rep("All species", 3L), "Pine"),
+    ageClass = c(ac[1:3], "Old"),
+    value = c(0.4, 0.35, 0.2, 0.9)
+  )
+  expect_equal(pp$.v2_cc_check(map, saved, "Z"), 0.05)
+  expect_error(
+    pp$.v2_cc_check(map, saved[, ageClass := paste0(ageClass, "_")], "Z"),
+    "no age class to compare .* for 'Z'"
+  )
+})
+
+test_that(".province_name() names known codes and stops on an unknown one", {
+  skip_if_not_installed("LandWebUtils")
+  expect_identical(pp$.province_name(c("SK", "NT")), c("Saskatchewan", "Northwest Territories"))
+  expect_error(pp$.province_name(c("SK", "XX")), "unknown province or territory code: XX")
+})

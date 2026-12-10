@@ -493,12 +493,6 @@ v2_province_runs <- function() {
   pat <- read_v2_patches(run_dir, layer, zone, n_snapshots = nrow(lead$landscapes))
   geom <- read_v2_polygon(run_dir, layer, polygon)
   comp <- v2_cc_composition(run_dir, geom, age_classes, age_cutoffs)
-  cmp <- merge(
-    comp$by_age[vegType == "All species"],
-    lead$cc,
-    by = c("vegType", "ageClass"),
-    suffixes = c("_map", "_saved")
-  )
   list(
     forest_nrv = forest_nrv,
     px_nrv = px_nrv,
@@ -506,14 +500,37 @@ v2_province_runs <- function() {
     forest_cc = sum(comp$share$n_pixels),
     patch_nrv = pat$nrv,
     patch_cc = pat$cc,
-    cc_check = max(abs(cmp$value_map - cmp$value_saved), na.rm = TRUE)
+    cc_check = .v2_cc_check(comp$by_age[vegType == "All species"], lead$cc, zone)
   )
 }
 
-## a province's or territory's English name, from its two-letter code
+## The largest difference between v2's current-condition maps (`map`) and the current shares it saved
+## (`saved`), over the rows (vegType, ageClass) both hold. Stops when they share none, where max()
+## would return -Inf, which reads as a pass.
+.v2_cc_check <- function(map, saved, zone) {
+  cmp <- merge(map, saved, by = c("vegType", "ageClass"), suffixes = c("_map", "_saved"))
+  d <- abs(cmp$value_map - cmp$value_saved)
+  if (all(is.na(d))) {
+    stop(
+      "no age class to compare between v2's current-condition maps and its saved shares for '",
+      zone,
+      "'",
+      call. = FALSE
+    )
+  }
+  max(d, na.rm = TRUE)
+}
+
+## a province's or territory's English name, from its two-letter code; stops on a code it does not
+## know, which would otherwise name a CSV "NA.csv"
 .province_name <- function(code) {
   codes <- LandWebUtils:::.canadaJurisdictionCodes()
-  unname(names(codes)[match(code, codes)])
+  out <- unname(names(codes)[match(code, codes)])
+  bad <- unique(code[is.na(out)])
+  if (length(bad)) {
+    stop("unknown province or territory code: ", paste(bad, collapse = ", "), call. = FALSE)
+  }
+  out
 }
 
 ## ---- pooling ------------------------------------------------------------------------------------
