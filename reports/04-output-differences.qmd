@@ -15,6 +15,7 @@ fig-height: 6
 tbl-pos: "H"
 params:
   data_file: ""
+  province_file: ""
 bibliography:
   - ../citations/references.bib
 csl: ../citations/ecology-letters.csl
@@ -39,6 +40,13 @@ source("R/report04_helpers.R")
 rd <- if (nzchar(params$data_file)) readRDS(params$data_file) else tar_read(report04Data)
 ## the CSV supplement of full percentile tables (target report04PercentilesCsv); none by hand
 pct_csv <- if (nzchar(params$data_file)) NA_character_ else tar_read(report04PercentilesCsv)
+## the tenures pooled by province (target provincePooled, R/province_pool.R) and their CSVs (target
+## provinceCsvs); rendered by hand, `province_file` names an .rds of the pooled list
+if (nzchar(params$data_file) && !nzchar(params$province_file)) {
+  stop("rendering by hand: params$province_file must name an .rds of target provincePooled")
+}
+pv <- if (nzchar(params$data_file)) readRDS(params$province_file) else tar_read(provincePooled)
+prov_csv <- if (nzchar(params$data_file)) NA_character_ else tar_read(provinceCsvs)
 
 fig_dir <- file.path("outputs", "_reports", "figures", "04-output-differences")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
@@ -175,6 +183,20 @@ cat(
     "They lie in %s; @sec-by-tenure groups them by jurisdiction.",
     and_list(ten[, .N, by = province][, sprintf("%s (%d)", prov_name(province), N)])
   ),
+  if (any(pv$sets$version == "v2")) {
+    ## province-wide: both versions over the same tenures (pool_provinces(), set "v2")
+    po <- dcast(
+      pv$age$long[set == "v2" & vegType == "All species" & ageClass == ac[[length(ac)]]],
+      province ~ version,
+      value.var = "p50"
+    )
+    ## as @sec-prov-age compares them: a difference under 2 percentage points is "within 2 points"
+    po[, kind := fcase(abs(v3 - v2) < 0.02, "near", v3 < v2, "lower", default = "higher")]
+    sprintf(
+      "Version 3 made no province-wide runs; pooling its tenures by province or territory (@sec-provinces), and comparing them with version 2's provincial runs over the same tenures in the %d provinces where those runs reported on them, version 3's median share of %s forest is lower in %d, higher in %d and within 2 percentage points in %d.",
+      nrow(po), tolower(ac[[length(ac)]]), sum(po$kind == "lower"), sum(po$kind == "higher"), sum(po$kind == "near")
+    )
+  },
   if (!is.null(rd$uncompared)) {
     sprintf(
       "Of the other %d tenures that version 3 reports on, version 2 %s (@sec-matching).",
@@ -313,7 +335,7 @@ if (!is.null(unc)) {
   cat(
     "",
     "Version 2 also simulated whole provinces and territories (Alberta, Saskatchewan, Manitoba and the southern Northwest Territories) and the whole LandWeb area, each as one landscape, and summarised each province or territory as a whole.",
-    "Version 3 simulates groups of tenures that share an ecoregion and reports by tenure and by group; it has no province-wide results, so the province-wide summaries are not compared.",
+    "Version 3 simulates groups of tenures that share an ecoregion and reports by tenure and by group; @sec-provinces pools its tenures by province or territory and compares them with version 2 over the same tenures.",
     if (length(prov_ten)) {
       sprintf(
         "The provincial runs also reported on tenure polygons, matched to the version 3 tenures by overlap; %s %s compared from them, as no run made for a tenure reported on %s.",
@@ -906,6 +928,369 @@ cat(
 
 {{< pagebreak >}}
 
+# Province-wide results {#sec-provinces}
+
+```{r}
+#| include: false
+## the pooled sets (pool_provinces(), R/province_pool.R): per jurisdiction, version 3 over all its
+## tenures (set "all"), and both versions over the tenures with a version 2 polygon (set "v2")
+ps <- pv$sets
+p_order <- intersect(names(.report04_provinces), unique(ps$province))
+v2_provs <- intersect(p_order, ps[version == "v2", province])
+n_ps <- function(p, s, v = "v3") ps[province == p & set == s & version == v]
+set_lab <- c(all = "All", v2 = "v2 polygons")
+## a jurisdiction's figure rows: its sets, labelled with their number of tenures
+prov_rows <- function(d) {
+  d <- copy(d)[province %in% p_order]
+  d[, name := sprintf("%s (%d)", set_lab[set], n_ps(province[[1L]], set[[1L]])$tenures), by = .(province, set)]
+  d
+}
+## the by-tenure figures' layout, with the jurisdictions' names wrapped so that the panels keep the width
+prov_facets <- function(free_x = FALSE) {
+  wrapped <- vapply(.report04_provinces, function(n) paste(strwrap(n, 12), collapse = "\n"), character(1))
+  facet_grid(
+    province ~ facet,
+    scales = if (free_x) "free" else "free_y",
+    space = "free_y",
+    labeller = labeller(province = as_labeller(wrapped), facet = label_wrap_gen(width = 10))
+  )
+}
+n_rows <- uniqueN(ps[, .(province, set)])
+h_prov <- function(top = 1) top + 0.3 * n_rows + 0.12 * length(p_order)
+## a share in percent, "<1" for a small non-zero one
+pct_lt1 <- function(x) ifelse(!is.na(x) & x > 0 & x < 0.005, "<1", pct(x))
+## "the Northwest Territories"
+prov_the <- function(p) ifelse(p == "NT", paste("the", prov_name(p)), prov_name(p))
+## "all 6", "5 of 6"
+of_n <- function(k, n) if (k == n) sprintf("all %d", n) else sprintf("%d of %d", k, n)
+## vegetation types in a sentence
+veg_prose <- function(v) {
+  l <- report05_veg_label(v)
+  l[v == "Doug_fir"] <- "Douglas-fir"
+  l
+}
+old_cls <- ac[[length(ac)]]
+p_age <- pv$age$long[vegType == "All species"]
+p_old <- p_age[ageClass == old_cls]
+oldv <- function(p, s, v) p_old[province == p & set == s & version == v]
+## the jurisdictions without a version 2 polygon, by what version 2 did there
+no_v2 <- setdiff(p_order, v2_provs)
+whole_v2 <- intersect(no_v2, pv$v2_whole$province)
+## the pooled tenures that @sec-by-tenure compares from another v2 run, and those of them whose run's
+## settings (dispersal, regeneration) differ from the provincial run's
+key_set <- c("dispersal", "resprout", "aspen_resprout_ages", "shade")
+pooled_v2 <- pv$v2_polygons[, .(tenure, province)]
+prov_run <- unique(pv$v2_runs[, .(province, prov_run = run_dir)])
+ten_run <- merge(merge(pooled_v2, unique(rd$runs[, .(tenure, run_dir)]), by = "tenure"), prov_run, by = "province")
+other_run <- ten_run[run_dir != prov_run, tenure]
+set_cmp <- merge(
+  merge(pooled_v2, rd$runs[setting %in% key_set, .(tenure, setting, value)], by = "tenure"),
+  pv$v2_runs[setting %in% key_set, .(province, setting, prov_value = value)],
+  by = c("province", "setting")
+)
+other_set <- unique(set_cmp[tenure %in% other_run & value != prov_value, tenure])
+prov_disp <- unique(pv$v2_runs[setting == "dispersal", value])
+prov_resp <- unique(pv$v2_runs[setting == "resprout", value])
+```
+
+```{r}
+#| output: asis
+v2_counts <- vapply(v2_provs, function(p) {
+  k <- n_ps(p, "v2")$tenures
+  n <- n_ps(p, "all")$tenures
+  if (k < n) {
+    sprintf("%d of the %d tenures in %s", k, n, prov_the(p))
+  } else if (n == 2L) {
+    sprintf("both tenures in %s", prov_the(p))
+  } else {
+    sprintf("all %d tenures in %s", n, prov_the(p))
+  }
+}, character(1))
+cat(
+  "Version 3 made no province-wide runs.",
+  "Its province-wide results pool the tenures of each province or territory: in each simulated landscape, each tenure is taken from the same replicate and year of its own study-area group's simulations, and the forest of all the tenures is added up, so that each tenure counts in proportion to its forest area.",
+  "The study-area groups are separate simulations, so a pooled landscape combines one landscape of each group, and the spread of the pooled values is that of the groups simulated apart, not that of one simulation of the whole province.",
+  "Old forest in large patches is the sum of the tenures' patch areas; patches are measured within each tenure, so a patch that crosses a tenure boundary counts as two smaller ones.",
+  "",
+  sprintf(
+    "Version 2 is pooled the same way over the same tenures, where one of its provincial runs reported on a tenure as a polygon of its own: %s.",
+    and_list(v2_counts)
+  ),
+  "Each of these polygons covers at least 90% of its tenure, and at least 90% of it lies in the tenure; in Alberta they are forest management units.",
+  if (length(other_run)) {
+    sprintf(
+      "These values come from the provincial runs%s, not from the runs @sec-by-tenure compares tenure by tenure: %d of the %d tenures are compared there from another version 2 run, %d of them from a run with other settings (@tbl-runs gives each tenure's run).",
+      if (length(prov_disp) == 1L && prov_disp == "high" && length(prov_resp) == 1L && prov_resp == "all") {
+        ", which used high seed dispersal and made every species resprout after fire"
+      } else {
+        ""
+      },
+      length(other_run), nrow(pooled_v2), length(other_set)
+    )
+  },
+  if (length(no_v2)) {
+    sprintf(
+      "Version 2 has no such polygons in %s%s.",
+      and_list(prov_the(no_v2)),
+      if (setequal(whole_v2, no_v2)) {
+        sprintf(
+          "; it reported on %s only as a whole (@sec-prov-v2-whole)",
+          if (length(no_v2) == 1L) "it" else "each"
+        )
+      } else if (length(whole_v2)) {
+        sprintf(
+          "; it reported on %s only as a whole (@sec-prov-v2-whole)",
+          and_list(prov_the(whole_v2))
+        )
+      } else {
+        ""
+      }
+    )
+  },
+  {
+    dropped <- ps[version == "v3" & landscapes_dropped > 0]
+    if (nrow(dropped)) {
+      sprintf(
+        "Some groups have landscapes that others lack, and only the landscapes every pooled tenure has are kept: %s.",
+        paste(dropped[, sprintf("%d left out in %s (%s)", landscapes_dropped, prov_the(province), tolower(set_lab[set]))], collapse = "; ")
+      )
+    }
+  },
+  "The figures show, for each province or territory, version 3 over all its tenures (\"All\"), and both versions over the tenures with a version 2 polygon (\"v2 polygons\"), with the number of tenures pooled in brackets; where not every tenure has a version 2 polygon, the two rows cover different areas.",
+  "Today's share of old forest in version 3 is understated for the reason given in @sec-patches.",
+  sep = "\n"
+)
+```
+
+```{r}
+#| label: tbl-provinces
+#| tbl-cap: "Tenures pooled in each province or territory, their area simulated as forest today, and the number of pooled simulated landscapes, for all tenures (version 3) and for the tenures with a version 2 polygon (both versions)."
+tp <- rbindlist(lapply(p_order, function(p) {
+  a <- n_ps(p, "all")
+  b3 <- n_ps(p, "v2")
+  b2 <- n_ps(p, "v2", "v2")
+  na <- function(x, f) if (nrow(x)) f(x) else "--"
+  data.table(
+    Jurisdiction = prov_name(p),
+    Tenures = a$tenures,
+    `Forest v3 (kha)` = ha(a$forest_cc_ha / 1000),
+    Landscapes = a$landscapes,
+    `With v2 polygon` = na(b3, function(x) as.character(x$tenures)),
+    `Their forest v2 (kha)` = na(b2, function(x) ha(x$forest_cc_ha / 1000)),
+    `Their forest v3 (kha)` = na(b3, function(x) ha(x$forest_cc_ha / 1000)),
+    `Landscapes v2` = na(b2, function(x) as.character(x$landscapes))
+  )
+}))
+report_kbl(tp, widths = c(11, 3.5, 4.5, 5, 4.5, 4.5, 4.5, 4.5), align = "lrrrrrrr")
+```
+
+## Age structure of all forest {#sec-prov-age}
+
+```{r}
+#| output: asis
+## on the same tenures: version 3's median share of old forest against version 2's
+cmp_old <- rbindlist(lapply(v2_provs, function(p) {
+  data.table(province = p, v2 = oldv(p, "v2", "v2")$p50, v3 = oldv(p, "v2", "v3")$p50)
+}))
+cmp_old[, kind := fcase(abs(v3 - v2) < 0.02, "near", v3 < v2, "lower", default = "higher")]
+cmp_phrase <- function(k, what) {
+  d <- cmp_old[kind == k]
+  if (!nrow(d)) {
+    return(NULL)
+  }
+  sprintf("%s in %s", what, and_list(d[, sprintf("%s (%s%% against %s%%)", prov_the(province), pct(v3), pct(v2))]))
+}
+## where today's share in version 3 is under a quarter of the simulated median, all tenures pooled
+low_cc <- p_old[set == "all" & version == "v3" & cc < 0.25 * p50, province]
+cat(
+  "@tbl-prov-old gives the pooled share of old forest, and @fig-prov-age the share of all forest in each age class, for each province or territory.",
+  if (nrow(cmp_old)) {
+    sprintf(
+      "Over the same tenures, version 3's median share of old forest is %s.",
+      and_list(c(
+        cmp_phrase("lower", "lower than version 2's"),
+        cmp_phrase("higher", "higher than version 2's"),
+        cmp_phrase("near", "within 2 percentage points of version 2's")
+      ))
+    )
+  },
+  if (length(low_cc)) {
+    sprintf(
+      "In %s, today's share of old forest in version 3's current condition is less than a quarter of the simulated median (@sec-patches gives the reason).",
+      and_list(prov_the(low_cc))
+    )
+  },
+  sep = "\n"
+)
+```
+
+```{r}
+#| label: tbl-prov-old
+#| tbl-cap: "Pooled share of all forest that is old, in percent: the median and middle half of the pooled simulated landscapes, and the current condition, for version 3 over all the tenures, and for both versions over the tenures with a version 2 polygon."
+ot <- rbindlist(lapply(p_order, function(p) {
+  a <- oldv(p, "all", "v3")
+  b2 <- oldv(p, "v2", "v2")
+  b3 <- oldv(p, "v2", "v3")
+  or_dash <- function(x, f) if (nrow(x)) f(x) else "--"
+  data.table(
+    Jurisdiction = prov_name(p),
+    `All: v3 median` = pct(a$p50),
+    `All: v3 middle half` = sprintf("%s-%s", pct(a$p25), pct(a$p75)),
+    `All: v3 today` = pct_lt1(a$cc),
+    `v2 polygons: v2 median` = or_dash(b2, function(x) pct(x$p50)),
+    `v2 polygons: v2 today` = or_dash(b2, function(x) pct_lt1(x$cc)),
+    `v2 polygons: v3 median` = or_dash(b3, function(x) pct(x$p50)),
+    `v2 polygons: v3 today` = or_dash(b3, function(x) pct_lt1(x$cc))
+  )
+}))
+report_kbl(ot, widths = c(11, 4, 4.5, 4, 4.5, 4.5, 4.5, 4.5), align = "lrrrrrrr")
+```
+
+```{r}
+#| label: fig-prov-age
+#| fig-cap: "Pooled share of all forest in each age class, by province or territory: the median (dot) and middle half (bar) of the pooled simulated landscapes, and the current condition (red circle), in version 2 (blue) and version 3 (green). The number of tenures pooled is in brackets."
+#| fig-height: !expr h_prov()
+#| fig-width: 6.2
+d <- prov_rows(p_age)
+d[, facet := factor(ageClass, levels = ac)]
+p <- report04_range_plot(d, xlab = "Share of all forest (%)") + prov_facets()
+report05_save_png(p, fig_dir, "province_age_structure", 6.2, h_prov())
+p
+```
+
+## Forest composition {#sec-prov-composition}
+
+```{r}
+#| output: asis
+p_share <- pv$share$long[province %in% p_order]
+## the types the figure shows: those leading 2% or more of the forest, simulated (75th percentile) or
+## today, in some jurisdiction; the others are named in the text
+all_types <- intersect(
+  c("Fir", "Decid", "Pine", "Bl_Spruce", "Wh_Spruce", "Doug_fir", "Mixed"),
+  unique(p_share$vegType)
+)
+p_types <- intersect(
+  all_types,
+  p_share[(n > 0 & p75 >= 0.02) | (!is.na(cc) & cc >= 0.02), unique(vegType)]
+)
+minor_types <- setdiff(all_types, p_types)
+dec <- p_share[set == "all" & version == "v3" & vegType == "Decid"]
+cat(
+  "@fig-prov-share shows the pooled share of forest that each vegetation type leads.",
+  if (length(minor_types)) {
+    sprintf(
+      "%s %s less than 2%% of the forest in every province and territory, in both versions and today, and %s not shown.",
+      and_list(veg_prose(minor_types)),
+      if (length(minor_types) == 1L) "leads" else "lead",
+      if (length(minor_types) == 1L) "is" else "are"
+    )
+  },
+  if (nrow(dec)) {
+    sprintf(
+      "Version 3 simulates more deciduous-led forest than today's in %s provinces and territories (all tenures pooled).",
+      of_n(sum(dec$p50 > dec$cc, na.rm = TRUE), nrow(dec))
+    )
+  },
+  sep = "\n"
+)
+```
+
+```{r}
+#| label: fig-prov-share
+#| fig-cap: "Pooled share of forest led by each vegetation type, by province or territory: the median (dot) and middle half (bar) of the pooled simulated landscapes, and the current condition (red circle), in version 2 (blue) and version 3 (green). The number of tenures pooled is in brackets."
+#| fig-height: !expr h_prov(1.3)
+#| fig-width: 6.2
+d <- prov_rows(p_share[vegType %in% p_types])
+d[, facet := factor(report05_veg_label(vegType), levels = report05_veg_label(p_types))]
+p <- report04_range_plot(d, xlab = "Share of forest (%)") + prov_facets()
+report05_save_png(p, fig_dir, "province_composition", 6.2, h_prov(1.3))
+p
+```
+
+## Old forest in large patches {#sec-prov-patches}
+
+```{r}
+#| output: asis
+pp_share <- pv$patch_share$long[province %in% p_order]
+big <- max(pp_share$min_patch_ha)
+bp <- pp_share[min_patch_ha == big & set == "all" & version == "v3"]
+cat(
+  "@fig-prov-patches shows the pooled area of old forest in patches of at least each size, as a share of the area simulated as forest today; the CSV files hold the areas in hectares.",
+  sprintf(
+    "With all tenures pooled, version 3's median share of forest in old patches of %s ha or more is above today's in %s provinces and territories.",
+    ha(big), of_n(sum(bp$p50 > bp$cc, na.rm = TRUE), nrow(bp))
+  ),
+  sep = "\n"
+)
+```
+
+```{r}
+#| label: fig-prov-patches
+#| fig-cap: "Pooled area of old forest in patches of at least the size shown, as a share of the area simulated as forest today, by province or territory: the median (dot) and middle half (bar) of the pooled simulated landscapes, and the current condition (red circle), in version 2 (blue) and version 3 (green). The number of tenures pooled is in brackets."
+#| fig-height: !expr h_prov()
+#| fig-width: 6.2
+d <- prov_rows(pp_share)
+d[, facet := factor(
+  sprintf("%s ha or more", ha(min_patch_ha)),
+  levels = sprintf("%s ha or more", ha(sort(unique(min_patch_ha))))
+)]
+p <- report04_range_plot(d, xlab = "Old forest in large patches (% of forest)") + prov_facets()
+report05_save_png(p, fig_dir, "province_old_forest_patches", 6.2, h_prov())
+p
+```
+
+```{r}
+#| output: asis
+## version 2's whole-province summaries, for the jurisdictions of this build that it ran
+has_whole <- nrow(pv$v2_whole) > 0L
+if (has_whole) {
+  cat(
+    "## Version 2's whole-province summaries {#sec-prov-v2-whole}",
+    "",
+    paste0(
+      "Version 2 also summarised each provincial run over the whole province or territory it simulated, including land outside the tenures",
+      {
+        wa <- unique(pv$v2_whole[kind == "whole area", province])
+        if (length(wa)) {
+          sprintf(
+            ", and its whole-area run over the part of each province in the LandWeb area, which is the only version 2 summary for %s",
+            and_list(prov_the(wa[order(match(wa, p_order))]))
+          )
+        } else {
+          ""
+        }
+      },
+      "."
+    ),
+    "@tbl-prov-v2-whole gives those summaries for old forest, beside version 3 over all the tenures; the areas differ, so the two are not a like-for-like comparison.",
+    "",
+    sep = "\n"
+  )
+}
+```
+
+```{r}
+#| label: tbl-prov-v2-whole
+#| eval: !expr isTRUE(get0("has_whole", ifnotfound = FALSE))
+#| include: !expr isTRUE(get0("has_whole", ifnotfound = FALSE))
+#| tbl-cap: "Share of all forest that is old: version 2 over the whole province or territory (provincial runs) or the part of it in the LandWeb area (whole-area run), and version 3 over all the tenures pooled, in percent. Median and middle half of the simulated landscapes, and the current condition of each version."
+w <- pv$v2_whole[ageClass == old_cls]
+w3 <- p_old[set == "all" & version == "v3"]
+wt <- w[order(match(province, p_order)), .(
+  Jurisdiction = prov_name(province),
+  `v2 run` = kind,
+  `v2 median` = pct(p50),
+  `v2 middle half` = sprintf("%s-%s", pct(p25), pct(p75)),
+  `v2 today` = pct_lt1(cc),
+  `v3 median` = pct(w3$p50[match(province, w3$province)]),
+  `v3 middle half` = sprintf("%s-%s", pct(w3$p25[match(province, w3$province)]), pct(w3$p75[match(province, w3$province)])),
+  `v3 today` = pct_lt1(w3$cc[match(province, w3$province)])
+)]
+report_kbl(wt, widths = c(10, 5, 4, 4.5, 4, 4, 4.5, 4), align = "llrrrrrr")
+```
+
+{{< pagebreak >}}
+
 # Results by tenure {#sec-by-tenure}
 
 ## Reading the figures
@@ -982,6 +1367,20 @@ It has one row per tenure, version, metric and class.
 The metrics are the share of each vegetation type's forest in each age class, the share of all forest in each age class by ecological sub-region, the share of forest each type leads, and the area of old forest in patches of at least 100, 500, 1,000 and 5,000 ha, in hectares and as a share of the version's area simulated as forest.
 For each, it gives the current condition, the number of simulated landscapes, and the minimum, 12.5th, 25th, 50th, 75th and 87.5th percentiles and maximum of the simulated values.
 
+The province-wide results (@sec-provinces) are in one CSV file per province or territory, in
+
+```{r}
+#| output: asis
+if (is.na(prov_csv[1L])) {
+  cat("`outputs/_provinces/` (target `provinceCsvs`; not written for a render by hand).\n")
+} else {
+  cat(sprintf("`%s/`.\n", report05_relpath(dirname(prov_csv[[1L]]))))
+}
+```
+
+Each has one row per set of tenures pooled (all tenures, or those with a version 2 polygon), version, metric and class.
+Its metrics are the share of all forest in each age class, the share of each vegetation type's forest in each age class, the share of forest each type leads, and the area of old forest in large patches, in hectares and as a share of the area simulated as forest today; for each, the same current condition, number of landscapes and percentiles.
+
 {{< pagebreak >}}
 
 # Appendix B: Data and code {.unnumbered}
@@ -994,8 +1393,13 @@ This report was built from the LandWeb v3 `targets` pipeline on `r rd$built`.
   Read back over each version 2 polygon, those maps reproduce the current-condition age-class shares that version 2 saved to within `r format(signif(100 * max(rd$checks$v2_cc_map_vs_saved, na.rm = TRUE), 2))` percentage points.
 - Version 2 area simulated as forest: the mean, over the simulated landscapes, of the forest pixels in each polygon; the share of forest in old-forest patches uses each version's current-condition forest (version 2: the pixels of its current-condition maps with a vegetation type and an age; version 3: the area simulated as forest, as in report 05).
 - Which version 2 run is compared for a tenure that several runs covered: the run its 2021 report used, found by matching the report's old-forest patch ranges to the runs' summary files; where no 2020 or 2021 report gives results for the tenure, the run the authors chose, the one with the most recent summaries (column "Why this run"; @tbl-not-compared lists the other runs).
-- Matching of version 2 polygons to version 3 tenures: `v2_v3_crosswalk()` and `v2_unmatched()` in `R/fma_boundary_change.R`; run directories by `v2_run_dir()`, which takes `<run>_highDispersal_logROS`, else `<run>_aspenDispersal_logROS`, and for the Manitoba provincial run its log-rate-of-spread run of 2023-03-10 (`.v2_dated_runs`); what version 2 did with the tenures not compared: `v2_uncompared()`.
+- Matching of version 2 polygons to version 3 tenures: `v2_v3_crosswalk()` and `v2_unmatched()` in `R/fma_boundary_change.R`; run directories by `v2_run_dir()`, which takes `<run>_highDispersal_logROS`, else `<run>_aspenDispersal_logROS`, and for the Manitoba provincial run its log-rate-of-spread run of 2023-03-10 (`.v2_dated_runs`); for the Northwest Territories run, the run of 2021-03-08 (`.v2_province_dirs`, `R/province_pool.R`); what version 2 did with the tenures not compared: `v2_uncompared()`.
 - Reporting-boundary comparison: `fma_boundary_compare()` (`R/fma_boundary_change.R`), against the version 2 runs' `ml_preamble.rds`.
+- Province-wide results: target `provincePooled` (`pool_provinces()`, `R/province_pool.R`), from one target per study-area group, `provinceCounts_<group>` (`province_tenure_counts()`).
+  Version 3's pixels of each vegetation type and age class are `leadingShare` times each tenure's forest pixels, counted from the vegetation-type and time-since-fire maps `NRV_summary` read, within each tenure clipped to its group's reporting area as `NRV_summary` clips it.
+  The area simulated as forest in @tbl-provinces counts these pixels (forest with an age class), so it can differ slightly from the sum of the tenures' areas in @tbl-runs.
+  Every product is a whole number to within `r format(signif(pv$checks$v3_max_frac, 2))` pixels, and in `r if (pv$checks$v3_common_factor == 0) "every one" else sprintf("all but %s", format(pv$checks$v3_common_factor, big.mark = ","))` of the `r format(pv$checks$v3_landscapes, big.mark = ",")` tenure-landscapes (current conditions included) the counts have no common factor, so a whole product fixes the count.
+  Version 2's are the `NPixels` of its summary files and, for today, its current-condition maps`r if (nrow(pv$checks$v2)) sprintf(", which reproduce the current share of all forest in each age class that version 2 saved for those polygons to within %s percentage points", format(signif(100 * max(pv$checks$v2$v2_cc_map_vs_saved), 2))) else ""`; the polygons are listed in `v2_province_polygons()`.
 - Standalone copies of the figures: `` `r report05_relpath(fig_dir)` ``.
 
 ::: {.landscape}

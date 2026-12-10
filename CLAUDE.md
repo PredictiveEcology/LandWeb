@@ -31,6 +31,7 @@ outputs/
   _growthCurves/        # SHARED, study-area-INDEPENDENT growth-curve fit (every species, once)
     resamples/r001/ …   #   the fit repeated on bootstrap samples of plots (uncertainty)
   _extended_analyses/   # SHARED, LTHFC domain-wide analyses
+  _provinces/           # SHARED, each province's tenures pooled across study areas (report 04 CSVs)
   _reference/           # shared reference layers
   _reports/             # SHARED, domain-wide Quarto reports (00-03, 06)
 logs/                   # run + crew worker logs — NEVER put logs in outputs/
@@ -46,6 +47,8 @@ logs/                   # run + crew worker logs — NEVER put logs in outputs/
     `.studyAreaName = "_factorial_"` sentinel so it is built **once and reused across study
     areas**. Nesting it per-area would defeat that and force a costly (~2 h) rebuild per area.
   - `_extended_analyses` — LTHFC domain-wide, not per-FMA.
+  - `_provinces` — each province's tenures pooled across the study-area groups
+    (`provinceCsvs`, R/province_pool.R), one CSV per province.
   - `_growthCurves` — the growth-curve traits, fitted once for every species from the plots in
     the ecoprovinces touching the LandWeb area, and applied to each study area's units
     (`speciesTraits_<sa>`). `resamples/rNNN/` holds the refits on bootstrap samples of whole plots

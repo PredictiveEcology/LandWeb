@@ -27,7 +27,9 @@ why they were made, and each module’s own `NEWS.md` lists its changes.
     `NRV_summary` and `burnSummaries` replace `timeSinceFire`,
     `LandWeb_output` and `LandWeb_summary`.
 -   **Outputs:** PDF reports (00 to 07) replace the web app, which is no
-    longer hosted.
+    longer hosted. v3 makes no province-wide runs: report 04 pools each
+    province’s tenures instead, with per-province CSVs in
+    `outputs/_provinces/`.
 
 ------------------------------------------------------------------------
 

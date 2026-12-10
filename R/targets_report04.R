@@ -14,6 +14,14 @@
 ##   report04Data          build_report04_data(): the groups combined into the tables the report shows.
 ##   report04PercentilesCsv  write_report04_percentiles(): every percentile of every metric, for both
 ##                         versions, as a CSV supplement beside the PDF (the report shows a summary).
+##   provinceCounts_<sa>   province_tenure_counts() (R/province_pool.R), one per group, on a worker: the
+##                         forest pixels of each of the group's tenures, by vegetation type, age class
+##                         and simulated landscape, from NRV_summary's shares and the maps they were
+##                         computed from.
+##   provincePooled        pool_provinces(): the tenures pooled by province, and v2 over the same
+##                         tenures from its provincial runs.
+##   provinceCsvs          write_province_csvs(): the pooled percentiles, one CSV per province in
+##                         outputs/_provinces/.
 ##   report_output_differences      tar_quarto() render of reports/04-output-differences.qmd into
 ##                                  outputs/_reports/, on the controller as for reports 00-03 and 06.
 ##   report_output_differences_pub  publish_pdf(): the PDF copied into the git-tracked reports/pdf/.
@@ -23,6 +31,10 @@
 
 ## the CSV supplement of percentile tables, beside the rendered PDF (project-relative)
 report04_percentiles_csv <- "outputs/_reports/reports/04-output-differences-percentiles.csv"
+
+## the per-province CSVs of the pooled results (project-relative; study-area-independent, so at the
+## outputs/ root)
+province_csv_dir <- "outputs/_provinces"
 
 ## files the report renders from that tar_quarto() does not find in the .qmd itself
 report04_extra_files <- c(
@@ -63,8 +75,47 @@ report04_targets <- function(study_areas, pkg_fp, v2_root = "outputs_v2") {
     )
   })
   parts <- as.call(c(as.name("list"), lapply(part_names, as.name)))
+  prov_names <- paste0("provinceCounts_", study_areas)
+  prov_sa <- lapply(study_areas, function(sa) {
+    targets::tar_target_raw(
+      paste0("provinceCounts_", sa),
+      bquote({
+        pkgs <- .(pkg_fp) ## re-run when a co-developed package changes
+        .(as.name(paste0("summaries_nrv_", sa, "_files"))) ## dependency anchor: the summaries' files
+        province_tenure_counts(
+          study_area = .(sa),
+          reporting_polygons = .(as.name(paste0("reportingPolygons_", sa))),
+          study_area_reporting = SpaDES.targets::sim_objects(
+            .(as.name(paste0("preamble_", sa))),
+            objects = "studyAreaReporting",
+            files = .(as.name(paste0("preamble_", sa, "_files")))
+          )[["studyAreaReporting"]],
+          postprocess_dir = .(file.path("outputs", sa, "postprocess")),
+          mainsim_dir = .(file.path("outputs", sa, "mainSim"))
+        )
+      })
+    )
+  })
+  prov_parts <- as.call(c(as.name("list"), lapply(prov_names, as.name)))
   list(
     per_sa,
+    prov_sa,
+    targets::tar_target_raw(
+      "provincePooled",
+      bquote({
+        pkgs <- .(pkg_fp) ## re-run when a co-developed package changes
+        pool_provinces(.(prov_parts), v2_root = .(v2_root))
+      })
+    ),
+    ## the per-province percentile tables, CSVs the report names
+    targets::tar_target_raw(
+      "provinceCsvs",
+      bquote({
+        pkgs <- .(pkg_fp) ## re-run when a co-developed package changes
+        write_province_csvs(provincePooled, .(province_csv_dir))
+      }),
+      format = "file"
+    ),
     targets::tar_target_raw(
       "report04Data",
       bquote(build_report04_data(.(parts), crosswalk = v2_v3_crosswalk()))

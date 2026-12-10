@@ -523,7 +523,8 @@ read_v2_patches <- function(
 #' @param age_classes,age_cutoffs Age classes and their lower bounds.
 #'
 #' @return A list: `share` (`vegType`, `n_pixels`, `value` the share of forest) and `by_age`
-#'   (`vegType` including `"All species"`, `ageClass`, `value` the share of the type's forest).
+#'   (`vegType` including `"All species"`, `ageClass`, `n_pixels`, `value` the share of the type's
+#'   forest).
 v2_cc_composition <- function(run_dir, geom, age_classes, age_cutoffs) {
   vtm <- terra::rast(.v2_cc_vtm_file(run_dir))
   tsf <- terra::rast(file.path(run_dir, "CurrentConditionTSF.tif"))
@@ -553,7 +554,7 @@ v2_cc_composition <- function(run_dir, geom, age_classes, age_cutoffs) {
     ),
     use.names = TRUE
   )
-  list(share = share[order(vegType)], by_age = by_age[, .(vegType, ageClass, value)])
+  list(share = share[order(vegType)], by_age = by_age[, .(vegType, ageClass, n_pixels = n, value)])
 }
 
 ## ---- one study-area group --------------------------------------------------------------------
