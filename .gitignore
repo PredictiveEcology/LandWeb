@@ -99,5 +99,6 @@ logs/
 ## the Claude Code project config is shared; everything else here stays ignored
 !.claude/settings.json
 
-## per-study-area copies of report 05 that R/render_report.R renders and removes
+## per-study-area copies of report 05: R/render_report.R now renders them in a private project
+## outside the checkout; kept for leftovers of renders made before that change
 reports/*.render.qmd

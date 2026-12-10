@@ -5,11 +5,15 @@
 #| include: false
 library(data.table)
 library(kableExtra)
-.pv_gi <- tryCatch(workflowtools::info_git(), error = function(e) NULL)
-.pv_sm <- tryCatch(workflowtools::info_submodules(), error = function(e) NULL)
+## a report rendered in a private project (R/render_report.R) reads git from the real checkout, whose
+## path it is given: `git submodule status` refuses a submodule reached through a symlinked directory
+.pv_root <- Sys.getenv("LANDWEB_PROJECT_ROOT")
+.pv_root <- if (nzchar(.pv_root)) .pv_root else NULL
+.pv_gi <- tryCatch(workflowtools::info_git(.pv_root), error = function(e) NULL)
+.pv_sm <- tryCatch(workflowtools::info_submodules(.pv_root), error = function(e) NULL)
 .pv_si <- tryCatch(workflowtools::info_session(), error = function(e) NULL)
 .pv_sl <- tryCatch(workflowtools::info_spatial_libs(), error = function(e) NULL)
-.pv_head <- tryCatch(system2("git", c("rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)[1],
+.pv_head <- tryCatch(system2("git", c(if (!is.null(.pv_root)) c("-C", .pv_root), "rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)[1],
   error = function(e) NA_character_)
 .pv_branch <- tryCatch(.pv_gi$Local, error = function(e) NA_character_)
 .pv_when <- format(Sys.time(), "%Y-%m-%d %H:%M %Z")
