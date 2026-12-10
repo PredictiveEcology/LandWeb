@@ -49,14 +49,23 @@ test_that(".render_project() mirrors the project, and leaves out other renders' 
   expect_identical(readLines(file.path(r, "reports", "_filters", "f.lua")), "-- filter")
 })
 
-test_that("removing the private project leaves what its links point to", {
+test_that("removing the private project leaves what its links point to, permissions included", {
   p <- make_project()
+  ## the modes a checkout has (664 files, 775 directories), which must survive the removal
+  targets <- file.path(
+    p$proj,
+    c("_quarto.yml", "R", "R/helpers.R", "reports/05-template.qmd", "reports/_filters")
+  )
+  targets <- c(targets, p$data)
+  Sys.chmod(targets, ifelse(dir.exists(targets), "775", "664"), use_umask = FALSE)
+  before <- file.mode(targets)
   r <- rr$.render_project("05-Mine", p$proj, root = file.path(withr::local_tempdir(), "proj"))
   ## a render's own transient files, as quarto writes them
   dir.create(file.path(r, "reports", "05-Mine.render_files"))
   writeLines("tex", file.path(r, "reports", "05-Mine.render.tex"))
-  unlink(r, recursive = TRUE, force = TRUE)
+  rr$.remove_render_project(r)
   expect_false(dir.exists(r))
+  expect_identical(file.mode(targets), before)
   expect_true(file.exists(file.path(p$data, "result.csv")))
   expect_true(file.exists(file.path(p$proj, "R", "helpers.R")))
   expect_true(file.exists(file.path(p$proj, "reports", "_filters", "f.lua")))
@@ -67,9 +76,21 @@ test_that("render_report_isolated() renders a copy in its own project and leaves
   skip_if_not_installed("quarto")
   skip_if(!nzchar(Sys.which("quarto")), "the Quarto CLI is not installed")
   p <- make_project()
-  writeLines(c("project:", "  type: default", "  output-dir: _out"), file.path(p$proj, "_quarto.yml"))
   writeLines(
-    c("---", "title: T", "format: gfm", "---", "", "Body text.", "", "{{< include _appendix.qmd >}}"),
+    c("project:", "  type: default", "  output-dir: _out"),
+    file.path(p$proj, "_quarto.yml")
+  )
+  writeLines(
+    c(
+      "---",
+      "title: T",
+      "format: gfm",
+      "---",
+      "",
+      "Body text.",
+      "",
+      "{{< include _appendix.qmd >}}"
+    ),
     file.path(p$proj, "reports", "05-template.qmd")
   )
   withr::local_dir(p$proj)
@@ -88,7 +109,13 @@ test_that("render_report_isolated() renders a copy in its own project and leaves
   ## project left in the scratch directory
   expect_setequal(
     list.files("reports", all.files = TRUE, no.. = TRUE),
-    c("05-template.qmd", "_appendix.qmd", "_filters", "05-Other.render.qmd", "05-Other.render_files")
+    c(
+      "05-template.qmd",
+      "_appendix.qmd",
+      "_filters",
+      "05-Other.render.qmd",
+      "05-Other.render_files"
+    )
   )
   expect_identical(list.files(rr$.render_scratch(), pattern = "^render_05-T_"), before)
   expect_false(dir.exists(file.path("outputs", "group", "reports", "reports")))

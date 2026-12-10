@@ -61,6 +61,15 @@
   root
 }
 
+## Remove a private project made by .render_project(): the symlinks, not what they point to. Never
+## with `force = TRUE`: to make entries removable, unlink() then chmods them to 777, following the
+## symlinks, so every render made the project's top-level files and directories, its reports/ files,
+## and the shared directories its symlinks lead to (outputs/, inputs/, the store) world-writable
+## (2026-12-10). Everything in the private project is the render's own, so no chmod is needed.
+.remove_render_project <- function(root) {
+  unlink(root, recursive = TRUE, force = FALSE)
+}
+
 #' Render a per-branch report from an isolated copy of its template
 #'
 #' @param template Path to the report template, e.g. `"reports/05-study-area-report.qmd"`.
@@ -92,10 +101,10 @@ render_report_isolated <- function(
   out_dir_abs <- normalizePath(output_dir, mustWork = TRUE)
   log_file <- file.path(out_dir_abs, paste0(stub, ".quarto.log"))
 
-  ## the private project, removed whatever happens, a half-built one included (unlink() removes the
-  ## symlinks, not what they point to); on local disk, not a RAM-backed /tmp
+  ## the private project, removed whatever happens, a half-built one included; on local disk, not a
+  ## RAM-backed /tmp
   root <- tempfile(paste0("render_", stub, "_"), tmpdir = .render_scratch())
-  on.exit(unlink(root, recursive = TRUE, force = TRUE), add = TRUE)
+  on.exit(.remove_render_project(root), add = TRUE)
   .render_project(stub, ".", reports_dir, root = root)
   tmp_input <- file.path(reports_dir, paste0(stub, ".render.qmd"))
   if (!file.copy(template, file.path(root, tmp_input), overwrite = TRUE)) {
