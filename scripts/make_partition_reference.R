@@ -440,15 +440,30 @@ ts <- simp(members[, "fma_name"])
 bo <- simp(terra::aggregate(bufferOnly), 2000)
 gr <- simp(grassUntenured, 2000)
 ps <- simp(provAll[, "Name"], 2000)
-## neighbours never share a colour; the labels carry each group's identity
-adj <- sf::st_is_within_distance(gs, dist = 2000)
-adj <- lapply(seq_along(adj), function(i) setdiff(adj[[i]], i))
-PAL <- c("#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7", "#d4a514", "#c2185b")
+## colours: groups sharing a border never share one; where possible, neither do groups within
+## 100 km of any piece of a group, so a group's separate pieces stand out from what surrounds them.
+## The labels carry each group's identity (numbers on every piece of 500 km2 or more).
+others <- function(x) lapply(seq_along(x), function(i) setdiff(x[[i]], i))
+touch <- others(sf::st_is_within_distance(gs, dist = 2000))
+near <- others(sf::st_is_within_distance(gs, dist = 100000))
+PAL <- c(
+  "#2a78d6",
+  "#eb6834",
+  "#1baf7a",
+  "#4a3aa7",
+  "#d4a514",
+  "#c2185b",
+  "#26c6da",
+  "#a0522d",
+  "#e07bd0"
+)
 col <- rep(NA_integer_, nrow(gs))
-for (i in order(lengths(adj), decreasing = TRUE)) {
+for (i in order(lengths(touch), lengths(near), decreasing = TRUE)) {
   cnt <- tabulate(col[!is.na(col)], nbins = length(PAL))
-  free <- setdiff(seq_along(PAL), stats::na.omit(col[adj[[i]]]))
-  col[i] <- free[which.min(cnt[free])]
+  free <- setdiff(seq_along(PAL), stats::na.omit(col[touch[[i]]]))
+  apart <- setdiff(free, stats::na.omit(col[near[[i]]]))
+  pool <- if (length(apart)) apart else free
+  col[i] <- pool[which.min(cnt[pool])]
 }
 stopifnot(!anyNA(col))
 gs$fill <- PAL[col]
@@ -472,11 +487,24 @@ ecoShort <- vapply(
   },
   character(1)
 )
+## the full label (number, name, ecoregions) on each group's largest piece; the number alone on
+## each of its other pieces of 500 km2 or more
+sf::st_agr(gs) <- "constant"
+pieces <- sf::st_cast(sf::st_cast(gs[, c("group", "id")], "MULTIPOLYGON"), "POLYGON")
+pieces$km2 <- as.numeric(sf::st_area(pieces)) / 1e6
+pieces <- pieces[order(pieces$id, -pieces$km2), ]
+largest <- !duplicated(pieces$id)
+pieces <- pieces[largest | pieces$km2 >= 500, ]
 lab <- cbind(
-  sf::st_drop_geometry(gs),
-  sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(gs)))
+  sf::st_drop_geometry(pieces),
+  sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(pieces)))
 )
-lab$label <- paste0(tab$id, " ", tab$group, "\n", ecoShort)
+lab$full <- !duplicated(lab$id)
+lab$label <- ifelse(
+  lab$full,
+  paste0(lab$id, " ", lab$group, "\n", ecoShort[match(lab$id, tab$id)]),
+  as.character(lab$id)
+)
 ## the key to the initials on the labels shown, wrapped to the figure's width (in characters)
 ecoKey <- function(labs, width) {
   shown <- unique(unlist(strsplit(sub("^[^\n]*\n", "", labs$label), "+", fixed = TRUE)))
@@ -499,15 +527,14 @@ drawMap <- function(xlim, ylim, labs, title, labelSize, width) {
   ggplot() +
     geom_sf(data = ps, fill = "grey96", colour = "grey80", linewidth = 0.3) +
     geom_sf(data = gr, aes(fill = "Excluded grassland ecoregions (not simulated)"), colour = NA) +
-    geom_sf(data = gs, aes(fill = I(fill)), alpha = 0.45, colour = NA) +
+    geom_sf(data = gs, aes(fill = I(fill)), alpha = 0.55, colour = NA) +
     geom_sf(data = es, aes(colour = nm[2], linetype = nm[2], linewidth = nm[2]), fill = NA) +
     geom_sf(data = ts, aes(colour = nm[3], linetype = nm[3], linewidth = nm[3]), fill = NA) +
     geom_sf(data = gs, aes(colour = nm[1], linetype = nm[1], linewidth = nm[1]), fill = NA) +
     geom_sf(data = bo, aes(colour = nm[4], linetype = nm[4], linewidth = nm[4]), fill = NA) +
     ggrepel::geom_label_repel(
       data = labs,
-      aes(X, Y, label = label),
-      size = labelSize,
+      aes(X, Y, label = label, size = ifelse(full, labelSize, labelSize * 0.85)),
       lineheight = 0.85,
       fontface = "bold",
       label.padding = unit(0.1, "lines"),
@@ -529,6 +556,7 @@ drawMap <- function(xlim, ylim, labs, title, labelSize, width) {
     scale_colour_manual(values = keyOutline, name = NULL) +
     scale_linetype_manual(values = keyLine, name = NULL) +
     scale_linewidth_manual(values = keyWidth, name = NULL) +
+    scale_size_identity() +
     guides(
       colour = guide_legend(order = 1, override.aes = list(fill = NA)),
       linetype = guide_legend(order = 1),
@@ -538,13 +566,16 @@ drawMap <- function(xlim, ylim, labs, title, labelSize, width) {
     coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
     labs(
       title = title,
-      subtitle = wrapText(
-        paste(
-          "Each bold outline is one group; dotted lines are the ecoregions inside it.",
-          "Colours only tell neighbours apart; numbers key to the table, letters to the ecoregions",
-          "below (those holding at least 5% of the group's land)."
-        ),
-        width * 0.75
+      subtitle = paste0(
+        "Numbers on separate pieces show which group they belong to.\n",
+        wrapText(
+          paste(
+            "Each bold outline is one group; dotted lines are the ecoregions inside it.",
+            "Colours only tell neighbours apart; numbers key to the table, letters to the",
+            "ecoregions below (those holding at least 5% of the group's land)."
+          ),
+          width * 0.75
+        )
       ),
       caption = ecoKey(labs, width),
       x = NULL,
