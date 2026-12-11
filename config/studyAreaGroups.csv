@@ -2,23 +2,43 @@
 "AspenParkland_AB_1","AspenParklandAB","piece","Aspen Parkland","10","AB",59018.7
 "BorealTransition_AB_1","AspenParklandAB","piece","Boreal Transition","9","AB",42880.4
 "AspenParkland_MB_1","AspenParklandMB","piece","Aspen Parkland","10","MB",31854.1
+"LakeManitobaPlain_MB_1","AspenParklandMB","piece","Lake Manitoba Plain","10","MB",25737.9
 "BorealTransition_MB_1","AspenParklandMB","piece","Boreal Transition","9","MB",1366.2
 "AspenParkland_SK_1","AspenParklandSK","piece","Aspen Parkland","10","SK",81359.9
-"BorealTransition_SK_1","AspenParklandSK","piece","Boreal Transition","9","SK",48539.8
-"BorealMountainsandPlateaus_BC_1","BorealMountainsandPlateaus","piece","Boreal Mountains and Plateaus","12","BC",84.5
+"AthabascaPlain_SK_1","AthabascaPlain","piece","Athabasca Plain","6","SK",71673.4
+"AthabascaPlain_AB_1","AthabascaPlain","piece","Athabasca Plain","6","AB",6372.9
+"BorealTransition_SK_1","BorealTransition","piece","Boreal Transition","9","SK",48539.8
+"MidBorealUplands_SK_2","BorealTransition","piece","Mid-Boreal Uplands","9","SK",4516.3
+"MidBorealUplands_SK_3","BorealTransition","piece","Mid-Boreal Uplands","9","SK",2516
+"MidBorealUplands_SK_5","BorealTransition","piece","Mid-Boreal Uplands","9","SK",794.3
+"MidBorealUplands_SK_7","BorealTransition","piece","Mid-Boreal Uplands","9","SK",555.8
+"MidBorealUplands_SK_11","BorealTransition","piece","Mid-Boreal Uplands","9","SK",144.1
+"MidBorealUplands_SK_13","BorealTransition","piece","Mid-Boreal Uplands","9","SK",103.2
+"MidBorealUplands_SK_15","BorealTransition","piece","Mid-Boreal Uplands","9","SK",88.7
+"MidBorealUplands_SK_16","BorealTransition","piece","Mid-Boreal Uplands","9","SK",52.9
+"MidBorealUplands_SK_17","BorealTransition","piece","Mid-Boreal Uplands","9","SK",21.1
+"MidBorealUplands_SK_19","BorealTransition","piece","Mid-Boreal Uplands","9","SK",11.2
+"MidBorealUplands_SK_20","BorealTransition","piece","Mid-Boreal Uplands","9","SK",11.1
+"MidBorealUplands_SK_22","BorealTransition","piece","Mid-Boreal Uplands","9","SK",10.4
+"MidBorealUplands_SK_23","BorealTransition","piece","Mid-Boreal Uplands","9","SK",10.2
+"MidBorealUplands_SK_25","BorealTransition","piece","Mid-Boreal Uplands","9","SK",7.2
+"MidBorealUplands_SK_26","BorealTransition","piece","Mid-Boreal Uplands","9","SK",6.7
+"MidBorealUplands_SK_28","BorealTransition","piece","Mid-Boreal Uplands","9","SK",2.6
 "DawsonCreek_TSA","CentralCanadianRockyMountains","tenure","Central Canadian Rocky Mountains","14","BC",29899.4
 "Mackenzie_TSA","CentralCanadianRockyMountains","tenure","Central Canadian Rocky Mountains","14","BC",13873.8
 "PrinceGeo_TSA","CentralCanadianRockyMountains","tenure","Central Canadian Rocky Mountains","14","BC",11089.2
 "OminecaMountains_BC_1","CentralCanadianRockyMountains","piece","Omineca Mountains","14","BC",1739.1
+"BorealMountainsandPlateaus_BC_1","CentralCanadianRockyMountains","piece","Boreal Mountains and Plateaus","12","BC",84.5
 "MB_FML2","ChurchillRiverUpland","tenure","Churchill River Upland","6","MB",87826.9
 "SK_NorthEast","ChurchillRiverUpland","tenure","Churchill River Upland","6","SK",16719.1
 "SK_NorthCentral","ChurchillRiverUpland","tenure","Churchill River Upland","6","SK",5980.5
 "ChurchillRiverUpland_MB_2","ChurchillRiverUpland","piece","Churchill River Upland","6","MB",1586.3
+"MidBorealLowland_MB_2","ChurchillRiverUpland","piece","Mid-Boreal Lowland","9","MB",1497
+"MidBorealLowland_MB_3","ChurchillRiverUpland","piece","Mid-Boreal Lowland","9","MB",697.4
 "ChurchillRiverUpland_SK_2","ChurchillRiverUpland","piece","Churchill River Upland","6","SK",199.8
+"MidBorealUplands_SK_29","ChurchillRiverUpland","piece","Mid-Boreal Uplands","9","SK",1.7
 "ChurchillRiverUpland_MB_1","ChurchillRiverUplandMB","piece","Churchill River Upland","6","MB",41255
 "ChurchillRiverUpland_SK_1","ChurchillRiverUplandSK","piece","Churchill River Upland","6","SK",95984.7
-"AthabascaPlain_SK_1","ChurchillRiverUplandSK","piece","Athabasca Plain","6","SK",71673.4
-"AthabascaPlain_AB_1","ChurchillRiverUplandSK","piece","Athabasca Plain","6","AB",6372.9
 "ChurchillRiverUpland_MB_3","ChurchillRiverUplandSK","piece","Churchill River Upland","6","MB",6.5
 "FortStJohn_TSA","ClearHillsUpland","tenure","Clear Hills Upland","9","BC",46731.5
 "Mercer_W","ClearHillsUpland","tenure","Clear Hills Upland","9","AB",9571
@@ -44,259 +64,165 @@
 "ClearHillsUpland_AB_19","ClearHillsUpland","piece","Clear Hills Upland","9","AB",4.6
 "ClearHillsUpland_AB_20","ClearHillsUpland","piece","Clear Hills Upland","9","AB",3.4
 "ClearHillsUpland_AB_21","ClearHillsUpland","piece","Clear Hills Upland","9","AB",2.1
-"CoastalHudsonBayLowland_MB_2","CoastalHudsonBayLowland","piece","Coastal Hudson Bay Lowland","15","MB",2
-"RobsonValley_TSA","EasternContinentalRangesAB1","tenure","Western Continental Ranges","14","BC",8974.1
-"Golden_TSA","EasternContinentalRangesAB1","tenure","Western Continental Ranges","14","BC",8616
-"Cranbrook_TSA","EasternContinentalRangesAB1","tenure","Northern Continental Divide","14","BC",8091.4
-"Invermere_TSA","EasternContinentalRangesAB1","tenure","Western Continental Ranges","14","BC",5741.4
-"SprayLake","EasternContinentalRangesAB1","tenure","Northern Continental Divide","14","AB",2855.3
-"Crowsnest","EasternContinentalRangesAB1","tenure","Northern Continental Divide","14","AB",1911.4
-"EasternContinentalRanges_AB_1","EasternContinentalRangesAB1","piece","Eastern Continental Ranges","14","AB",33249
-"NorthernContinentalDivide_AB_1","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",3429
-"NorthernContinentalDivide_AB_2","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",2851.6
-"NorthernContinentalDivide_AB_3","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",119.5
-"NorthernContinentalDivide_AB_4","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",107.9
-"NorthernContinentalDivide_AB_5","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",41.5
-"NorthernContinentalDivide_AB_6","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",10.7
-"NorthernContinentalDivide_AB_7","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",6.9
-"NorthernContinentalDivide_AB_8","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",6.4
-"NorthernContinentalDivide_AB_9","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",6.1
-"NorthernContinentalDivide_AB_10","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",6
-"WesternContinentalRanges_AB_1","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",6
-"NorthernContinentalDivide_AB_11","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",5.9
-"WesternContinentalRanges_AB_2","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",5.8
-"WesternContinentalRanges_AB_3","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",5.6
-"NorthernContinentalDivide_AB_12","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",5.2
-"WesternContinentalRanges_AB_5","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",5
-"WesternContinentalRanges_AB_4","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",4.7
-"WesternContinentalRanges_AB_6","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",4.3
-"WesternContinentalRanges_AB_9","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",4.2
-"WesternContinentalRanges_AB_8","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",4.2
-"WesternContinentalRanges_AB_7","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",4.2
-"WesternContinentalRanges_AB_10","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.8
-"WesternContinentalRanges_AB_11","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.5
-"WesternContinentalRanges_AB_12","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.5
-"NorthernContinentalDivide_AB_13","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",3.4
-"WesternContinentalRanges_AB_13","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.2
-"WesternContinentalRanges_AB_14","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.2
-"WesternContinentalRanges_AB_16","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.2
-"WesternContinentalRanges_AB_15","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3.1
-"WesternContinentalRanges_AB_17","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3
-"WesternContinentalRanges_AB_18","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",3
-"WesternContinentalRanges_AB_19","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.9
-"WesternContinentalRanges_AB_21","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.9
-"NorthernContinentalDivide_AB_14","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",2.8
-"WesternContinentalRanges_AB_20","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.8
-"NorthernContinentalDivide_AB_15","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",2.7
-"WesternContinentalRanges_BC_1","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","BC",2.6
-"WesternContinentalRanges_AB_22","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.5
-"WesternContinentalRanges_AB_23","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.5
-"WesternContinentalRanges_AB_24","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.3
-"WesternContinentalRanges_AB_25","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2.2
-"WesternContinentalRanges_AB_27","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2
-"WesternContinentalRanges_AB_28","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2
-"WesternContinentalRanges_AB_26","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",2
-"NorthernContinentalDivide_AB_16","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",2
-"NorthernContinentalDivide_AB_17","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",1.9
-"WesternContinentalRanges_AB_29","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.8
-"NorthernContinentalDivide_AB_18","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",1.7
-"WesternContinentalRanges_AB_30","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.7
-"WesternContinentalRanges_AB_31","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.6
-"EasternContinentalRanges_BC_1","EasternContinentalRangesAB1","piece","Eastern Continental Ranges","14","BC",1.5
-"WesternContinentalRanges_AB_33","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.5
-"NorthernContinentalDivide_AB_19","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",1.5
-"WesternContinentalRanges_AB_32","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.5
-"WesternContinentalRanges_AB_35","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.4
-"WesternContinentalRanges_AB_34","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.4
-"WesternContinentalRanges_AB_37","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.3
-"WesternContinentalRanges_AB_36","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.2
-"WesternContinentalRanges_AB_38","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1.2
-"EasternContinentalRanges_BC_2","EasternContinentalRangesAB1","piece","Eastern Continental Ranges","14","BC",1.1
-"WesternContinentalRanges_BC_2","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","BC",1.1
-"WesternContinentalRanges_AB_39","EasternContinentalRangesAB1","piece","Western Continental Ranges","14","AB",1
-"NorthernContinentalDivide_AB_20","EasternContinentalRangesAB1","piece","Northern Continental Divide","14","AB",1
-"EasternContinentalRanges_AB_2","EasternContinentalRangesAB2","piece","Eastern Continental Ranges","14","AB",15
-"EasternContinentalRanges_AB_3","EasternContinentalRangesAB3","piece","Eastern Continental Ranges","14","AB",11.5
-"EasternContinentalRanges_AB_4","EasternContinentalRangesAB4","piece","Eastern Continental Ranges","14","AB",5.8
-"EasternContinentalRanges_AB_5","EasternContinentalRangesAB5","piece","Eastern Continental Ranges","14","AB",3
-"EasternContinentalRanges_AB_6","EasternContinentalRangesAB6","piece","Eastern Continental Ranges","14","AB",2.6
+"RobsonValley_TSA","EasternContinentalRanges","tenure","Western Continental Ranges","14","BC",8974.1
+"Golden_TSA","EasternContinentalRanges","tenure","Western Continental Ranges","14","BC",8616
+"Cranbrook_TSA","EasternContinentalRanges","tenure","Northern Continental Divide","14","BC",8091.4
+"Invermere_TSA","EasternContinentalRanges","tenure","Western Continental Ranges","14","BC",5741.4
+"SprayLake","EasternContinentalRanges","tenure","Northern Continental Divide","14","AB",2855.3
+"Crowsnest","EasternContinentalRanges","tenure","Northern Continental Divide","14","AB",1911.4
+"EasternContinentalRanges_AB_1","EasternContinentalRanges","piece","Eastern Continental Ranges","14","AB",33249
+"NorthernContinentalDivide_AB_1","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",3429
+"NorthernContinentalDivide_AB_2","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",2851.6
+"WesternAlbertaUpland_AB_3","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",1034.3
+"NorthernContinentalDivide_AB_3","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",119.5
+"NorthernContinentalDivide_AB_4","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",107.9
+"NorthernContinentalDivide_AB_5","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",41.5
+"WesternAlbertaUpland_AB_26","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",31.7
+"NorthernContinentalDivide_AB_6","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",10.7
+"NorthernContinentalDivide_AB_7","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",6.9
+"NorthernContinentalDivide_AB_8","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",6.4
+"NorthernContinentalDivide_AB_9","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",6.1
+"NorthernContinentalDivide_AB_10","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",6
+"WesternContinentalRanges_AB_1","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",6
+"NorthernContinentalDivide_AB_11","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",5.9
+"WesternContinentalRanges_AB_2","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",5.8
+"WesternContinentalRanges_AB_3","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",5.6
+"NorthernContinentalDivide_AB_12","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",5.2
+"WesternContinentalRanges_AB_5","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",5
+"WesternContinentalRanges_AB_4","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",4.7
+"WesternContinentalRanges_AB_6","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",4.3
+"WesternContinentalRanges_AB_9","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",4.2
+"WesternContinentalRanges_AB_8","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",4.2
+"WesternContinentalRanges_AB_7","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",4.2
+"WesternContinentalRanges_AB_10","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.8
+"WesternContinentalRanges_AB_11","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.5
+"WesternContinentalRanges_AB_12","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.5
+"NorthernContinentalDivide_AB_13","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",3.4
+"WesternContinentalRanges_AB_13","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.2
+"WesternContinentalRanges_AB_14","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.2
+"WesternContinentalRanges_AB_16","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.2
+"WesternContinentalRanges_AB_15","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3.1
+"WesternContinentalRanges_AB_17","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3
+"WesternContinentalRanges_AB_18","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",3
+"WesternContinentalRanges_AB_19","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.9
+"WesternAlbertaUpland_AB_85","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",2.9
+"WesternContinentalRanges_AB_21","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.9
+"NorthernContinentalDivide_AB_14","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",2.8
+"WesternContinentalRanges_AB_20","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.8
+"NorthernContinentalDivide_AB_15","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",2.7
+"WesternContinentalRanges_BC_1","EasternContinentalRanges","piece","Western Continental Ranges","14","BC",2.6
+"WesternContinentalRanges_AB_22","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.5
+"WesternAlbertaUpland_AB_97","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",2.5
+"WesternAlbertaUpland_AB_98","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",2.5
+"WesternContinentalRanges_AB_23","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.5
+"WesternContinentalRanges_AB_24","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.3
+"WesternAlbertaUpland_AB_100","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",2.3
+"WesternContinentalRanges_AB_25","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2.2
+"WesternContinentalRanges_AB_27","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2
+"WesternContinentalRanges_AB_28","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2
+"WesternContinentalRanges_AB_26","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",2
+"NorthernContinentalDivide_AB_16","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",2
+"NorthernContinentalDivide_AB_17","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",1.9
+"WesternContinentalRanges_AB_29","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.8
+"NorthernContinentalDivide_AB_18","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",1.7
+"WesternContinentalRanges_AB_30","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.7
+"WesternContinentalRanges_AB_31","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.6
+"EasternContinentalRanges_BC_1","EasternContinentalRanges","piece","Eastern Continental Ranges","14","BC",1.5
+"WesternContinentalRanges_AB_33","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.5
+"NorthernContinentalDivide_AB_19","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",1.5
+"WesternContinentalRanges_AB_32","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.5
+"WesternContinentalRanges_AB_35","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.4
+"WesternContinentalRanges_AB_34","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.4
+"WesternContinentalRanges_AB_37","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.3
+"WesternAlbertaUpland_AB_140","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",1.2
+"WesternContinentalRanges_AB_36","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.2
+"WesternAlbertaUpland_AB_142","EasternContinentalRanges","piece","Western Alberta Upland","9","AB",1.2
+"WesternContinentalRanges_AB_38","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1.2
+"EasternContinentalRanges_BC_2","EasternContinentalRanges","piece","Eastern Continental Ranges","14","BC",1.1
+"WesternContinentalRanges_BC_2","EasternContinentalRanges","piece","Western Continental Ranges","14","BC",1.1
+"WesternContinentalRanges_AB_39","EasternContinentalRanges","piece","Western Continental Ranges","14","AB",1
+"NorthernContinentalDivide_AB_20","EasternContinentalRanges","piece","Northern Continental Divide","14","AB",1
+"GreatSlaveLakePlain_NT_1","GreatSlaveLakePlain","piece","Great Slave Lake Plain","4","NT",44429.2
+"KellerLakePlain_NT_1","GreatSlaveLakePlain","piece","Keller Lake Plain","4","NT",27249.5
+"HornPlateau_NT_1","GreatSlaveLakePlain","piece","Horn Plateau","4","NT",24864.9
+"GreatBearLakePlain_NT_1","GreatSlaveLakePlain","piece","Great Bear Lake Plain","4","NT",2011.8
+"GreatBearLakePlain_NT_3","GreatSlaveLakePlain","piece","Great Bear Lake Plain","4","NT",22.3
+"GreatBearLakePlain_NT_4","GreatSlaveLakePlain","piece","Great Bear Lake Plain","4","NT",6.8
 "Tolko_Norbord_LC","HayRiverLowlandAB","tenure","Hay River Lowland","4","AB",35607.2
 "HayRiverLowland_AB_1","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",12381.2
 "NorthernAlbertaUplands_AB_1","HayRiverLowlandAB","piece","Northern Alberta Uplands","4","AB",11396.2
 "HayRiverLowland_AB_3","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",541.8
+"WabascaLowland_AB_12","HayRiverLowlandAB","piece","Wabasca Lowland","9","AB",42.8
+"MidBorealUplands_AB_19","HayRiverLowlandAB","piece","Mid-Boreal Uplands","9","AB",39.6
 "HayRiverLowland_AB_5","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",15.5
+"MidBorealUplands_AB_29","HayRiverLowlandAB","piece","Mid-Boreal Uplands","9","AB",14
 "HayRiverLowland_AB_6","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",9.2
 "HayRiverLowland_AB_8","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",7.8
 "NorthernAlbertaUplands_AB_3","HayRiverLowlandAB","piece","Northern Alberta Uplands","4","AB",5.3
 "HayRiverLowland_AB_9","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",4.9
 "NorthernAlbertaUplands_AB_4","HayRiverLowlandAB","piece","Northern Alberta Uplands","4","AB",3.5
 "HayRiverLowland_AB_10","HayRiverLowlandAB","piece","Hay River Lowland","4","AB",1.9
+"WabascaLowland_AB_21","HayRiverLowlandAB","piece","Wabasca Lowland","9","AB",1.3
 "NT_FtProvidence","HayRiverLowlandNT","tenure","Hay River Lowland","4","NT",7603.4
 "HayRiverLowland_NT_1","HayRiverLowlandNT","piece","Hay River Lowland","4","NT",61668.5
-"GreatSlaveLakePlain_NT_1","HayRiverLowlandNT","piece","Great Slave Lake Plain","4","NT",44429.2
 "NorthernAlbertaUplands_NT_1","HayRiverLowlandNT","piece","Northern Alberta Uplands","4","NT",29682.9
-"KellerLakePlain_NT_1","HayRiverLowlandNT","piece","Keller Lake Plain","4","NT",27249.5
-"HornPlateau_NT_1","HayRiverLowlandNT","piece","Horn Plateau","4","NT",24864.9
 "SibbestonLakePlain_NT_1","HayRiverLowlandNT","piece","Sibbeston Lake Plain","4","NT",13607.5
 "NahanniPlateau_NT_1","HayRiverLowlandNT","piece","Nahanni Plateau","4","NT",12274.3
-"GreatBearLakePlain_NT_1","HayRiverLowlandNT","piece","Great Bear Lake Plain","4","NT",2011.8
-"GreatBearLakePlain_NT_3","HayRiverLowlandNT","piece","Great Bear Lake Plain","4","NT",22.3
-"GreatBearLakePlain_NT_4","HayRiverLowlandNT","piece","Great Bear Lake Plain","4","NT",6.8
+"HylandHighland_NT_1","HayRiverLowlandNT","piece","Hyland Highland","12","NT",4599.2
+"SelwynnMountains_NT_2","HayRiverLowlandNT","piece","Selwynn Mountains","11","NT",22.1
 "HayesRiverUpland_MB_1","HayesRiverUpland","piece","Hayes River Upland","6","MB",96558.8
 "HudsonBayLowland_MB_1","HudsonBayLowland","piece","Hudson Bay Lowland","15","MB",40726.7
 "CoastalHudsonBayLowland_MB_1","HudsonBayLowland","piece","Coastal Hudson Bay Lowland","15","MB",29038.6
-"HylandHighland_NT_1","HylandHighland","piece","Hyland Highland","12","NT",4599.2
+"CoastalHudsonBayLowland_MB_2","HudsonBayLowland","piece","Coastal Hudson Bay Lowland","15","MB",2
+"MB_FML3","InterlakePlain","tenure","Interlake Plain","9","MB",25873.5
+"SK_PasquiaPorc","InterlakePlain","tenure","Mid-Boreal Lowland","9","SK",20022.8
+"MidBorealLowland_SK_1","InterlakePlain","piece","Mid-Boreal Lowland","9","SK",5710
+"MidBorealUplands_MB_1","InterlakePlain","piece","Mid-Boreal Uplands","9","MB",4171.3
+"MidBorealUplands_MB_2","InterlakePlain","piece","Mid-Boreal Uplands","9","MB",2032.7
+"MidBorealUplands_SK_4","InterlakePlain","piece","Mid-Boreal Uplands","9","SK",1965.6
+"InterlakePlain_MB_2","InterlakePlain","piece","Interlake Plain","9","MB",1918.9
+"MidBorealLowland_SK_2","InterlakePlain","piece","Mid-Boreal Lowland","9","SK",667.6
+"MidBorealUplands_SK_9","InterlakePlain","piece","Mid-Boreal Uplands","9","SK",524.2
+"MidBorealLowland_MB_4","InterlakePlain","piece","Mid-Boreal Lowland","9","MB",213.6
+"MidBorealUplands_SK_12","InterlakePlain","piece","Mid-Boreal Uplands","9","SK",125.1
+"MidBorealUplands_SK_14","InterlakePlain","piece","Mid-Boreal Uplands","9","SK",101.3
+"MidBorealUplands_SK_24","InterlakePlain","piece","Mid-Boreal Uplands","9","SK",8.5
+"InterlakePlain_MB_3","InterlakePlain","piece","Interlake Plain","9","MB",6.4
+"InterlakePlain_MB_4","InterlakePlain","piece","Interlake Plain","9","MB",6
+"InterlakePlain_SK_1","InterlakePlain","piece","Interlake Plain","9","SK",5.9
+"MidBorealUplands_SK_27","InterlakePlain","piece","Mid-Boreal Uplands","9","SK",4.2
+"LakeManitobaPlain_MB_2","InterlakePlain","piece","Lake Manitoba Plain","10","MB",2.8
+"LakeManitobaPlain_MB_3","InterlakePlain","piece","Lake Manitoba Plain","10","MB",2.6
+"MidBorealLowland_SK_5","InterlakePlain","piece","Mid-Boreal Lowland","9","SK",1.9
 "LacSeulUpland_MB_1","LacSeulUpland","piece","Lac Seul Upland","6","MB",39113.4
 "LakeoftheWoods_MB_1","LacSeulUpland","piece","Lake of the Woods","6","MB",14853.9
-"LakeManitobaPlain_MB_1","LakeManitobaPlainMB1","piece","Lake Manitoba Plain","10","MB",25737.9
-"LakeManitobaPlain_MB_2","LakeManitobaPlainMB2","piece","Lake Manitoba Plain","10","MB",2.8
-"LakeManitobaPlain_MB_3","LakeManitobaPlainMB3","piece","Lake Manitoba Plain","10","MB",2.6
-"MaguseRiverUpland_MB_1","MaguseRiverUplandMB1","piece","Maguse River Upland","3","MB",1367.9
-"MaguseRiverUpland_MB_2","MaguseRiverUplandMB2","piece","Maguse River Upland","3","MB",37
-"MaguseRiverUpland_MB_3","MaguseRiverUplandMB3","piece","Maguse River Upland","3","MB",2.3
-"MB_FML3","MidBorealLowlandMB1","tenure","Interlake Plain","9","MB",25873.5
-"SK_PasquiaPorc","MidBorealLowlandMB1","tenure","Mid-Boreal Lowland","9","SK",20022.8
-"MidBorealLowland_MB_1","MidBorealLowlandMB1","piece","Mid-Boreal Lowland","9","MB",39112.9
-"InterlakePlain_MB_1","MidBorealLowlandMB1","piece","Interlake Plain","9","MB",29488.6
-"MidBorealLowland_SK_1","MidBorealLowlandMB1","piece","Mid-Boreal Lowland","9","SK",5710
-"MidBorealUplands_MB_1","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","MB",4171.3
-"MidBorealUplands_MB_2","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","MB",2032.7
-"MidBorealUplands_SK_4","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","SK",1965.6
-"InterlakePlain_MB_2","MidBorealLowlandMB1","piece","Interlake Plain","9","MB",1918.9
-"MidBorealLowland_SK_2","MidBorealLowlandMB1","piece","Mid-Boreal Lowland","9","SK",667.6
-"MidBorealUplands_SK_9","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","SK",524.2
-"MidBorealLowland_MB_4","MidBorealLowlandMB1","piece","Mid-Boreal Lowland","9","MB",213.6
-"MidBorealUplands_SK_12","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","SK",125.1
-"MidBorealUplands_SK_14","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","SK",101.3
-"MidBorealUplands_SK_24","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","SK",8.5
-"InterlakePlain_MB_3","MidBorealLowlandMB1","piece","Interlake Plain","9","MB",6.4
-"InterlakePlain_MB_4","MidBorealLowlandMB1","piece","Interlake Plain","9","MB",6
-"InterlakePlain_SK_1","MidBorealLowlandMB1","piece","Interlake Plain","9","SK",5.9
-"MidBorealUplands_SK_27","MidBorealLowlandMB1","piece","Mid-Boreal Uplands","9","SK",4.2
-"MidBorealLowland_SK_5","MidBorealLowlandMB1","piece","Mid-Boreal Lowland","9","SK",1.9
-"MidBorealLowland_MB_2","MidBorealLowlandMB2","piece","Mid-Boreal Lowland","9","MB",1497
-"MidBorealLowland_MB_3","MidBorealLowlandMB3","piece","Mid-Boreal Lowland","9","MB",697.4
-"AlPac","MidBorealUplandsAB1","tenure","Wabasca Lowland","9","AB",63779.8
-"SK_PrinceAlbert","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","SK",32725.8
-"SK_MeadowLake","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","SK",18954.4
-"Mercer_E","MidBorealUplandsAB1","tenure","Peace Lowland","9","AB",17048.3
-"Tolko_Vand_WF_SL","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","AB",7034
-"Tolko_HP","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","AB",2550.2
-"SK_BronsonGreen","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","SK",2034.6
-"Vanderwell","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","AB",844.9
-"SK_Glaslyn","MidBorealUplandsAB1","tenure","Mid-Boreal Uplands","9","SK",691.8
-"MidBorealUplands_SK_1","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",28998
-"MidBorealUplands_AB_1","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",12911.8
-"WabascaLowland_AB_1","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",7903.9
-"MidBorealUplands_AB_2","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",7067
-"MidBorealUplands_AB_3","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",5316.7
-"MidBorealUplands_SK_2","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",4516.3
-"MidBorealUplands_AB_4","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",3709.1
-"MidBorealUplands_AB_5","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",3598.9
-"WabascaLowland_AB_2","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",3482.9
-"MidBorealUplands_SK_3","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",2516
-"MidBorealUplands_SK_5","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",794.3
-"WabascaLowland_AB_3","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",775.6
-"MidBorealUplands_SK_6","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",687.2
-"WabascaLowland_AB_4","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",600.6
-"MidBorealUplands_SK_7","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",555.8
-"MidBorealUplands_SK_8","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",537.2
-"MidBorealUplands_AB_6","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",504.9
-"MidBorealUplands_AB_7","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",412
-"WabascaLowland_AB_5","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",387.8
-"SlaveRiverLowland_AB_2","MidBorealUplandsAB1","piece","Slave River Lowland","9","AB",284.1
-"WabascaLowland_AB_6","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",277.2
-"MidBorealUplands_SK_10","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",262.5
-"MidBorealUplands_AB_8","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",249.6
-"WabascaLowland_AB_7","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",233.9
-"MidBorealUplands_AB_9","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",227.8
-"MidBorealUplands_SK_11","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",144.1
-"MidBorealUplands_AB_10","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",139.9
-"WabascaLowland_AB_8","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",111.5
-"MidBorealUplands_SK_13","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",103.2
-"MidBorealUplands_AB_11","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",95.3
-"MidBorealUplands_AB_12","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",93.9
-"WabascaLowland_AB_9","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",92.5
-"MidBorealUplands_SK_15","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",88.7
-"MidBorealUplands_AB_13","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",76.9
-"MidBorealUplands_AB_14","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",72.5
-"WabascaLowland_AB_10","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",71.5
-"MidBorealUplands_AB_15","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",69.9
-"WabascaLowland_AB_11","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",69.2
-"MidBorealUplands_AB_16","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",58.1
-"MidBorealUplands_SK_16","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",52.9
-"MidBorealLowland_SK_3","MidBorealUplandsAB1","piece","Mid-Boreal Lowland","9","SK",52.2
-"PeaceLowland_AB_3","MidBorealUplandsAB1","piece","Peace Lowland","9","AB",51.8
-"MidBorealUplands_AB_17","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",47.3
-"MidBorealUplands_AB_18","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",45.2
-"PeaceLowland_AB_4","MidBorealUplandsAB1","piece","Peace Lowland","9","AB",39.1
-"MidBorealLowland_SK_4","MidBorealUplandsAB1","piece","Mid-Boreal Lowland","9","SK",38.9
-"MidBorealUplands_AB_20","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",38.7
-"MidBorealUplands_AB_21","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",34.6
-"MidBorealUplands_AB_22","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",33.9
-"MidBorealUplands_AB_23","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",33
-"WabascaLowland_AB_13","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",31.2
-"SlaveRiverLowland_AB_3","MidBorealUplandsAB1","piece","Slave River Lowland","9","AB",31.1
-"WabascaLowland_AB_14","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",23.1
-"SlaveRiverLowland_AB_4","MidBorealUplandsAB1","piece","Slave River Lowland","9","AB",22.7
-"MidBorealUplands_AB_25","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",22
-"MidBorealUplands_SK_17","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",21.1
-"WabascaLowland_AB_15","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",21
-"MidBorealUplands_AB_26","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",19.4
-"MidBorealUplands_AB_27","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",17.3
-"SlaveRiverLowland_AB_5","MidBorealUplandsAB1","piece","Slave River Lowland","9","AB",15.8
-"MidBorealUplands_SK_18","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",15.6
-"MidBorealUplands_AB_28","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",14.6
-"SlaveRiverLowland_AB_6","MidBorealUplandsAB1","piece","Slave River Lowland","9","AB",13
-"MidBorealUplands_AB_31","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",12.3
-"WabascaLowland_AB_16","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",12.2
-"MidBorealUplands_AB_32","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",12.2
-"MidBorealUplands_AB_33","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",11.4
-"MidBorealUplands_SK_19","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",11.2
-"MidBorealUplands_SK_20","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",11.1
-"MidBorealUplands_SK_21","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",11
-"BorealTransition_SK_2","MidBorealUplandsAB1","piece","Boreal Transition","9","SK",10.6
-"MidBorealUplands_AB_35","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",10.5
-"MidBorealUplands_AB_34","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",10.5
-"MidBorealUplands_SK_22","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",10.4
-"MidBorealUplands_SK_23","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",10.2
-"MidBorealUplands_AB_36","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",10.2
-"PeaceLowland_AB_6","MidBorealUplandsAB1","piece","Peace Lowland","9","AB",9.5
-"MidBorealUplands_AB_38","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",7.7
-"MidBorealUplands_AB_39","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",7.2
-"MidBorealUplands_SK_25","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",7.2
-"MidBorealUplands_AB_40","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",7.2
-"MidBorealUplands_SK_26","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",6.7
-"WabascaLowland_AB_17","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",6.6
-"MidBorealUplands_AB_42","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",6.5
-"MidBorealUplands_AB_43","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",5.6
-"WabascaLowland_AB_18","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",5.4
-"MidBorealUplands_AB_44","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",5.1
-"MidBorealUplands_AB_45","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",4.7
-"MidBorealUplands_AB_46","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",4.1
-"MidBorealUplands_AB_47","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",4
-"PeaceLowland_AB_7","MidBorealUplandsAB1","piece","Peace Lowland","9","AB",4
-"MidBorealUplands_AB_48","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",3.8
-"MidBorealUplands_AB_49","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",3.4
-"MidBorealUplands_AB_51","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",3.2
-"MidBorealUplands_AB_53","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",3
-"MidBorealUplands_AB_55","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2.8
-"MidBorealUplands_AB_56","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2.7
-"MidBorealUplands_AB_57","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2.7
-"MidBorealUplands_AB_61","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2.6
-"MidBorealUplands_SK_28","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","SK",2.6
-"WabascaLowland_AB_19","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",2.6
-"MidBorealUplands_AB_60","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2.4
-"SlaveRiverLowland_AB_7","MidBorealUplandsAB1","piece","Slave River Lowland","9","AB",2.3
-"MidBorealUplands_AB_62","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2
-"MidBorealUplands_AB_63","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",2
-"BorealTransition_AB_2","MidBorealUplandsAB1","piece","Boreal Transition","9","AB",1.9
-"WabascaLowland_AB_20","MidBorealUplandsAB1","piece","Wabasca Lowland","9","AB",1.5
-"MidBorealUplands_AB_66","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",1.4
-"MidBorealUplands_AB_68","MidBorealUplandsAB1","piece","Mid-Boreal Uplands","9","AB",1.3
-"MidBorealUplands_AB_19","MidBorealUplandsAB2","piece","Mid-Boreal Uplands","9","AB",39.6
-"MidBorealUplands_AB_29","MidBorealUplandsAB3","piece","Mid-Boreal Uplands","9","AB",14
-"MidBorealUplands_SK_29","MidBorealUplandsSK","piece","Mid-Boreal Uplands","9","SK",1.7
+"MidBorealLowland_MB_1","MidBorealLowland","piece","Mid-Boreal Lowland","9","MB",39112.9
+"InterlakePlain_MB_1","MidBorealLowland","piece","Interlake Plain","9","MB",29488.6
+"SK_PrinceAlbert","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",32725.8
+"SK_MeadowLake","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",18954.4
+"Tolko_Vand_WF_SL","MidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",7034
+"Tolko_HP","MidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",2550.2
+"SK_BronsonGreen","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",2034.6
+"Vanderwell","MidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",844.9
+"SK_Glaslyn","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",691.8
+"MidBorealUplands_SK_6","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",687.2
+"MidBorealUplands_SK_8","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",537.2
+"MidBorealUplands_SK_10","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",262.5
+"MidBorealUplands_AB_15","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",69.9
+"MidBorealLowland_SK_3","MidBorealUplands","piece","Mid-Boreal Lowland","9","SK",52.2
+"MidBorealLowland_SK_4","MidBorealUplands","piece","Mid-Boreal Lowland","9","SK",38.9
+"MidBorealUplands_SK_18","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",15.6
+"MidBorealUplands_SK_21","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",11
+"BorealTransition_SK_2","MidBorealUplands","piece","Boreal Transition","9","SK",10.6
+"MidBorealUplands_AB_44","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",5.1
+"MidBorealUplands_AB_45","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",4.7
+"MidBorealUplands_AB_49","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3.4
+"MidBorealUplands_AB_51","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3.2
+"MidBorealUplands_AB_53","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3
+"MidBorealUplands_AB_55","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.8
+"MidBorealUplands_AB_56","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.7
+"MidBorealUplands_AB_57","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.7
+"MidBorealUplands_AB_68","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",1.3
 "NormanRange_NT_1","NormanRange","piece","Norman Range","4","NT",26189.9
 "PeelRiverPlateau_NT_1","NormanRange","piece","Peel River Plateau","4","NT",25297.3
 "MackenzieRiverPlain_NT_1","NormanRange","piece","Mackenzie River Plain","4","NT",16240.5
@@ -311,7 +237,10 @@
 "NorthernCanadianRockyMountains_BC_1","NorthernCanadianRockyMountains","piece","Northern Canadian Rocky Mountains","12","BC",9575.2
 "SelwynLakeUpland_MB_1","SelwynLakeUplandMB","piece","Selwyn Lake Upland","5","MB",102321.2
 "KazanRiverUpland_MB_1","SelwynLakeUplandMB","piece","Kazan River Upland","5","MB",28428.7
+"MaguseRiverUpland_MB_1","SelwynLakeUplandMB","piece","Maguse River Upland","3","MB",1367.9
+"MaguseRiverUpland_MB_2","SelwynLakeUplandMB","piece","Maguse River Upland","3","MB",37
 "SelwynLakeUpland_SK_2","SelwynLakeUplandMB","piece","Selwyn Lake Upland","5","SK",31.8
+"MaguseRiverUpland_MB_3","SelwynLakeUplandMB","piece","Maguse River Upland","3","MB",2.3
 "SelwynLakeUpland_NT_1","SelwynLakeUplandNT","piece","Selwyn Lake Upland","5","NT",55704.5
 "KazanRiverUpland_NT_1","SelwynLakeUplandNT","piece","Kazan River Upland","5","NT",13051.6
 "KazanRiverUpland_NT_3","SelwynLakeUplandNT","piece","Kazan River Upland","5","NT",39.4
@@ -321,9 +250,8 @@
 "KazanRiverUpland_NT_7","SelwynLakeUplandNT","piece","Kazan River Upland","5","NT",3.7
 "SelwynLakeUpland_SK_1","SelwynLakeUplandSK","piece","Selwyn Lake Upland","5","SK",29169.6
 "TazinLakeUpland_SK_1","SelwynLakeUplandSK","piece","Tazin Lake Upland","5","SK",20292.9
-"SelwynnMountains_NT_1","SelwynnMountainsNTN","piece","Selwynn Mountains","11","NT",14901.6
-"MackenzieMountains_NT_1","SelwynnMountainsNTN","piece","Mackenzie Mountains","11","NT",14619.8
-"SelwynnMountains_NT_2","SelwynnMountainsNTS","piece","Selwynn Mountains","11","NT",22.1
+"SelwynnMountains_NT_1","SelwynnMountains","piece","Selwynn Mountains","11","NT",14901.6
+"MackenzieMountains_NT_1","SelwynnMountains","piece","Mackenzie Mountains","11","NT",14619.8
 "NT_FtResolution","SlaveRiverLowland","tenure","Slave River Lowland","9","NT",7930.8
 "SlaveRiverLowland_AB_1","SlaveRiverLowland","piece","Slave River Lowland","9","AB",32637.3
 "SlaveRiverLowland_NT_1","SlaveRiverLowland","piece","Slave River Lowland","9","NT",9504.2
@@ -333,191 +261,263 @@
 "TazinLakeUpland_AB_1","TazinLakeUpland","piece","Tazin Lake Upland","5","AB",9250.3
 "CoppermineRiverUpland_NT_2","TazinLakeUpland","piece","Coppermine River Upland","5","NT",6493
 "KazanRiverUpland_NT_2","TazinLakeUpland","piece","Kazan River Upland","5","NT",73.7
-"WabascaLowland_AB_12","WabascaLowlandABN","piece","Wabasca Lowland","9","AB",42.8
-"WabascaLowland_AB_21","WabascaLowlandABS","piece","Wabasca Lowland","9","AB",1.3
-"WeyCo_GrandePr","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",11173.1
-"WF_Hinton","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",9897.2
-"WeyCo_Pembina","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",9579.1
-"BlueRidge","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",6628.6
-"Canfor","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",6455.4
-"MillarWestern","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",6381.9
-"Sundre","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",5548.6
-"CanforWhitecourt","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",4429
-"ANC","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",3744.8
-"WF_Edson","WesternAlbertaUplandAB1","tenure","Western Alberta Upland","9","AB",2666.1
-"WF_Tolko","WesternAlbertaUplandAB1","tenure","Western Boreal","9","AB",2458.6
-"PeaceLowland_AB_1","WesternAlbertaUplandAB1","piece","Peace Lowland","9","AB",44691.4
-"WesternAlbertaUpland_AB_1","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6688.8
-"WesternBoreal_AB_1","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",3066.2
-"WesternBoreal_AB_2","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",1399.9
-"WesternAlbertaUpland_AB_2","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1088.9
-"WesternAlbertaUpland_AB_4","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1002.1
-"WesternAlbertaUpland_AB_5","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",748.2
-"WesternAlbertaUpland_AB_6","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",293.4
-"WesternAlbertaUpland_AB_7","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",192.5
-"WesternAlbertaUpland_AB_8","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",154.1
-"WesternBoreal_AB_3","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",127.4
-"WesternAlbertaUpland_AB_9","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",114.6
-"WesternAlbertaUpland_AB_10","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",110.3
-"WesternAlbertaUpland_AB_11","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",107.1
-"WesternAlbertaUpland_AB_12","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",107.1
-"WesternAlbertaUpland_AB_13","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",96.9
-"WesternAlbertaUpland_AB_14","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",69.7
-"WesternAlbertaUpland_AB_15","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",57.3
-"WesternAlbertaUpland_AB_16","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",51.2
-"WesternAlbertaUpland_AB_17","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",50.7
-"WesternAlbertaUpland_AB_18","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",49.9
-"WesternAlbertaUpland_AB_19","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",49.5
-"WesternAlbertaUpland_AB_20","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",49.3
-"WesternAlbertaUpland_AB_21","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",48.2
-"WesternAlbertaUpland_AB_22","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",47.1
-"WesternAlbertaUpland_AB_23","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",40.6
-"WesternAlbertaUpland_AB_24","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",40.5
-"WesternAlbertaUpland_AB_25","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",34.5
-"WesternAlbertaUpland_AB_27","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",30.8
-"WesternAlbertaUpland_AB_28","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",28.1
-"WesternAlbertaUpland_AB_29","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",25.8
-"WesternAlbertaUpland_AB_30","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",25.2
-"MidBorealUplands_AB_24","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",25.1
-"WesternAlbertaUpland_AB_31","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",25
-"PeaceLowland_AB_5","WesternAlbertaUplandAB1","piece","Peace Lowland","9","AB",25
-"WesternAlbertaUpland_AB_32","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",19.8
-"WesternAlbertaUpland_AB_33","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",19
-"WesternAlbertaUpland_AB_34","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",18
-"WesternAlbertaUpland_AB_35","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",17.7
-"WesternAlbertaUpland_AB_36","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",17.7
-"WesternAlbertaUpland_AB_37","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",16.7
-"WesternAlbertaUpland_AB_38","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",16.5
-"WesternAlbertaUpland_AB_39","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",16.3
-"WesternBoreal_AB_4","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",15.9
-"WesternAlbertaUpland_AB_40","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",15.8
-"WesternAlbertaUpland_AB_41","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",15.4
-"WesternAlbertaUpland_AB_42","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",14.6
-"WesternAlbertaUpland_AB_43","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",14.4
-"MidBorealUplands_AB_30","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",14
-"WesternAlbertaUpland_AB_44","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",13.8
-"WesternAlbertaUpland_AB_45","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",13.8
-"WesternAlbertaUpland_AB_46","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",13.2
-"WesternAlbertaUpland_AB_47","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",13
-"WesternAlbertaUpland_AB_48","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",12.4
-"WesternAlbertaUpland_AB_49","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",12.3
-"WesternAlbertaUpland_AB_50","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",12.3
-"WesternBoreal_AB_5","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",11.7
-"WesternAlbertaUpland_AB_51","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",10.1
-"WesternAlbertaUpland_AB_52","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",9.6
-"MidBorealUplands_AB_37","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",9.4
-"WesternAlbertaUpland_AB_53","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",9.1
-"WesternAlbertaUpland_AB_54","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",9
-"WesternAlbertaUpland_AB_55","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",8.6
-"WesternAlbertaUpland_AB_56","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",8.5
-"WesternAlbertaUpland_AB_57","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",8.1
-"WesternBoreal_AB_6","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",7.8
-"WesternAlbertaUpland_AB_58","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",7.5
-"WesternAlbertaUpland_AB_59","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",7.1
-"MidBorealUplands_AB_41","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",6.8
-"WesternAlbertaUpland_AB_60","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6.7
-"WesternAlbertaUpland_AB_61","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6.4
-"WesternAlbertaUpland_AB_62","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6.4
-"WesternAlbertaUpland_AB_63","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6.4
-"WesternAlbertaUpland_AB_64","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6.1
-"WesternAlbertaUpland_AB_65","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",6
-"WesternAlbertaUpland_AB_66","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",5.9
-"WesternAlbertaUpland_AB_67","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",5.3
-"WesternBoreal_AB_7","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",5
-"WesternAlbertaUpland_AB_68","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4.6
-"WesternAlbertaUpland_AB_69","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4.6
-"WesternAlbertaUpland_AB_70","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4.5
-"WesternAlbertaUpland_AB_71","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4.4
-"WesternAlbertaUpland_AB_72","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4
-"WesternAlbertaUpland_AB_73","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4
-"WesternAlbertaUpland_AB_74","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4
-"WesternAlbertaUpland_AB_75","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4
-"WesternAlbertaUpland_AB_76","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",4
-"WesternAlbertaUpland_AB_77","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.9
-"WesternAlbertaUpland_AB_78","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.8
-"WesternAlbertaUpland_AB_79","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.8
-"WesternAlbertaUpland_AB_80","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.7
-"WesternAlbertaUpland_AB_81","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.6
-"MidBorealUplands_AB_50","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",3.4
-"WesternAlbertaUpland_AB_82","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.3
-"WesternAlbertaUpland_AB_83","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",3.3
-"MidBorealUplands_AB_52","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",3.1
-"WesternAlbertaUpland_AB_84","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.9
-"MidBorealUplands_AB_54","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",2.9
-"WesternAlbertaUpland_AB_86","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.8
-"WesternAlbertaUpland_AB_87","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.7
-"WesternAlbertaUpland_AB_99","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.7
-"MidBorealUplands_AB_64","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",2.7
-"WesternAlbertaUpland_AB_88","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.7
-"WesternAlbertaUpland_AB_89","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.7
-"WesternAlbertaUpland_AB_90","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.6
-"MidBorealUplands_AB_58","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",2.6
-"MidBorealUplands_AB_59","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",2.6
-"WesternAlbertaUpland_AB_91","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.6
-"WesternAlbertaUpland_AB_92","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.6
-"WesternAlbertaUpland_AB_93","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.6
-"WesternAlbertaUpland_AB_94","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.6
-"WesternAlbertaUpland_AB_95","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.6
-"WesternAlbertaUpland_AB_96","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.5
-"WesternBoreal_AB_8","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",2.4
-"WesternAlbertaUpland_AB_101","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.3
-"WesternAlbertaUpland_AB_102","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.3
-"WesternAlbertaUpland_AB_103","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.2
-"WesternAlbertaUpland_AB_104","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.2
-"WesternAlbertaUpland_AB_105","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.2
-"WesternAlbertaUpland_AB_106","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.2
-"WesternAlbertaUpland_AB_107","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.1
-"WesternAlbertaUpland_AB_108","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2.1
-"WesternAlbertaUpland_AB_109","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2
-"WesternAlbertaUpland_AB_110","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2
-"WesternAlbertaUpland_AB_111","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2
-"WesternAlbertaUpland_AB_112","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2
-"WesternAlbertaUpland_AB_113","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2
-"WesternAlbertaUpland_AB_114","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",2
-"WesternBoreal_AB_9","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",2
-"MidBorealUplands_AB_65","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",2
-"WesternAlbertaUpland_AB_115","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.9
-"WesternAlbertaUpland_AB_116","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.8
-"WesternAlbertaUpland_AB_117","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.8
-"WesternAlbertaUpland_AB_118","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.7
-"WesternAlbertaUpland_AB_119","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.7
-"WesternAlbertaUpland_AB_120","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.7
-"WesternAlbertaUpland_AB_121","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.7
-"WesternAlbertaUpland_AB_122","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.6
-"WesternBoreal_AB_10","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",1.6
-"WesternAlbertaUpland_AB_123","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.5
-"MidBorealUplands_AB_70","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",1.4
-"WesternAlbertaUpland_AB_124","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.4
-"WesternAlbertaUpland_AB_125","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_126","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_127","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_128","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_129","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_130","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_131","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_132","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_133","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_134","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternBoreal_AB_11","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",1.3
-"WesternAlbertaUpland_AB_135","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_136","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"MidBorealUplands_AB_67","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",1.3
-"MidBorealUplands_AB_69","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",1.3
-"WesternAlbertaUpland_AB_137","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_138","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_139","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.3
-"WesternAlbertaUpland_AB_141","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.2
-"WesternBoreal_AB_12","WesternAlbertaUplandAB1","piece","Western Boreal","9","AB",1.2
-"WesternAlbertaUpland_AB_143","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.2
-"WesternAlbertaUpland_AB_144","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.1
-"WesternAlbertaUpland_AB_145","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1.1
-"MidBorealUplands_AB_71","WesternAlbertaUplandAB1","piece","Mid-Boreal Uplands","9","AB",1
-"WesternAlbertaUpland_AB_146","WesternAlbertaUplandAB1","piece","Western Alberta Upland","9","AB",1
-"WesternAlbertaUpland_AB_3","WesternAlbertaUplandAB2","piece","Western Alberta Upland","9","AB",1034.3
-"WesternAlbertaUpland_AB_26","WesternAlbertaUplandAB3","piece","Western Alberta Upland","9","AB",31.7
-"WesternAlbertaUpland_AB_85","WesternAlbertaUplandAB4","piece","Western Alberta Upland","9","AB",2.9
-"WesternAlbertaUpland_AB_97","WesternAlbertaUplandAB5","piece","Western Alberta Upland","9","AB",2.5
-"WesternAlbertaUpland_AB_98","WesternAlbertaUplandAB6","piece","Western Alberta Upland","9","AB",2.5
-"WesternAlbertaUpland_AB_100","WesternAlbertaUplandAB7","piece","Western Alberta Upland","9","AB",2.3
-"WesternAlbertaUpland_AB_140","WesternAlbertaUplandAB8","piece","Western Alberta Upland","9","AB",1.2
-"WesternAlbertaUpland_AB_142","WesternAlbertaUplandAB9","piece","Western Alberta Upland","9","AB",1.2
+"AlPac","WabascaLowland","tenure","Wabasca Lowland","9","AB",63779.8
+"Mercer_E","WabascaLowland","tenure","Peace Lowland","9","AB",17048.3
+"MidBorealUplands_SK_1","WabascaLowland","piece","Mid-Boreal Uplands","9","SK",28998
+"MidBorealUplands_AB_1","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",12911.8
+"WabascaLowland_AB_1","WabascaLowland","piece","Wabasca Lowland","9","AB",7903.9
+"MidBorealUplands_AB_2","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",7067
+"MidBorealUplands_AB_3","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",5316.7
+"MidBorealUplands_AB_4","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",3709.1
+"MidBorealUplands_AB_5","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",3598.9
+"WabascaLowland_AB_2","WabascaLowland","piece","Wabasca Lowland","9","AB",3482.9
+"WabascaLowland_AB_3","WabascaLowland","piece","Wabasca Lowland","9","AB",775.6
+"WabascaLowland_AB_4","WabascaLowland","piece","Wabasca Lowland","9","AB",600.6
+"MidBorealUplands_AB_6","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",504.9
+"MidBorealUplands_AB_7","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",412
+"WabascaLowland_AB_5","WabascaLowland","piece","Wabasca Lowland","9","AB",387.8
+"SlaveRiverLowland_AB_2","WabascaLowland","piece","Slave River Lowland","9","AB",284.1
+"WabascaLowland_AB_6","WabascaLowland","piece","Wabasca Lowland","9","AB",277.2
+"MidBorealUplands_AB_8","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",249.6
+"WabascaLowland_AB_7","WabascaLowland","piece","Wabasca Lowland","9","AB",233.9
+"MidBorealUplands_AB_9","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",227.8
+"MidBorealUplands_AB_10","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",139.9
+"WabascaLowland_AB_8","WabascaLowland","piece","Wabasca Lowland","9","AB",111.5
+"MidBorealUplands_AB_11","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",95.3
+"MidBorealUplands_AB_12","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",93.9
+"WabascaLowland_AB_9","WabascaLowland","piece","Wabasca Lowland","9","AB",92.5
+"MidBorealUplands_AB_13","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",76.9
+"MidBorealUplands_AB_14","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",72.5
+"WabascaLowland_AB_10","WabascaLowland","piece","Wabasca Lowland","9","AB",71.5
+"WabascaLowland_AB_11","WabascaLowland","piece","Wabasca Lowland","9","AB",69.2
+"MidBorealUplands_AB_16","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",58.1
+"PeaceLowland_AB_3","WabascaLowland","piece","Peace Lowland","9","AB",51.8
+"MidBorealUplands_AB_17","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",47.3
+"MidBorealUplands_AB_18","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",45.2
+"PeaceLowland_AB_4","WabascaLowland","piece","Peace Lowland","9","AB",39.1
+"MidBorealUplands_AB_20","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",38.7
+"MidBorealUplands_AB_21","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",34.6
+"MidBorealUplands_AB_22","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",33.9
+"MidBorealUplands_AB_23","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",33
+"WabascaLowland_AB_13","WabascaLowland","piece","Wabasca Lowland","9","AB",31.2
+"SlaveRiverLowland_AB_3","WabascaLowland","piece","Slave River Lowland","9","AB",31.1
+"WabascaLowland_AB_14","WabascaLowland","piece","Wabasca Lowland","9","AB",23.1
+"SlaveRiverLowland_AB_4","WabascaLowland","piece","Slave River Lowland","9","AB",22.7
+"MidBorealUplands_AB_25","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",22
+"WabascaLowland_AB_15","WabascaLowland","piece","Wabasca Lowland","9","AB",21
+"MidBorealUplands_AB_26","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",19.4
+"MidBorealUplands_AB_27","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",17.3
+"SlaveRiverLowland_AB_5","WabascaLowland","piece","Slave River Lowland","9","AB",15.8
+"MidBorealUplands_AB_28","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",14.6
+"SlaveRiverLowland_AB_6","WabascaLowland","piece","Slave River Lowland","9","AB",13
+"MidBorealUplands_AB_31","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",12.3
+"WabascaLowland_AB_16","WabascaLowland","piece","Wabasca Lowland","9","AB",12.2
+"MidBorealUplands_AB_32","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",12.2
+"MidBorealUplands_AB_33","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",11.4
+"MidBorealUplands_AB_35","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",10.5
+"MidBorealUplands_AB_34","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",10.5
+"MidBorealUplands_AB_36","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",10.2
+"PeaceLowland_AB_6","WabascaLowland","piece","Peace Lowland","9","AB",9.5
+"MidBorealUplands_AB_38","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",7.7
+"MidBorealUplands_AB_39","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",7.2
+"MidBorealUplands_AB_40","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",7.2
+"WabascaLowland_AB_17","WabascaLowland","piece","Wabasca Lowland","9","AB",6.6
+"MidBorealUplands_AB_42","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",6.5
+"MidBorealUplands_AB_43","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",5.6
+"WabascaLowland_AB_18","WabascaLowland","piece","Wabasca Lowland","9","AB",5.4
+"MidBorealUplands_AB_46","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",4.1
+"MidBorealUplands_AB_47","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",4
+"PeaceLowland_AB_7","WabascaLowland","piece","Peace Lowland","9","AB",4
+"MidBorealUplands_AB_48","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",3.8
+"MidBorealUplands_AB_61","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",2.6
+"WabascaLowland_AB_19","WabascaLowland","piece","Wabasca Lowland","9","AB",2.6
+"MidBorealUplands_AB_60","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",2.4
+"SlaveRiverLowland_AB_7","WabascaLowland","piece","Slave River Lowland","9","AB",2.3
+"MidBorealUplands_AB_62","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",2
+"MidBorealUplands_AB_63","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",2
+"BorealTransition_AB_2","WabascaLowland","piece","Boreal Transition","9","AB",1.9
+"WabascaLowland_AB_20","WabascaLowland","piece","Wabasca Lowland","9","AB",1.5
+"MidBorealUplands_AB_66","WabascaLowland","piece","Mid-Boreal Uplands","9","AB",1.4
+"WeyCo_GrandePr","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",11173.1
+"WF_Hinton","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",9897.2
+"WeyCo_Pembina","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",9579.1
+"BlueRidge","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",6628.6
+"Canfor","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",6455.4
+"MillarWestern","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",6381.9
+"Sundre","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",5548.6
+"CanforWhitecourt","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",4429
+"ANC","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",3744.8
+"WF_Edson","WesternAlbertaUpland","tenure","Western Alberta Upland","9","AB",2666.1
+"WF_Tolko","WesternAlbertaUpland","tenure","Western Boreal","9","AB",2458.6
+"PeaceLowland_AB_1","WesternAlbertaUpland","piece","Peace Lowland","9","AB",44691.4
+"WesternAlbertaUpland_AB_1","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6688.8
+"WesternBoreal_AB_1","WesternAlbertaUpland","piece","Western Boreal","9","AB",3066.2
+"WesternBoreal_AB_2","WesternAlbertaUpland","piece","Western Boreal","9","AB",1399.9
+"WesternAlbertaUpland_AB_2","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1088.9
+"WesternAlbertaUpland_AB_4","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1002.1
+"WesternAlbertaUpland_AB_5","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",748.2
+"WesternAlbertaUpland_AB_6","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",293.4
+"WesternAlbertaUpland_AB_7","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",192.5
+"WesternAlbertaUpland_AB_8","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",154.1
+"WesternBoreal_AB_3","WesternAlbertaUpland","piece","Western Boreal","9","AB",127.4
+"WesternAlbertaUpland_AB_9","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",114.6
+"WesternAlbertaUpland_AB_10","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",110.3
+"WesternAlbertaUpland_AB_11","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",107.1
+"WesternAlbertaUpland_AB_12","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",107.1
+"WesternAlbertaUpland_AB_13","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",96.9
+"WesternAlbertaUpland_AB_14","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",69.7
+"WesternAlbertaUpland_AB_15","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",57.3
+"WesternAlbertaUpland_AB_16","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",51.2
+"WesternAlbertaUpland_AB_17","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",50.7
+"WesternAlbertaUpland_AB_18","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",49.9
+"WesternAlbertaUpland_AB_19","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",49.5
+"WesternAlbertaUpland_AB_20","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",49.3
+"WesternAlbertaUpland_AB_21","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",48.2
+"WesternAlbertaUpland_AB_22","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",47.1
+"WesternAlbertaUpland_AB_23","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",40.6
+"WesternAlbertaUpland_AB_24","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",40.5
+"WesternAlbertaUpland_AB_25","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",34.5
+"WesternAlbertaUpland_AB_27","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",30.8
+"WesternAlbertaUpland_AB_28","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",28.1
+"WesternAlbertaUpland_AB_29","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",25.8
+"WesternAlbertaUpland_AB_30","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",25.2
+"MidBorealUplands_AB_24","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",25.1
+"WesternAlbertaUpland_AB_31","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",25
+"PeaceLowland_AB_5","WesternAlbertaUpland","piece","Peace Lowland","9","AB",25
+"WesternAlbertaUpland_AB_32","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",19.8
+"WesternAlbertaUpland_AB_33","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",19
+"WesternAlbertaUpland_AB_34","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",18
+"WesternAlbertaUpland_AB_35","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",17.7
+"WesternAlbertaUpland_AB_36","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",17.7
+"WesternAlbertaUpland_AB_37","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",16.7
+"WesternAlbertaUpland_AB_38","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",16.5
+"WesternAlbertaUpland_AB_39","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",16.3
+"WesternBoreal_AB_4","WesternAlbertaUpland","piece","Western Boreal","9","AB",15.9
+"WesternAlbertaUpland_AB_40","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",15.8
+"WesternAlbertaUpland_AB_41","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",15.4
+"EasternContinentalRanges_AB_2","WesternAlbertaUpland","piece","Eastern Continental Ranges","14","AB",15
+"WesternAlbertaUpland_AB_42","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",14.6
+"WesternAlbertaUpland_AB_43","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",14.4
+"MidBorealUplands_AB_30","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",14
+"WesternAlbertaUpland_AB_44","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",13.8
+"WesternAlbertaUpland_AB_45","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",13.8
+"WesternAlbertaUpland_AB_46","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",13.2
+"WesternAlbertaUpland_AB_47","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",13
+"WesternAlbertaUpland_AB_48","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",12.4
+"WesternAlbertaUpland_AB_49","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",12.3
+"WesternAlbertaUpland_AB_50","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",12.3
+"WesternBoreal_AB_5","WesternAlbertaUpland","piece","Western Boreal","9","AB",11.7
+"EasternContinentalRanges_AB_3","WesternAlbertaUpland","piece","Eastern Continental Ranges","14","AB",11.5
+"WesternAlbertaUpland_AB_51","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",10.1
+"WesternAlbertaUpland_AB_52","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",9.6
+"MidBorealUplands_AB_37","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",9.4
+"WesternAlbertaUpland_AB_53","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",9.1
+"WesternAlbertaUpland_AB_54","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",9
+"WesternAlbertaUpland_AB_55","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",8.6
+"WesternAlbertaUpland_AB_56","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",8.5
+"WesternAlbertaUpland_AB_57","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",8.1
+"WesternBoreal_AB_6","WesternAlbertaUpland","piece","Western Boreal","9","AB",7.8
+"WesternAlbertaUpland_AB_58","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",7.5
+"WesternAlbertaUpland_AB_59","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",7.1
+"MidBorealUplands_AB_41","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",6.8
+"WesternAlbertaUpland_AB_60","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6.7
+"WesternAlbertaUpland_AB_61","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6.4
+"WesternAlbertaUpland_AB_62","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6.4
+"WesternAlbertaUpland_AB_63","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6.4
+"WesternAlbertaUpland_AB_64","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6.1
+"WesternAlbertaUpland_AB_65","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",6
+"WesternAlbertaUpland_AB_66","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",5.9
+"EasternContinentalRanges_AB_4","WesternAlbertaUpland","piece","Eastern Continental Ranges","14","AB",5.8
+"WesternAlbertaUpland_AB_67","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",5.3
+"WesternBoreal_AB_7","WesternAlbertaUpland","piece","Western Boreal","9","AB",5
+"WesternAlbertaUpland_AB_68","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4.6
+"WesternAlbertaUpland_AB_69","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4.6
+"WesternAlbertaUpland_AB_70","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4.5
+"WesternAlbertaUpland_AB_71","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4.4
+"WesternAlbertaUpland_AB_72","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4
+"WesternAlbertaUpland_AB_73","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4
+"WesternAlbertaUpland_AB_74","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4
+"WesternAlbertaUpland_AB_75","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4
+"WesternAlbertaUpland_AB_76","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",4
+"WesternAlbertaUpland_AB_77","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.9
+"WesternAlbertaUpland_AB_78","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.8
+"WesternAlbertaUpland_AB_79","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.8
+"WesternAlbertaUpland_AB_80","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.7
+"WesternAlbertaUpland_AB_81","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.6
+"MidBorealUplands_AB_50","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",3.4
+"WesternAlbertaUpland_AB_82","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.3
+"WesternAlbertaUpland_AB_83","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",3.3
+"MidBorealUplands_AB_52","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",3.1
+"EasternContinentalRanges_AB_5","WesternAlbertaUpland","piece","Eastern Continental Ranges","14","AB",3
+"WesternAlbertaUpland_AB_84","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.9
+"MidBorealUplands_AB_54","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",2.9
+"WesternAlbertaUpland_AB_86","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.8
+"WesternAlbertaUpland_AB_87","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.7
+"WesternAlbertaUpland_AB_99","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.7
+"MidBorealUplands_AB_64","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",2.7
+"WesternAlbertaUpland_AB_88","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.7
+"WesternAlbertaUpland_AB_89","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.7
+"WesternAlbertaUpland_AB_90","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.6
+"MidBorealUplands_AB_58","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",2.6
+"MidBorealUplands_AB_59","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",2.6
+"WesternAlbertaUpland_AB_91","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.6
+"WesternAlbertaUpland_AB_92","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.6
+"WesternAlbertaUpland_AB_93","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.6
+"WesternAlbertaUpland_AB_94","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.6
+"EasternContinentalRanges_AB_6","WesternAlbertaUpland","piece","Eastern Continental Ranges","14","AB",2.6
+"WesternAlbertaUpland_AB_95","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.6
+"WesternAlbertaUpland_AB_96","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.5
+"WesternBoreal_AB_8","WesternAlbertaUpland","piece","Western Boreal","9","AB",2.4
+"WesternAlbertaUpland_AB_101","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.3
+"WesternAlbertaUpland_AB_102","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.3
+"WesternAlbertaUpland_AB_103","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.2
+"WesternAlbertaUpland_AB_104","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.2
+"WesternAlbertaUpland_AB_105","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.2
+"WesternAlbertaUpland_AB_106","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.2
+"WesternAlbertaUpland_AB_107","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.1
+"WesternAlbertaUpland_AB_108","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2.1
+"WesternAlbertaUpland_AB_109","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2
+"WesternAlbertaUpland_AB_110","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2
+"WesternAlbertaUpland_AB_111","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2
+"WesternAlbertaUpland_AB_112","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2
+"WesternAlbertaUpland_AB_113","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2
+"WesternAlbertaUpland_AB_114","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",2
+"WesternBoreal_AB_9","WesternAlbertaUpland","piece","Western Boreal","9","AB",2
+"MidBorealUplands_AB_65","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",2
+"WesternAlbertaUpland_AB_115","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.9
+"WesternAlbertaUpland_AB_116","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.8
+"WesternAlbertaUpland_AB_117","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.8
+"WesternAlbertaUpland_AB_118","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.7
+"WesternAlbertaUpland_AB_119","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.7
+"WesternAlbertaUpland_AB_120","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.7
+"WesternAlbertaUpland_AB_121","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.7
+"WesternAlbertaUpland_AB_122","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.6
+"WesternBoreal_AB_10","WesternAlbertaUpland","piece","Western Boreal","9","AB",1.6
+"WesternAlbertaUpland_AB_123","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.5
+"MidBorealUplands_AB_70","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",1.4
+"WesternAlbertaUpland_AB_124","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.4
+"WesternAlbertaUpland_AB_125","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_126","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_127","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_128","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_129","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_130","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_131","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_132","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_133","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_134","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternBoreal_AB_11","WesternAlbertaUpland","piece","Western Boreal","9","AB",1.3
+"WesternAlbertaUpland_AB_135","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_136","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"MidBorealUplands_AB_67","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",1.3
+"MidBorealUplands_AB_69","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",1.3
+"WesternAlbertaUpland_AB_137","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_138","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_139","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.3
+"WesternAlbertaUpland_AB_141","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.2
+"WesternBoreal_AB_12","WesternAlbertaUpland","piece","Western Boreal","9","AB",1.2
+"WesternAlbertaUpland_AB_143","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.2
+"WesternAlbertaUpland_AB_144","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.1
+"WesternAlbertaUpland_AB_145","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1.1
+"MidBorealUplands_AB_71","WesternAlbertaUpland","piece","Mid-Boreal Uplands","9","AB",1
+"WesternAlbertaUpland_AB_146","WesternAlbertaUpland","piece","Western Alberta Upland","9","AB",1
