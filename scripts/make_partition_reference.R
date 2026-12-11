@@ -1,19 +1,29 @@
-## Build the study-area PARTITION of the LandWeb area and its review artifacts:
-##   outputs/_reference/studyAreaPartition.gpkg  -- tiles / members / area / buffer_only / grassland
-##   outputs/_reference/studyAreaPartition.csv   -- one row per tile (id, sizes, members, was)
+## Build the study-area PARTITION of the LandWeb area (regional groups) and its review artifacts:
+##   outputs/_reference/studyAreaPartition.gpkg  -- tiles / units / members / ecoregions / area /
+##                                                  buffer_only / grassland
+##   outputs/_reference/studyAreaPartition.csv   -- one row per group (id, sizes, members, was)
 ##   outputs/_reference/studyAreaPartition_droppedTenures.csv -- tenures the crosswalk dropped
 ##   outputs/_reference/studyAreaPartition.png   -- STANDALONE map (title + legend; shareable)
-##   outputs/_reference/studyAreaPartition_checks.txt -- the checks and the build's messages
+##   outputs/_reference/studyAreaPartition_NWT.png -- the same map, zoomed on NW NWT and the YT border
+##   outputs/_reference/studyAreaPartition_checks.txt -- the checks and the build's log
+##
+## The groups come from two tracked, hand-edited tables in config/:
+##   studyAreaGroups.csv     -- unit_id -> group. If absent, the builder's proposal is written there.
+##   studyAreaGroupPairs.csv -- ecoregions of different ecozones allowed in one group
+##                              (ecoregion_a, ecoregion_b, note). If absent, the starting pairs are
+##                              written there.
+## See ?LandWebUtils::build_studyarea_partition for the units, the proposal and the checks.
 ##
 ## Study-area-INDEPENDENT, so it lives at the outputs/ root under `_reference/` (see CLAUDE.md).
 ## The partition itself is cached by `LandWebUtils::studyAreaPartition()` under INPUT_PATH; a cache
-## hit skips the build, so the build's messages (merges, small parts kept alone) are not repeated.
+## hit skips the build, but its log (splits, merges, small groups left alone) is kept in the cache.
 ##
 ## RUN ON A COMPUTE NODE (it reads national layers):  Rscript scripts/make_partition_reference.R
 ## Settings, all optional environment variables:
 ##   LWU_PATH    LandWebUtils source to load      (default "packages/LandWebUtils")
 ##   INPUT_PATH  where the layers are downloaded  (default "inputs")
 ##   OUT_DIR     where the artifacts are written  (default "outputs/_reference")
+##   CONFIG_DIR  where the two tables live         (default "config")
 suppressMessages({
   library(sf)
   library(ggplot2)
@@ -21,7 +31,9 @@ suppressMessages({
 lwu <- Sys.getenv("LWU_PATH", "packages/LandWebUtils")
 inputPath <- Sys.getenv("INPUT_PATH", "inputs")
 outDir <- Sys.getenv("OUT_DIR", "outputs/_reference")
+cfgDir <- Sys.getenv("CONFIG_DIR", "config")
 dir.create(outDir, recursive = TRUE, showWarnings = FALSE)
+dir.create(cfgDir, recursive = TRUE, showWarnings = FALSE)
 suppressMessages(pkgload::load_all(lwu, quiet = TRUE))
 
 crs <- LandWebCRS
@@ -39,21 +51,63 @@ bare <- function(x) {
 sink(file.path(outDir, "studyAreaPartition_checks.txt"), split = TRUE)
 cat("Study-area partition of the LandWeb area, built", format(Sys.time(), "%Y-%m-%d %H:%M"), "\n\n")
 
+## ---- the tables -------------------------------------------------------------------------------------
+pairsFile <- file.path(cfgDir, "studyAreaGroupPairs.csv")
+groupsFile <- file.path(cfgDir, "studyAreaGroups.csv")
+if (!file.exists(pairsFile)) {
+  write.csv(LandWebUtils:::.defaultGroupPairs(), pairsFile, row.names = FALSE)
+  cat("wrote the starting pairs to", pairsFile, "\n")
+}
+haveGroups <- file.exists(groupsFile)
+cat(
+  "pairs:",
+  pairsFile,
+  "\ngroups:",
+  if (haveGroups) groupsFile else "the builder's proposal (no groups table yet)",
+  "\n"
+)
+
 ## ---- the partition --------------------------------------------------------------------------------
 msgs <- character()
+warns <- character()
 t0 <- Sys.time()
 part <- withCallingHandlers(
-  studyAreaPartition(inputPath, crs, jurisdictions = jurisdictions),
+  studyAreaPartition(
+    inputPath,
+    crs,
+    jurisdictions = jurisdictions,
+    groups = if (haveGroups) groupsFile else NULL,
+    pairs = pairsFile
+  ),
   message = function(m) {
     msgs <<- c(msgs, trimws(conditionMessage(m)))
     invokeRestart("muffleMessage")
+  },
+  ## a groups table that breaks the rules is warned about: keep the warning for the checks
+  warning = function(w) {
+    warns <<- c(warns, trimws(conditionMessage(w)))
+    invokeRestart("muffleWarning")
   }
 )
 buildMin <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
 tiles <- part$tiles
 cwJur <- part$crosswalk
 dropped <- attr(part, "dropped_members")
+proposal <- attr(part, "proposal")
+buildLog <- attr(part, "log")
+if (!haveGroups) {
+  prop <- proposal
+  prop$area_km2 <- round(prop$area_km2, 1)
+  write.csv(prop, groupsFile, row.names = FALSE, na = "")
+  cat("wrote the proposal to", groupsFile, "\n")
+}
 cat(sprintf("build or cache read: %.1f min (%d messages)\n", buildMin, length(msgs)))
+if (length(msgs)) {
+  writeLines(paste0("  message: ", msgs))
+}
+if (length(warns)) {
+  writeLines(paste0("  warning: ", warns))
+}
 
 ## ---- the inputs, again, for the checks and the map --------------------------------------------------
 inp <- LandWebUtils:::.partitionInputs(inputPath, crs, jurisdictions)
@@ -128,24 +182,29 @@ cat(sprintf(
   sum(members$dropped)
 ))
 
-## 4. each current non-Ontario tenure set in exactly one tile, under its current name
+## 4. the current tenure sets: names kept, or changed (old -> new)
 sets <- split(cwJur$name_short, cwJur$group)
-badSets <- character()
-for (g in names(sets)) {
-  i <- which(tiles$group == g)
-  want <- paste(sort(sets[[g]], method = "radix"), collapse = ", ")
-  ok <- length(i) == 1L && tiles$tenured[i] && identical(tiles$members[i], want)
-  if (ok) {
-    mem <- members[members$set %in% g, ]
-    ok <- km2(terra::erase(terra::aggregate(mem), tilesV[i, ])) <= 0.01
-  }
-  if (!ok) badSets <- c(badSets, g)
-}
+tileMembers <- strsplit(tiles$members, ", ", fixed = TRUE)
+setTiles <- lapply(sets, function(s) {
+  sort(tiles$group[vapply(tileMembers, function(m) any(s %in% m), logical(1))], method = "radix")
+})
+kept <- names(sets)[vapply(names(sets), function(g) identical(setTiles[[g]], g), logical(1))]
+changed <- setdiff(names(sets), kept)
 cat(sprintf(
-  "4. current tenure sets in the jurisdictions: %d; each in exactly one tile with its name: %s\n",
+  "4. current tenure sets in the jurisdictions: %d; names kept: %d, changed: %d\n",
   length(sets),
-  if (length(badSets)) paste("NO:", paste(badSets, collapse = ", ")) else "yes"
+  length(kept),
+  length(changed)
 ))
+cat("   kept:", if (length(kept)) paste(kept, collapse = ", ") else "none", "\n")
+for (g in changed) {
+  cat(sprintf(
+    "   %s -> %s%s\n",
+    g,
+    paste(setTiles[[g]], collapse = ", "),
+    if (length(setTiles[[g]]) > 1L) " (split)" else ""
+  ))
+}
 lost <- setdiff(unique(cwAll$group), names(sets))
 cat(
   "   current groups with no tenure set here (all tenures outside the jurisdictions): ",
@@ -154,13 +213,23 @@ cat(
   sep = ""
 )
 
-## 5. tiles over the cap
-cat(
-  "5. over_cap (expected none): ",
-  if (length(attr(part, "over_cap"))) paste(attr(part, "over_cap"), collapse = ", ") else "none",
-  "\n",
-  sep = ""
-)
+## 5. groups over a limit
+lim <- formals(build_studyarea_partition)
+over <- tiles[tiles$group %in% attr(part, "over_limits"), ]
+cat(sprintf(
+  "5. groups over max_km2 (%s) or max_hull_ratio (%s): %d\n",
+  format(eval(lim$max_km2), big.mark = ","),
+  eval(lim$max_hull_ratio),
+  nrow(over)
+))
+if (nrow(over)) {
+  writeLines(sprintf(
+    "   %s: %.0f km2, hull ratio %.2f",
+    over$group,
+    over$area_km2,
+    over$hull_ratio
+  ))
+}
 
 ## 6. the tenures the crosswalk dropped, kept whole
 cat(sprintf("6. dropped members (%d), kept whole:\n", nrow(dropped)))
@@ -168,14 +237,38 @@ if (nrow(dropped)) {
   print(dropped, row.names = FALSE)
 }
 
-## 7. small parts left alone
-kept <- grep("kept: no neighbour", msgs, value = TRUE)
-cat(sprintf("7. small parts kept alone (no neighbour in their ecoprovince): %d\n", length(kept)))
-writeLines(paste0("   ", kept))
-merged <- grep("->", msgs, value = TRUE)
-merged <- merged[!grepl("kept", merged) & !grepl("^tenure", merged)]
-cat(sprintf("   merges: %d\n", length(merged)))
-writeLines(paste0("   ", merged))
+## 7. the build log: splits, merges, groups left under small_km2 and why, rule breaks
+logPart <- function(pattern) grep(pattern, buildLog, value = TRUE)
+say <- function(x) if (length(x)) writeLines(paste0("   ", x))
+splits <- logPart("^(not )?split ")
+merges <- logPart("^merge ")
+alone <- logPart(" left alone: ")
+breaks <- logPart("^breaks the rules: ")
+cat(sprintf("7. splits (%d):\n", length(splits)))
+say(splits)
+cat(sprintf("   merges (%d):\n", length(merges)))
+say(merges)
+cat(sprintf(
+  "   groups left under small_km2 (%s km2) (%d):\n",
+  format(eval(lim$small_km2), big.mark = ","),
+  length(alone)
+))
+say(alone)
+cat(sprintf(
+  "   %s breaking the rules (%d):\n",
+  if (haveGroups) "groups of the table" else "proposed groups",
+  length(breaks)
+))
+say(breaks)
+if (haveGroups) {
+  used <- read.csv(groupsFile, colClasses = "character")
+  diff <- sum(used$group[match(proposal$unit_id, used$unit_id)] != proposal$group, na.rm = TRUE)
+  cat(sprintf(
+    "   the groups table differs from the proposal in %d of %d units\n",
+    diff,
+    nrow(proposal)
+  ))
+}
 
 ## 8. untenured tiles named after a current tenured group
 clash <- tiles$group[!tiles$tenured & tiles$group %in% cwAll$group]
@@ -186,13 +279,14 @@ cat(
   sep = ""
 )
 
-## 9. the largest untenured unit and the grid cut (the builder's message)
-cat(
-  "9. ",
-  paste(grep("largest untenured unit", msgs, value = TRUE), collapse = "; "),
-  "\n",
-  sep = ""
-)
+## 9. the units
+cat(sprintf(
+  "9. units: %d (%d tenures, %d pieces, %d split parts)\n",
+  nrow(proposal),
+  sum(proposal$unit_type == "tenure"),
+  sum(proposal$unit_type == "piece"),
+  sum(proposal$unit_type == "part")
+))
 
 ## ---- the table ----------------------------------------------------------------------------------------
 tiles <- tiles[order(tiles$group, method = "radix"), ]
@@ -222,7 +316,8 @@ bboxM <- vapply(
 )
 tenureOf <- function(g) {
   d <- dropped$fma_name[dropped$tile == g]
-  mem <- members[members$set %in% g | members$fma_name %in% d, ]
+  s <- strsplit(tiles$members[tiles$group == g], ", ", fixed = TRUE)[[1]]
+  mem <- members[members$fma_name %in% c(cwJur$fma_name[cwJur$name_short %in% s], d), ]
   if (nrow(mem)) km2(terra::aggregate(mem)) else 0
 }
 was <- vapply(
@@ -242,6 +337,9 @@ tab <- data.frame(
   ecoregions = tiles$ecoregions,
   tenured = tiles$tenured,
   province = provOf,
+  provinces = tiles$provinces,
+  units = tiles$units,
+  hull_ratio = round(tiles$hull_ratio, 2),
   area_km2 = round(tiles$area_km2),
   tenure_km2 = round(vapply(tiles$group, tenureOf, numeric(1))),
   sim_km2 = round(terra::expanse(buf, unit = "km")),
@@ -263,7 +361,7 @@ cat(sprintf(
   max(tab$mainsim_gb_per_rep)
 ))
 cat(sprintf(
-  "11. tiles: %d (%d tenured, %d untenured); largest tile %.0f km2 (%s); build or cache read %.1f min\n",
+  "11. groups: %d (%d tenured, %d untenured); largest %.0f km2 (%s); build or cache read %.1f min\n",
   n,
   sum(tab$tenured),
   sum(!tab$tenured),
@@ -272,20 +370,31 @@ cat(sprintf(
   buildMin
 ))
 cat("\n== TABLE ==\n")
+cat("province: provinces holding at least 2% of the group's land; provinces: those of its units\n")
 print(
   tab[, c(
     "id",
     "group",
     "tenured",
     "province",
+    "units",
     "area_km2",
     "tenure_km2",
+    "hull_ratio",
     "sim_km2",
     "bbox_mcells",
     "mainsim_gb_per_rep"
   )],
   row.names = FALSE
 )
+cat("\n== ECOREGIONS AND FORMER GROUPS ==\n")
+writeLines(sprintf(
+  "%2d %s: %s%s",
+  tab$id,
+  tab$group,
+  tab$ecoregions,
+  ifelse(nzchar(tab$was), paste0("  [was ", tab$was, "]"), "")
+))
 
 ## ---- the geopackage -----------------------------------------------------------------------------------
 gpkg <- file.path(outDir, "studyAreaPartition.gpkg")
@@ -295,8 +404,16 @@ membersOut <- sf::st_as_sf(members[, c("fma_name", "set", "dropped")])
 membersOut$tile <- ifelse(
   membersOut$dropped,
   dropped$tile[match(membersOut$fma_name, dropped$fma_name)],
-  membersOut$set
+  tiles$group[vapply(
+    cwJur$name_short[match(membersOut$fma_name, cwJur$fma_name)],
+    function(s) which(vapply(tileMembers, function(m) s %in% m, logical(1)))[1],
+    integer(1)
+  )]
 )
+## each group's land in each ecoregion, for the dotted lines inside groups
+ecoIn <- terra::intersect(tilesV[, "group"], ecoV[, "REGION_NAM"])
+ecoIn$km2 <- terra::expanse(ecoIn, unit = "km")
+ecoIn <- ecoIn[ecoIn$km2 >= 0.01, ]
 ## land of the LTHFC area outside the jurisdictions; pieces under 1 km2 are linework differences
 bufferOnly <- terra::disagg(terra::erase(LandWebUtils:::.asRepairedVect(areaFull, crs), dom))
 bufferOnly <- bufferOnly[terra::expanse(bufferOnly, unit = "km") >= 1, ]
@@ -308,19 +425,22 @@ write <- function(x, layer, first = FALSE) {
 }
 write(tilesOut, "tiles", first = TRUE)
 write(membersOut, "members")
+write(ecoIn, "group_ecoregions")
 write(terra::aggregate(dom), "area")
 write(terra::aggregate(bufferOnly), "buffer_only")
 write(grassUntenured, "grassland")
 sink()
 
-## ---- the map ------------------------------------------------------------------------------------------
+## ---- the maps -----------------------------------------------------------------------------------------
 simp <- function(x, tol = 1000) sf::st_as_sf(terra::simplifyGeom(x, tol))
 gs <- simp(tilesV)
 gs$id <- tab$id
+es <- simp(ecoIn)
 ts <- simp(members[, "fma_name"])
 bo <- simp(terra::aggregate(bufferOnly), 2000)
 gr <- simp(grassUntenured, 2000)
 ps <- simp(provAll[, "Name"], 2000)
+## neighbours never share a colour; the labels carry each group's identity
 adj <- sf::st_is_within_distance(gs, dist = 2000)
 adj <- lapply(seq_along(adj), function(i) setdiff(adj[[i]], i))
 PAL <- c("#2a78d6", "#eb6834", "#1baf7a", "#4a3aa7", "#d4a514", "#c2185b")
@@ -332,77 +452,145 @@ for (i in order(lengths(adj), decreasing = TRUE)) {
 }
 stopifnot(!anyNA(col))
 gs$fill <- PAL[col]
+## ecoregions by their initials (capitalised words), with a key; those holding at least 5% of a
+## group's land are named on its label
+ecoNames <- sort(unique(ecoIn$REGION_NAM), method = "radix")
+initials <- vapply(
+  strsplit(ecoNames, "[ -]+"),
+  function(w) paste(substr(w[grepl("^[A-Z]", w)], 1, 1), collapse = ""),
+  character(1)
+)
+initials <- make.unique(initials, sep = "")
+names(initials) <- ecoNames
+ecoShort <- vapply(
+  tab$group,
+  function(g) {
+    x <- as.data.frame(ecoIn[ecoIn$group == g, ])
+    a <- tapply(x$km2, x$REGION_NAM, sum)
+    a <- sort(a[a / sum(a) >= 0.05], decreasing = TRUE)
+    paste(initials[names(a)], collapse = "+")
+  },
+  character(1)
+)
 lab <- cbind(
   sf::st_drop_geometry(gs),
   sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(gs)))
 )
-lab$label <- paste(tab$id, tab$group)
-bb <- sf::st_bbox(gs)
+lab$label <- paste0(tab$id, " ", tab$group, "\n", ecoShort)
+## the key to the initials on the labels shown, wrapped to the figure's width (in characters)
+ecoKey <- function(labs, width) {
+  shown <- unique(unlist(strsplit(sub("^[^\n]*\n", "", labs$label), "+", fixed = TRUE)))
+  k <- initials[initials %in% shown]
+  wrapText(paste0("Ecoregions: ", paste(k, names(k), sep = " ", collapse = "; "), "."), width)
+}
+wrapText <- function(x, width) paste(strwrap(x, width = width), collapse = "\n")
 keyOutline <- c(
-  "Study-area group (tile)" = "black",
-  "Tenure (kept whole in its tile)" = "grey15",
-  "LandWeb area in ON, NU, YT: buffer only, no tile" = "firebrick"
+  "Study-area group" = "black",
+  "Ecoregion boundary inside a group" = "grey20",
+  "Tenure (kept whole in its group)" = "grey15",
+  "LandWeb area in ON, NU, YT: buffer only, no group" = "firebrick"
 )
-keyLine <- c("solid", "solid", "42")
+keyLine <- c("solid", "dotted", "solid", "42")
 names(keyLine) <- names(keyOutline)
-keyWidth <- c(0.5, 0.15, 0.5)
+keyWidth <- c(0.6, 0.3, 0.15, 0.5)
 names(keyWidth) <- names(keyOutline)
 nm <- names(keyOutline)
-p <- ggplot() +
-  geom_sf(data = ps, fill = "grey96", colour = "grey80", linewidth = 0.3) +
-  geom_sf(data = gr, aes(fill = "Excluded grassland ecoregions (not simulated)"), colour = NA) +
-  geom_sf(data = gs, aes(fill = I(fill)), alpha = 0.45, colour = NA) +
-  geom_sf(data = ts, aes(colour = nm[2], linetype = nm[2], linewidth = nm[2]), fill = NA) +
-  geom_sf(data = gs, aes(colour = nm[1], linetype = nm[1], linewidth = nm[1]), fill = NA) +
-  geom_sf(data = bo, aes(colour = nm[3], linetype = nm[3], linewidth = nm[3]), fill = NA) +
-  ggrepel::geom_label_repel(
-    data = lab,
-    aes(X, Y, label = label),
-    size = 2.2,
-    fontface = "bold",
-    label.padding = unit(0.1, "lines"),
-    label.size = 0.15,
-    fill = "white",
-    alpha = 0.9,
-    box.padding = 0.2,
-    point.padding = 0,
-    force = 2,
-    max.overlaps = Inf,
-    min.segment.length = 0.2,
-    segment.size = 0.25,
-    seed = 1
-  ) +
-  scale_fill_manual(
-    values = c("Excluded grassland ecoregions (not simulated)" = "grey75"),
-    name = NULL
-  ) +
-  scale_colour_manual(values = keyOutline, name = NULL) +
-  scale_linetype_manual(values = keyLine, name = NULL) +
-  scale_linewidth_manual(values = keyWidth, name = NULL) +
-  guides(
-    colour = guide_legend(order = 1, override.aes = list(fill = NA)),
-    linetype = guide_legend(order = 1),
-    linewidth = guide_legend(order = 1),
-    fill = guide_legend(order = 2)
-  ) +
-  coord_sf(
-    xlim = unname(bb[c("xmin", "xmax")]) + c(-5e4, 5e4),
-    ylim = unname(bb[c("ymin", "ymax")]) + c(-5e4, 5e4),
-    expand = FALSE
-  ) +
-  labs(
-    title = sprintf(
-      "LandWeb v3 study-area groups covering the LandWeb area in AB, BC, SK, MB and NT (%d groups)",
-      n
-    ),
-    subtitle = paste0(
-      "Each bold outline is one group: an ecoregion's land plus the tenures assigned to it. ",
-      "Colours only tell neighbours apart; numbers key to the table."
-    ),
-    x = NULL,
-    y = NULL
-  ) +
-  theme_bw(base_size = 9) +
-  theme(panel.grid = element_blank(), legend.position = "bottom", legend.direction = "vertical")
-ggsave(file.path(outDir, "studyAreaPartition.png"), p, width = 11, height = 10.5, dpi = 200)
+drawMap <- function(xlim, ylim, labs, title, labelSize, width) {
+  ggplot() +
+    geom_sf(data = ps, fill = "grey96", colour = "grey80", linewidth = 0.3) +
+    geom_sf(data = gr, aes(fill = "Excluded grassland ecoregions (not simulated)"), colour = NA) +
+    geom_sf(data = gs, aes(fill = I(fill)), alpha = 0.45, colour = NA) +
+    geom_sf(data = es, aes(colour = nm[2], linetype = nm[2], linewidth = nm[2]), fill = NA) +
+    geom_sf(data = ts, aes(colour = nm[3], linetype = nm[3], linewidth = nm[3]), fill = NA) +
+    geom_sf(data = gs, aes(colour = nm[1], linetype = nm[1], linewidth = nm[1]), fill = NA) +
+    geom_sf(data = bo, aes(colour = nm[4], linetype = nm[4], linewidth = nm[4]), fill = NA) +
+    ggrepel::geom_label_repel(
+      data = labs,
+      aes(X, Y, label = label),
+      size = labelSize,
+      lineheight = 0.85,
+      fontface = "bold",
+      label.padding = unit(0.1, "lines"),
+      label.size = 0.15,
+      fill = "white",
+      alpha = 0.9,
+      box.padding = 0.2,
+      point.padding = 0,
+      force = 2,
+      max.overlaps = Inf,
+      min.segment.length = 0.2,
+      segment.size = 0.25,
+      seed = 1
+    ) +
+    scale_fill_manual(
+      values = c("Excluded grassland ecoregions (not simulated)" = "grey75"),
+      name = NULL
+    ) +
+    scale_colour_manual(values = keyOutline, name = NULL) +
+    scale_linetype_manual(values = keyLine, name = NULL) +
+    scale_linewidth_manual(values = keyWidth, name = NULL) +
+    guides(
+      colour = guide_legend(order = 1, override.aes = list(fill = NA)),
+      linetype = guide_legend(order = 1),
+      linewidth = guide_legend(order = 1),
+      fill = guide_legend(order = 2)
+    ) +
+    coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
+    labs(
+      title = title,
+      subtitle = wrapText(
+        paste(
+          "Each bold outline is one group; dotted lines are the ecoregions inside it.",
+          "Colours only tell neighbours apart; numbers key to the table, letters to the ecoregions",
+          "below (those holding at least 5% of the group's land)."
+        ),
+        width * 0.75
+      ),
+      caption = ecoKey(labs, width),
+      x = NULL,
+      y = NULL
+    ) +
+    theme_bw(base_size = 9) +
+    theme(
+      panel.grid = element_blank(),
+      legend.position = "bottom",
+      legend.direction = "vertical",
+      plot.caption = element_text(hjust = 0, size = 6.5),
+      plot.title.position = "plot",
+      plot.caption.position = "plot"
+    )
+}
+bb <- sf::st_bbox(gs)
+p <- drawMap(
+  unname(bb[c("xmin", "xmax")]) + c(-5e4, 5e4),
+  unname(bb[c("ymin", "ymax")]) + c(-5e4, 5e4),
+  lab,
+  sprintf(
+    "LandWeb v3 study-area groups covering the LandWeb area in AB, BC, SK, MB and NT (%d groups)",
+    n
+  ),
+  2.1,
+  200
+)
+ggsave(file.path(outDir, "studyAreaPartition.png"), p, width = 11, height = 11.5, dpi = 200)
+
+## zoom: northwestern NWT and the Yukon border (141-116 W, 60-69 N)
+win <- sf::st_transform(
+  sf::st_as_sfc(sf::st_bbox(c(xmin = -141, ymin = 60, xmax = -116, ymax = 69), crs = 4326)),
+  crs
+)
+wb <- sf::st_bbox(sf::st_intersection(sf::st_union(gs), win))
+inWin <- lab$X >= wb[["xmin"]] &
+  lab$X <= wb[["xmax"]] &
+  lab$Y >= wb[["ymin"]] &
+  lab$Y <= wb[["ymax"]]
+pz <- drawMap(
+  unname(wb[c("xmin", "xmax")]) + c(-3e4, 3e4),
+  unname(wb[c("ymin", "ymax")]) + c(-3e4, 3e4),
+  lab[inWin, ],
+  "LandWeb v3 study-area groups: northwestern Northwest Territories and the Yukon border",
+  3,
+  155
+)
+ggsave(file.path(outDir, "studyAreaPartition_NWT.png"), pz, width = 10, height = 10, dpi = 200)
 cat("PARTITION REFERENCE OK\n")

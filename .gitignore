@@ -3,6 +3,9 @@
 *.csv
 !authorized_users.csv
 !animations.csv
+## the tracked study-area group tables (scripts/make_partition_reference.R)
+!config/studyAreaGroups.csv
+!config/studyAreaGroupPairs.csv
 *.dbf
 *.ini
 *.log
