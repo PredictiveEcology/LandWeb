@@ -13,12 +13,12 @@ local <- list(
   ## Bring groups in incrementally during development.
   ## all 18 groups, largest first so the longest replicates are ready to dispatch early; mainSim only
   ## for now (10-23; postprocess waits on an NRV_summary figure fix)
+  ## 2026-12-11: the three Ontario-only groups removed (no Ontario partners; user)
   study_areas = c(
     "ChurchillRiverUpland", "NorthernAlbertaUplands", "WesternAlbertaUpland", "ClearHillsUpland",
-    "MidBorealUplands", "WabascaLowland", "CentralCanadianRockyMountains", "LacSeulUpland",
-    "HayRiverLowland", "LakeoftheWoods", "InterlakePlain", "WesternContinentalRanges",
-    "MidBorealLowland", "PeaceLowland", "NorthernContinentalDivide", "BigTroutLake",
-    "SlaveRiverLowland", "WesternBoreal"
+    "MidBorealUplands", "WabascaLowland", "CentralCanadianRockyMountains", "HayRiverLowland",
+    "InterlakePlain", "WesternContinentalRanges", "MidBorealLowland", "PeaceLowland",
+    "NorthernContinentalDivide", "SlaveRiverLowland", "WesternBoreal"
   ),
   ## ALL 18 groups, largest -> smallest by pixel count (~0.04-1.85 Mpix @240m). Uncomment (or
   ## subset) to scale up; keep the single-area line above active while testing:
