@@ -1,29 +1,29 @@
 "unit_id","group","unit_type","ecoregion","ecozone","province","area_km2"
-"AspenParkland_SK_1","AspenParkland","piece","Aspen Parkland","10","SK",81359.9
-"AspenParkland_AB_1","AspenParklandBorealTransition","piece","Aspen Parkland","10","AB",59018.7
-"BorealTransition_AB_1","AspenParklandBorealTransition","piece","Boreal Transition","9","AB",42880.4
+"AspenParkland_SK_1","AspenParklandBorealTransitionSK","piece","Aspen Parkland","10","SK",81359.9
+"AspenParkland_AB_1","AspenParklandBorealTransitionAB","piece","Aspen Parkland","10","AB",59018.7
+"BorealTransition_AB_1","AspenParklandBorealTransitionAB","piece","Boreal Transition","9","AB",42880.4
 "AspenParkland_MB_1","AspenParklandLakeManitobaPlain","piece","Aspen Parkland","10","MB",31854.1
 "LakeManitobaPlain_MB_1","AspenParklandLakeManitobaPlain","piece","Lake Manitoba Plain","10","MB",25737.9
 "BorealTransition_MB_1","AspenParklandLakeManitobaPlain","piece","Boreal Transition","9","MB",1366.2
 "AthabascaPlain_SK_1","AthabascaPlain","piece","Athabasca Plain","6","SK",71673.4
 "AthabascaPlain_AB_1","AthabascaPlain","piece","Athabasca Plain","6","AB",6372.9
-"BorealTransition_SK_1","BorealTransition","piece","Boreal Transition","9","SK",48539.8
-"MidBorealUplands_SK_2","BorealTransition","piece","Mid-Boreal Uplands","9","SK",4516.3
-"MidBorealUplands_SK_3","BorealTransition","piece","Mid-Boreal Uplands","9","SK",2516
-"MidBorealUplands_SK_5","BorealTransition","piece","Mid-Boreal Uplands","9","SK",794.3
-"MidBorealUplands_SK_7","BorealTransition","piece","Mid-Boreal Uplands","9","SK",555.8
-"MidBorealUplands_SK_11","BorealTransition","piece","Mid-Boreal Uplands","9","SK",144.1
-"MidBorealUplands_SK_13","BorealTransition","piece","Mid-Boreal Uplands","9","SK",103.2
-"MidBorealUplands_SK_15","BorealTransition","piece","Mid-Boreal Uplands","9","SK",88.7
-"MidBorealUplands_SK_16","BorealTransition","piece","Mid-Boreal Uplands","9","SK",52.9
-"MidBorealUplands_SK_17","BorealTransition","piece","Mid-Boreal Uplands","9","SK",21.1
-"MidBorealUplands_SK_19","BorealTransition","piece","Mid-Boreal Uplands","9","SK",11.2
-"MidBorealUplands_SK_20","BorealTransition","piece","Mid-Boreal Uplands","9","SK",11.1
-"MidBorealUplands_SK_22","BorealTransition","piece","Mid-Boreal Uplands","9","SK",10.4
-"MidBorealUplands_SK_23","BorealTransition","piece","Mid-Boreal Uplands","9","SK",10.2
-"MidBorealUplands_SK_25","BorealTransition","piece","Mid-Boreal Uplands","9","SK",7.2
-"MidBorealUplands_SK_26","BorealTransition","piece","Mid-Boreal Uplands","9","SK",6.7
-"MidBorealUplands_SK_28","BorealTransition","piece","Mid-Boreal Uplands","9","SK",2.6
+"BorealTransition_SK_1","AspenParklandBorealTransitionSK","piece","Boreal Transition","9","SK",48539.8
+"MidBorealUplands_SK_2","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",4516.3
+"MidBorealUplands_SK_3","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",2516
+"MidBorealUplands_SK_5","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",794.3
+"MidBorealUplands_SK_7","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",555.8
+"MidBorealUplands_SK_11","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",144.1
+"MidBorealUplands_SK_13","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",103.2
+"MidBorealUplands_SK_15","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",88.7
+"MidBorealUplands_SK_16","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",52.9
+"MidBorealUplands_SK_17","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",21.1
+"MidBorealUplands_SK_19","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",11.2
+"MidBorealUplands_SK_20","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",11.1
+"MidBorealUplands_SK_22","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",10.4
+"MidBorealUplands_SK_23","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",10.2
+"MidBorealUplands_SK_25","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",7.2
+"MidBorealUplands_SK_26","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",6.7
+"MidBorealUplands_SK_28","AspenParklandBorealTransitionSK","piece","Mid-Boreal Uplands","9","SK",2.6
 "DawsonCreek_TSA","CentralCanadianRockyMountains","tenure","Central Canadian Rocky Mountains","14","BC",29899.4
 "Mackenzie_TSA","CentralCanadianRockyMountains","tenure","Central Canadian Rocky Mountains","14","BC",13873.8
 "PrinceGeo_TSA","CentralCanadianRockyMountains","tenure","Central Canadian Rocky Mountains","14","BC",11089.2
@@ -64,84 +64,84 @@
 "ClearHillsUpland_AB_19","ClearHillsUpland","piece","Clear Hills Upland","9","AB",4.6
 "ClearHillsUpland_AB_20","ClearHillsUpland","piece","Clear Hills Upland","9","AB",3.4
 "ClearHillsUpland_AB_21","ClearHillsUpland","piece","Clear Hills Upland","9","AB",2.1
-"RobsonValley_TSA","ContinentalRanges","tenure","Western Continental Ranges","14","BC",8974.1
-"Golden_TSA","ContinentalRanges","tenure","Western Continental Ranges","14","BC",8616
-"Cranbrook_TSA","ContinentalRanges","tenure","Northern Continental Divide","14","BC",8091.4
-"Invermere_TSA","ContinentalRanges","tenure","Western Continental Ranges","14","BC",5741.4
-"SprayLake","ContinentalRanges","tenure","Northern Continental Divide","14","AB",2855.3
-"Crowsnest","ContinentalRanges","tenure","Northern Continental Divide","14","AB",1911.4
-"EasternContinentalRanges_AB_1","ContinentalRanges","piece","Eastern Continental Ranges","14","AB",33249
-"NorthernContinentalDivide_AB_1","ContinentalRanges","piece","Northern Continental Divide","14","AB",3429
-"NorthernContinentalDivide_AB_2","ContinentalRanges","piece","Northern Continental Divide","14","AB",2851.6
-"WesternAlbertaUpland_AB_3","ContinentalRanges","piece","Western Alberta Upland","9","AB",1034.3
-"NorthernContinentalDivide_AB_3","ContinentalRanges","piece","Northern Continental Divide","14","AB",119.5
-"NorthernContinentalDivide_AB_4","ContinentalRanges","piece","Northern Continental Divide","14","AB",107.9
-"NorthernContinentalDivide_AB_5","ContinentalRanges","piece","Northern Continental Divide","14","AB",41.5
-"WesternAlbertaUpland_AB_26","ContinentalRanges","piece","Western Alberta Upland","9","AB",31.7
-"NorthernContinentalDivide_AB_6","ContinentalRanges","piece","Northern Continental Divide","14","AB",10.7
-"NorthernContinentalDivide_AB_7","ContinentalRanges","piece","Northern Continental Divide","14","AB",6.9
-"NorthernContinentalDivide_AB_8","ContinentalRanges","piece","Northern Continental Divide","14","AB",6.4
-"NorthernContinentalDivide_AB_9","ContinentalRanges","piece","Northern Continental Divide","14","AB",6.1
-"NorthernContinentalDivide_AB_10","ContinentalRanges","piece","Northern Continental Divide","14","AB",6
-"WesternContinentalRanges_AB_1","ContinentalRanges","piece","Western Continental Ranges","14","AB",6
-"NorthernContinentalDivide_AB_11","ContinentalRanges","piece","Northern Continental Divide","14","AB",5.9
-"WesternContinentalRanges_AB_2","ContinentalRanges","piece","Western Continental Ranges","14","AB",5.8
-"WesternContinentalRanges_AB_3","ContinentalRanges","piece","Western Continental Ranges","14","AB",5.6
-"NorthernContinentalDivide_AB_12","ContinentalRanges","piece","Northern Continental Divide","14","AB",5.2
-"WesternContinentalRanges_AB_5","ContinentalRanges","piece","Western Continental Ranges","14","AB",5
-"WesternContinentalRanges_AB_4","ContinentalRanges","piece","Western Continental Ranges","14","AB",4.7
-"WesternContinentalRanges_AB_6","ContinentalRanges","piece","Western Continental Ranges","14","AB",4.3
-"WesternContinentalRanges_AB_9","ContinentalRanges","piece","Western Continental Ranges","14","AB",4.2
-"WesternContinentalRanges_AB_8","ContinentalRanges","piece","Western Continental Ranges","14","AB",4.2
-"WesternContinentalRanges_AB_7","ContinentalRanges","piece","Western Continental Ranges","14","AB",4.2
-"WesternContinentalRanges_AB_10","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.8
-"WesternContinentalRanges_AB_11","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.5
-"WesternContinentalRanges_AB_12","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.5
-"NorthernContinentalDivide_AB_13","ContinentalRanges","piece","Northern Continental Divide","14","AB",3.4
-"WesternContinentalRanges_AB_13","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.2
-"WesternContinentalRanges_AB_14","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.2
-"WesternContinentalRanges_AB_16","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.2
-"WesternContinentalRanges_AB_15","ContinentalRanges","piece","Western Continental Ranges","14","AB",3.1
-"WesternContinentalRanges_AB_17","ContinentalRanges","piece","Western Continental Ranges","14","AB",3
-"WesternContinentalRanges_AB_18","ContinentalRanges","piece","Western Continental Ranges","14","AB",3
-"WesternContinentalRanges_AB_19","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.9
-"WesternAlbertaUpland_AB_85","ContinentalRanges","piece","Western Alberta Upland","9","AB",2.9
-"WesternContinentalRanges_AB_21","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.9
-"NorthernContinentalDivide_AB_14","ContinentalRanges","piece","Northern Continental Divide","14","AB",2.8
-"WesternContinentalRanges_AB_20","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.8
-"NorthernContinentalDivide_AB_15","ContinentalRanges","piece","Northern Continental Divide","14","AB",2.7
-"WesternContinentalRanges_BC_1","ContinentalRanges","piece","Western Continental Ranges","14","BC",2.6
-"WesternContinentalRanges_AB_22","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.5
-"WesternAlbertaUpland_AB_97","ContinentalRanges","piece","Western Alberta Upland","9","AB",2.5
-"WesternAlbertaUpland_AB_98","ContinentalRanges","piece","Western Alberta Upland","9","AB",2.5
-"WesternContinentalRanges_AB_23","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.5
-"WesternContinentalRanges_AB_24","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.3
-"WesternAlbertaUpland_AB_100","ContinentalRanges","piece","Western Alberta Upland","9","AB",2.3
-"WesternContinentalRanges_AB_25","ContinentalRanges","piece","Western Continental Ranges","14","AB",2.2
-"WesternContinentalRanges_AB_27","ContinentalRanges","piece","Western Continental Ranges","14","AB",2
-"WesternContinentalRanges_AB_28","ContinentalRanges","piece","Western Continental Ranges","14","AB",2
-"WesternContinentalRanges_AB_26","ContinentalRanges","piece","Western Continental Ranges","14","AB",2
-"NorthernContinentalDivide_AB_16","ContinentalRanges","piece","Northern Continental Divide","14","AB",2
-"NorthernContinentalDivide_AB_17","ContinentalRanges","piece","Northern Continental Divide","14","AB",1.9
-"WesternContinentalRanges_AB_29","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.8
-"NorthernContinentalDivide_AB_18","ContinentalRanges","piece","Northern Continental Divide","14","AB",1.7
-"WesternContinentalRanges_AB_30","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.7
-"WesternContinentalRanges_AB_31","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.6
-"EasternContinentalRanges_BC_1","ContinentalRanges","piece","Eastern Continental Ranges","14","BC",1.5
-"WesternContinentalRanges_AB_33","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.5
-"NorthernContinentalDivide_AB_19","ContinentalRanges","piece","Northern Continental Divide","14","AB",1.5
-"WesternContinentalRanges_AB_32","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.5
-"WesternContinentalRanges_AB_35","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.4
-"WesternContinentalRanges_AB_34","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.4
-"WesternContinentalRanges_AB_37","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.3
-"WesternAlbertaUpland_AB_140","ContinentalRanges","piece","Western Alberta Upland","9","AB",1.2
-"WesternContinentalRanges_AB_36","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.2
-"WesternAlbertaUpland_AB_142","ContinentalRanges","piece","Western Alberta Upland","9","AB",1.2
-"WesternContinentalRanges_AB_38","ContinentalRanges","piece","Western Continental Ranges","14","AB",1.2
-"EasternContinentalRanges_BC_2","ContinentalRanges","piece","Eastern Continental Ranges","14","BC",1.1
-"WesternContinentalRanges_BC_2","ContinentalRanges","piece","Western Continental Ranges","14","BC",1.1
-"WesternContinentalRanges_AB_39","ContinentalRanges","piece","Western Continental Ranges","14","AB",1
-"NorthernContinentalDivide_AB_20","ContinentalRanges","piece","Northern Continental Divide","14","AB",1
+"RobsonValley_TSA","ContinentalRangesN","tenure","Western Continental Ranges","14","BC",8974.1
+"Golden_TSA","ContinentalRangesN","tenure","Western Continental Ranges","14","BC",8616
+"Cranbrook_TSA","ContinentalRangesS","tenure","Northern Continental Divide","14","BC",8091.4
+"Invermere_TSA","ContinentalRangesS","tenure","Western Continental Ranges","14","BC",5741.4
+"SprayLake","ContinentalRangesS","tenure","Northern Continental Divide","14","AB",2855.3
+"Crowsnest","ContinentalRangesS","tenure","Northern Continental Divide","14","AB",1911.4
+"EasternContinentalRanges_AB_1","ContinentalRangesN","piece","Eastern Continental Ranges","14","AB",33249
+"NorthernContinentalDivide_AB_1","ContinentalRangesS","piece","Northern Continental Divide","14","AB",3429
+"NorthernContinentalDivide_AB_2","ContinentalRangesS","piece","Northern Continental Divide","14","AB",2851.6
+"WesternAlbertaUpland_AB_3","ContinentalRangesS","piece","Western Alberta Upland","9","AB",1034.3
+"NorthernContinentalDivide_AB_3","ContinentalRangesS","piece","Northern Continental Divide","14","AB",119.5
+"NorthernContinentalDivide_AB_4","ContinentalRangesS","piece","Northern Continental Divide","14","AB",107.9
+"NorthernContinentalDivide_AB_5","ContinentalRangesS","piece","Northern Continental Divide","14","AB",41.5
+"WesternAlbertaUpland_AB_26","ContinentalRangesS","piece","Western Alberta Upland","9","AB",31.7
+"NorthernContinentalDivide_AB_6","ContinentalRangesS","piece","Northern Continental Divide","14","AB",10.7
+"NorthernContinentalDivide_AB_7","ContinentalRangesS","piece","Northern Continental Divide","14","AB",6.9
+"NorthernContinentalDivide_AB_8","ContinentalRangesS","piece","Northern Continental Divide","14","AB",6.4
+"NorthernContinentalDivide_AB_9","ContinentalRangesS","piece","Northern Continental Divide","14","AB",6.1
+"NorthernContinentalDivide_AB_10","ContinentalRangesS","piece","Northern Continental Divide","14","AB",6
+"WesternContinentalRanges_AB_1","ContinentalRangesN","piece","Western Continental Ranges","14","AB",6
+"NorthernContinentalDivide_AB_11","ContinentalRangesS","piece","Northern Continental Divide","14","AB",5.9
+"WesternContinentalRanges_AB_2","ContinentalRangesN","piece","Western Continental Ranges","14","AB",5.8
+"WesternContinentalRanges_AB_3","ContinentalRangesN","piece","Western Continental Ranges","14","AB",5.6
+"NorthernContinentalDivide_AB_12","ContinentalRangesS","piece","Northern Continental Divide","14","AB",5.2
+"WesternContinentalRanges_AB_5","ContinentalRangesN","piece","Western Continental Ranges","14","AB",5
+"WesternContinentalRanges_AB_4","ContinentalRangesN","piece","Western Continental Ranges","14","AB",4.7
+"WesternContinentalRanges_AB_6","ContinentalRangesN","piece","Western Continental Ranges","14","AB",4.3
+"WesternContinentalRanges_AB_9","ContinentalRangesN","piece","Western Continental Ranges","14","AB",4.2
+"WesternContinentalRanges_AB_8","ContinentalRangesN","piece","Western Continental Ranges","14","AB",4.2
+"WesternContinentalRanges_AB_7","ContinentalRangesN","piece","Western Continental Ranges","14","AB",4.2
+"WesternContinentalRanges_AB_10","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.8
+"WesternContinentalRanges_AB_11","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.5
+"WesternContinentalRanges_AB_12","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.5
+"NorthernContinentalDivide_AB_13","ContinentalRangesS","piece","Northern Continental Divide","14","AB",3.4
+"WesternContinentalRanges_AB_13","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.2
+"WesternContinentalRanges_AB_14","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.2
+"WesternContinentalRanges_AB_16","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.2
+"WesternContinentalRanges_AB_15","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3.1
+"WesternContinentalRanges_AB_17","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3
+"WesternContinentalRanges_AB_18","ContinentalRangesN","piece","Western Continental Ranges","14","AB",3
+"WesternContinentalRanges_AB_19","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.9
+"WesternAlbertaUpland_AB_85","ContinentalRangesS","piece","Western Alberta Upland","9","AB",2.9
+"WesternContinentalRanges_AB_21","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.9
+"NorthernContinentalDivide_AB_14","ContinentalRangesS","piece","Northern Continental Divide","14","AB",2.8
+"WesternContinentalRanges_AB_20","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.8
+"NorthernContinentalDivide_AB_15","ContinentalRangesS","piece","Northern Continental Divide","14","AB",2.7
+"WesternContinentalRanges_BC_1","ContinentalRangesN","piece","Western Continental Ranges","14","BC",2.6
+"WesternContinentalRanges_AB_22","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.5
+"WesternAlbertaUpland_AB_97","ContinentalRangesS","piece","Western Alberta Upland","9","AB",2.5
+"WesternAlbertaUpland_AB_98","ContinentalRangesS","piece","Western Alberta Upland","9","AB",2.5
+"WesternContinentalRanges_AB_23","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.5
+"WesternContinentalRanges_AB_24","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.3
+"WesternAlbertaUpland_AB_100","ContinentalRangesS","piece","Western Alberta Upland","9","AB",2.3
+"WesternContinentalRanges_AB_25","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2.2
+"WesternContinentalRanges_AB_27","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2
+"WesternContinentalRanges_AB_28","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2
+"WesternContinentalRanges_AB_26","ContinentalRangesN","piece","Western Continental Ranges","14","AB",2
+"NorthernContinentalDivide_AB_16","ContinentalRangesS","piece","Northern Continental Divide","14","AB",2
+"NorthernContinentalDivide_AB_17","ContinentalRangesS","piece","Northern Continental Divide","14","AB",1.9
+"WesternContinentalRanges_AB_29","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.8
+"NorthernContinentalDivide_AB_18","ContinentalRangesS","piece","Northern Continental Divide","14","AB",1.7
+"WesternContinentalRanges_AB_30","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.7
+"WesternContinentalRanges_AB_31","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.6
+"EasternContinentalRanges_BC_1","ContinentalRangesN","piece","Eastern Continental Ranges","14","BC",1.5
+"WesternContinentalRanges_AB_33","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.5
+"NorthernContinentalDivide_AB_19","ContinentalRangesS","piece","Northern Continental Divide","14","AB",1.5
+"WesternContinentalRanges_AB_32","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.5
+"WesternContinentalRanges_AB_35","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.4
+"WesternContinentalRanges_AB_34","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.4
+"WesternContinentalRanges_AB_37","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.3
+"WesternAlbertaUpland_AB_140","ContinentalRangesS","piece","Western Alberta Upland","9","AB",1.2
+"WesternContinentalRanges_AB_36","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.2
+"WesternAlbertaUpland_AB_142","ContinentalRangesS","piece","Western Alberta Upland","9","AB",1.2
+"WesternContinentalRanges_AB_38","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1.2
+"EasternContinentalRanges_BC_2","ContinentalRangesN","piece","Eastern Continental Ranges","14","BC",1.1
+"WesternContinentalRanges_BC_2","ContinentalRangesN","piece","Western Continental Ranges","14","BC",1.1
+"WesternContinentalRanges_AB_39","ContinentalRangesN","piece","Western Continental Ranges","14","AB",1
+"NorthernContinentalDivide_AB_20","ContinentalRangesS","piece","Northern Continental Divide","14","AB",1
 "GreatSlaveLakePlain_NT_1","GreatSlaveKellerLakePlain","piece","Great Slave Lake Plain","4","NT",44429.2
 "KellerLakePlain_NT_1","GreatSlaveKellerLakePlain","piece","Keller Lake Plain","4","NT",27249.5
 "HornPlateau_NT_1","GreatSlaveKellerLakePlain","piece","Horn Plateau","4","NT",24864.9
@@ -196,33 +196,33 @@
 "MidBorealLowland_SK_5","InterlakePlainMidBorealLowland","piece","Mid-Boreal Lowland","9","SK",1.9
 "LacSeulUpland_MB_1","LacSeulUplandLakeoftheWoods","piece","Lac Seul Upland","6","MB",39113.4
 "LakeoftheWoods_MB_1","LacSeulUplandLakeoftheWoods","piece","Lake of the Woods","6","MB",14853.9
-"MidBorealLowland_MB_1","MidBorealLowlandInterlakePlain","piece","Mid-Boreal Lowland","9","MB",39112.9
-"InterlakePlain_MB_1","MidBorealLowlandInterlakePlain","piece","Interlake Plain","9","MB",29488.6
+"MidBorealLowland_MB_1","InterlakePlainMidBorealLowland","piece","Mid-Boreal Lowland","9","MB",39112.9
+"InterlakePlain_MB_1","InterlakePlainMidBorealLowland","piece","Interlake Plain","9","MB",29488.6
 "SK_PrinceAlbert","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",32725.8
 "SK_MeadowLake","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",18954.4
-"Tolko_Vand_WF_SL","MidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",7034
-"Tolko_HP","MidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",2550.2
+"Tolko_Vand_WF_SL","WabascaLowlandMidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",7034
+"Tolko_HP","WabascaLowlandMidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",2550.2
 "SK_BronsonGreen","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",2034.6
-"Vanderwell","MidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",844.9
+"Vanderwell","WabascaLowlandMidBorealUplands","tenure","Mid-Boreal Uplands","9","AB",844.9
 "SK_Glaslyn","MidBorealUplands","tenure","Mid-Boreal Uplands","9","SK",691.8
 "MidBorealUplands_SK_6","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",687.2
 "MidBorealUplands_SK_8","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",537.2
 "MidBorealUplands_SK_10","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",262.5
-"MidBorealUplands_AB_15","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",69.9
+"MidBorealUplands_AB_15","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",69.9
 "MidBorealLowland_SK_3","MidBorealUplands","piece","Mid-Boreal Lowland","9","SK",52.2
 "MidBorealLowland_SK_4","MidBorealUplands","piece","Mid-Boreal Lowland","9","SK",38.9
 "MidBorealUplands_SK_18","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",15.6
 "MidBorealUplands_SK_21","MidBorealUplands","piece","Mid-Boreal Uplands","9","SK",11
 "BorealTransition_SK_2","MidBorealUplands","piece","Boreal Transition","9","SK",10.6
-"MidBorealUplands_AB_44","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",5.1
-"MidBorealUplands_AB_45","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",4.7
-"MidBorealUplands_AB_49","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3.4
-"MidBorealUplands_AB_51","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3.2
-"MidBorealUplands_AB_53","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3
-"MidBorealUplands_AB_55","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.8
-"MidBorealUplands_AB_56","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.7
-"MidBorealUplands_AB_57","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.7
-"MidBorealUplands_AB_68","MidBorealUplands","piece","Mid-Boreal Uplands","9","AB",1.3
+"MidBorealUplands_AB_44","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",5.1
+"MidBorealUplands_AB_45","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",4.7
+"MidBorealUplands_AB_49","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3.4
+"MidBorealUplands_AB_51","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3.2
+"MidBorealUplands_AB_53","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",3
+"MidBorealUplands_AB_55","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.8
+"MidBorealUplands_AB_56","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.7
+"MidBorealUplands_AB_57","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",2.7
+"MidBorealUplands_AB_68","WabascaLowlandMidBorealUplands","piece","Mid-Boreal Uplands","9","AB",1.3
 "NormanRange_NT_1","NormanRangePeelRiverPlateau","piece","Norman Range","4","NT",26189.9
 "PeelRiverPlateau_NT_1","NormanRangePeelRiverPlateau","piece","Peel River Plateau","4","NT",25297.3
 "MackenzieRiverPlain_NT_1","NormanRangePeelRiverPlateau","piece","Mackenzie River Plain","4","NT",16240.5
