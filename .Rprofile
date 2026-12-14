@@ -3,6 +3,16 @@ options(
   # renv.config.pak.enabled = FALSE,
   renv.lockfile.version = 1, ## TODO: workflowtools#1
   renv.paths.prefix.auto = TRUE,
+  ## Downloads never go out under a web browser's name. forestInputs (and so LandR's NRCan readers)
+  ## swaps reproducible's DEFAULT user agent for a browser's and leaves any other value alone.
+  ## NRCan's newer host refuses .tif/.zip requests from non-browser agents (403): such downloads
+  ## fail (but forestInputs drops CanLaD's next-year file instead); files on disk are still read.
+  ## SpaDES.targets (>= 0.0.0.9045) sets the same for stages.
+  reproducible.useragent = paste0(
+    "R/",
+    getRversion(),
+    " reproducible (+https://github.com/PredictiveEcology/reproducible)"
+  ),
   ## The preamble makes studyArea itself. From SpaDES.core 3.3.0.9003 (#551), once a module
   ## declares .studyAreaExpectsBuffer, simInit() builds studyArea from studyAreaReporting (buffer
   ## clipped to the modules' spatialExtent, one dissolved feature) in any call given
