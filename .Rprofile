@@ -2,7 +2,13 @@ options(
   Ncpus = 8L,
   # renv.config.pak.enabled = FALSE,
   renv.lockfile.version = 1, ## TODO: workflowtools#1
-  renv.paths.prefix.auto = TRUE
+  renv.paths.prefix.auto = TRUE,
+  ## The preamble makes studyArea itself. From SpaDES.core 3.3.0.9003 (#551), once a module
+  ## declares .studyAreaExpectsBuffer, simInit() builds studyArea from studyAreaReporting (buffer
+  ## clipped to the modules' spatialExtent, one dissolved feature) in any call given
+  ## studyAreaReporting without studyArea: here, the summaries_nrv_<sa> stages. Set here so crew
+  ## workers read it too. Not tracked by targets: changing it re-runs no stage.
+  spades.studyAreaFromReporting = FALSE
 )
 
 source("renv/activate.R")
