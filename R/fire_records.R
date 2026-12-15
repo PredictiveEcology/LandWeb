@@ -4,12 +4,15 @@
 ## before any of them, so that they find a verified extraction and only read it. A project helper
 ## rather than part of fireregimetools, whose every change re-runs mainSim (burnSummaries lists it).
 ## The shapefile patterns and search order here, and the NFDB year columns, copy fireregimetools
-## internals (.fire_archive_files(), the patterns in fetch_nbac_polys() and fetch_nfdb_polys(), and
-## load_nfdb_polys(); R/fire_data.R): re-check them whenever it changes.
+## internals (.fire_archive_files(), the patterns in fetch_nbac_polys() and fetch_nfdb_polys(), the
+## pre-1972 partitions download_fire_records() drops, and load_nfdb_polys(); R/fire_data.R): re-check
+## them whenever it changes.
 
 ## @param dest directory the records are fetched into: summaries_burn's inputPath.
+## @param historic_years burnSummaries' `historicYears`: the first and last year of the observed
+##   record.
 ## @return the shapefiles, each with its sidecar files, that burnSummaries' own fetch will read.
-fire_records_fetch <- function(dest) {
+fire_records_fetch <- function(dest, historic_years) {
   dir.create(dest, showWarnings = FALSE, recursive = TRUE)
   ## the fetchers burnSummaries calls, with their default archive URLs and the module's (absolute)
   ## directory, so the downloads, extractions and stamps are the ones its own fetch will find. They
@@ -37,20 +40,7 @@ fire_records_fetch <- function(dest) {
   for (set in sets) {
     fire_records_one_release(set)
   }
-  ## burnSummaries takes NFDB polygons only for the years NBAC (1972 on) lacks
-  year <- unlist(lapply(fire_records_sidecar(sets$NFDB, "dbf"), function(f) {
-    d <- foreign::read.dbf(f, as.is = TRUE)
-    as.numeric(d[[intersect(c("YEAR", "FIRE_YEAR"), names(d))[1L]]])
-  }))
-  if (!any(year > 0 & year < 1972, na.rm = TRUE)) {
-    stop(
-      "no NFDB fire before 1972 in ",
-      paste(sets$NFDB, collapse = ", "),
-      ": burnSummaries uses NFDB only for the years NBAC (1972 on) lacks. The current ",
-      "NFDB_poly.zip holds none; they are in NFDB_poly_pre1972.zip, which fireregimetools does ",
-      "not fetch, so use the 20210707 release instead"
-    )
-  }
+  fire_records_pre1972(sets$NFDB, historic_years)
 
   files <- unlist(lapply(shp, function(f) {
     parts <- list.files(dirname(f), full.names = TRUE)
@@ -85,15 +75,18 @@ fire_records_check <- function(dest, shp) {
 }
 
 ## The shapefiles of each record set that fireregimetools' fetch reads: for each pattern, those at
-## the top level of `dest`, or if there are none, anywhere below it.
+## the top level of `dest`, or if there are none, anywhere below it. NFDB without the pre-1972
+## partitions, which fetch_nfdb_polys() drops after that search unless include_pre1972 is TRUE.
 fire_records_sets <- function(dest, full.names = TRUE) {
-  lapply(c(NBAC = "NBAC_.*\\.shp$", NFDB = "NFDB_poly_.*\\.shp$"), function(pattern) {
+  sets <- lapply(c(NBAC = "NBAC_.*\\.shp$", NFDB = "NFDB_poly_.*\\.shp$"), function(pattern) {
     found <- list.files(dest, pattern = pattern, full.names = full.names)
     if (!length(found)) {
       found <- list.files(dest, pattern = pattern, full.names = full.names, recursive = TRUE)
     }
     sort(found)
   })
+  sets$NFDB <- grep("pre1972", sets$NFDB, invert = TRUE, value = TRUE)
+  sets
 }
 
 ## Stop when the shapefiles `shp` of one record set would give burnSummaries a fire twice: its fetch
@@ -122,6 +115,41 @@ fire_records_one_release <- function(shp) {
         ". burnSummaries reads them all, so it would count those fires twice: keep one"
       )
     }
+  }
+  invisible(shp)
+}
+
+## Stop when `historic_years` starts before 1972 and the NFDB shapefiles `shp` do not reach back to
+## its first year. burnSummaries takes NFDB polygons only for the years before NBAC begins (its
+## `nbacStartYear`, 1972 by default, which _targets.R does not set) and counts every year of
+## `historicYears` as observed, so a year before the record begins would enter the historic burn
+## rate as a year with no fire. The check is national: a province whose record starts later is not
+## caught. A window from 1972 on takes no NFDB fire at all, and burnSummaries ignores a window with
+## an NA in it, so neither is checked.
+fire_records_pre1972 <- function(shp, historic_years) {
+  first <- as.integer(historic_years[1L])
+  if (anyNA(historic_years) || first >= 1972L) {
+    return(invisible(shp))
+  }
+  year <- unlist(lapply(fire_records_sidecar(shp, "dbf"), function(f) {
+    d <- foreign::read.dbf(f, as.is = TRUE)
+    col <- intersect(c("YEAR", "FIRE_YEAR"), names(d))
+    if (!length(col)) {
+      stop("no YEAR or FIRE_YEAR column in ", f)
+    }
+    as.numeric(d[[col[1L]]])
+  }))
+  year <- year[!is.na(year) & year > 0 & year < 1972]
+  if (!length(year) || min(year) > first) {
+    stop(
+      "historicYears starts in ",
+      first,
+      ", before NBAC begins (1972), but the NFDB records in ",
+      paste(shp, collapse = ", "),
+      if (length(year)) paste(" start in", min(year)) else " hold no fire before 1972",
+      ": burnSummaries would count the years before them as years without fire. See the note on ",
+      "fire_records_dir in _targets.R"
+    )
   }
   invisible(shp)
 }

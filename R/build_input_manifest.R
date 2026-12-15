@@ -488,9 +488,10 @@ build_input_manifest <- function(
       version_or_vintage = "release 20210707 (NFDB_poly_20210707.shp)",
       license = "NFDB End-User Agreement in the archive: internal use only, no redistribution",
       description = paste(
-        "Agency-mapped fire perimeters, all years. The burn summaries' historic burn map takes",
-        "NBAC and fills the years before 1972 from these; fire_records_fetch() stops if they hold",
-        "none. An earlier release kept on disk: the URL, fireregimetools' default and the one the",
+        "Agency-mapped fire perimeters, all years. The burn summaries read this release but take",
+        "NFDB polygons only for the years before 1972, which their historic window (1972-2025)",
+        "leaves out, so none of these enters the historic burn map. An earlier release kept on",
+        "disk: the URL, fireregimetools' default and the one the",
         "local download stamp names, now serves a later release (778,498,701 bytes against this",
         "copy's 544,459,716) with no fire before 1972, and the CWFIS download area keeps only",
         "current_version/ (checked 2026-11-13). Cited as the archive's NFDB_documentation_EN.pdf",

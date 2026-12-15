@@ -319,13 +319,24 @@ growth_traits_target <- function(file) {
 ## summaries_burn_<sa> takes this directory as that inputPath, and target fireRecords fetches the
 ## records into it once, before any summaries_burn runs. Records already there are never replaced,
 ## not even when fireregimetools pins a new NBAC release, so newer records need a new, empty
-## directory on storage the controller and every worker see. Not for NFDB yet: the current
-## NFDB_poly.zip holds no fire before 1972, the only years the backfill takes, and those are in
-## NFDB_poly_pre1972.zip, which fireregimetools does not fetch; copy the 20210707 release's
-## NFDB_poly.zip into the new directory first, or fireRecords stops. There is no reason to: the
-## 2025 release's pre-1972 archive holds the same 18,326 pre-1972 records as the 20210707 release,
-## and NBAC (20260513) already reaches 2025.
+## directory on storage the controller and every worker see.
+##
+## The NFDB polygons count only before 1972, the years NBAC lacks, and only inside historic_years.
+## From 1972 on they add nothing: the 20210707 release here (all years, to 2020) and the current
+## one (20250630, whose NFDB_poly.zip holds no fire before 1972) give the same record. A window
+## that starts before 1972 needs NFDB fires from its first year, and fireRecords stops without
+## them (fire_records_pre1972()). The current release keeps them in NFDB_poly_pre1972.zip, which
+## fireregimetools fetches only with include_pre1972 = TRUE, into another directory, and which the
+## burnSummaries pinned here never asks for; a pre-1972 partition copied in here is left out by its
+## fetch and by fire_records_sets() alike.
 fire_records_dir <- local$paths$inputPath
+
+## The years of the observed fire record that every summaries_burn_<sa> compares the simulation
+## with (burnSummaries' historicYears), and that fireRecords checks the records against: the NBAC
+## era, one satellite record for every area (user 2026-11-10). Unset, the span would run from the
+## first dated fire on the study area's grid (burnSummaries >= 1.1.0.9010), which starts late where
+## a province's NFDB record does.
+historic_years <- c(1972L, 2025L)
 
 ## ---- shared, study-area-INDEPENDENT fire perimeters for data preparation -----
 ## dataPrep_<sa> rasterizes these into one fire-year raster per study area, the latest fire at or
@@ -988,10 +999,8 @@ study_area_targets <- function(sa) {
           mode = "multi",
           reps = seq_len(local$n_reps),
           simTimes = c(0, local$sim_end),
-          ## the historic burn rate over the NBAC era, one satellite record for every area (user
-          ## 2026-11-10); otherwise the span runs from the first fire in the burnable cells, which
-          ## starts late where a province's NFDB record does (burnSummaries >= 1.1.0.9004)
-          historicYears = c(1972L, 2025L),
+          ## the historic burn rate over the NBAC era (see historic_years)
+          historicYears = historic_years,
           .useCache = FALSE
         )
       ),
@@ -1268,7 +1277,7 @@ list(
         unlist(fire_records_sets(fire_records_dir, full.names = FALSE), use.names = FALSE),
         method = "radix"
       ))
-      fire_records_fetch(.(fire_records_dir))
+      fire_records_fetch(.(fire_records_dir), .(historic_years))
     }),
     format = "file",
     error = "abridge"
