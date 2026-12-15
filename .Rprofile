@@ -3,6 +3,9 @@ options(
   # renv.config.pak.enabled = FALSE,
   renv.lockfile.version = 1, ## TODO: workflowtools#1
   renv.paths.prefix.auto = TRUE,
+  ## No reproducible caching anywhere, also in plain targets and other sessions outside
+  ## tar_simspades() stages (whose SpaDES.targets firewall already turns it off): it is unreliable.
+  reproducible.useCache = FALSE,
   ## Downloads never go out under a web browser's name. forestInputs (and so LandR's NRCan readers)
   ## swaps reproducible's DEFAULT user agent for a browser's and leaves any other value alone.
   ## NRCan's newer host refuses .tif/.zip requests from non-browser agents (403): such downloads
