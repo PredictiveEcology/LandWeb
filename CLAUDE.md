@@ -24,17 +24,18 @@ outputs/
         <refCode>/replicate=repNN/part-0.parquet   # per-refCode NRV aggregates
       figures/{lm,pm,boxplots,histograms}/
     reports/            # rendered per-study-area Quarto reports (04, 05)
+    logs/               # stage logs (shared storage; not the local logs/ below)
     upload/             # the files upload_<sa> sends to Drive v3/<studyArea>/ (gated, LANDWEB_UPLOAD):
                         #   report 05, figures loose + zipped, stand-age GIF, tables zip, burn
                         #   CSVs, RUN_INFO.md
-  _factorial/           # SHARED, study-area-INDEPENDENT — DO NOT nest per study area
+  _factorial/           # SHARED, study-area-INDEPENDENT — DO NOT nest per study area (own logs/ too)
   _growthCurves/        # SHARED, study-area-INDEPENDENT growth-curve fit (every species, once)
     resamples/r001/ …   #   the fit repeated on bootstrap samples of plots (uncertainty)
   _extended_analyses/   # SHARED, LTHFC domain-wide analyses
   _provinces/           # SHARED, each province's tenures pooled across study areas (report 04 CSVs)
   _reference/           # shared reference layers
   _reports/             # SHARED, domain-wide Quarto reports (00-03, 06)
-logs/                   # run + crew worker logs — NEVER put logs in outputs/
+logs/                   # run + crew worker logs, local to each host (stage logs: <stage>/logs/ above)
 ```
 
 ### Rules (please preserve these)
@@ -54,7 +55,10 @@ logs/                   # run + crew worker logs — NEVER put logs in outputs/
     (`speciesTraits_<sa>`). `resamples/rNNN/` holds the refits on bootstrap samples of whole plots
     (`growthCurvesResampled`; logs in `logs/growthCurves/`), which only `growthTraitsUncertainty`
     reads. The refits are opt-in (`LANDWEB_GROWTH_UNCERTAINTY=TRUE`; see `_local.R`).
-- **Logs go in `logs/`, never in `outputs/`.** Both `outputs/` and `logs/` are git-ignored.
+- **Stage logs live under `outputs/`**, beside the stage's outputs: `outputs/<studyArea>/logs/` and
+  `outputs/_factorial/logs/` (shared storage, so every host's logs are in one place). `logs/` holds
+  run and crew-worker logs (and the growth-curve logs in `logs/growthCurves/`); it is a separate
+  local directory on each host, so don't send stage logs there. Both `outputs/` and `logs/` are git-ignored.
 - Figures are **stage-based**: they land under each stage's `out_dir/figures/<module>/`
   (SpaDES `figurePath` follows `outputPath`), so everything for a study area is under
   `outputs/<studyArea>/…`.

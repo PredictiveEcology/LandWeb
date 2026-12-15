@@ -244,7 +244,9 @@ globals_factorial <- modifyList(globals, list(.studyAreaName = "_factorial_", da
 
 p_factorial <- list(
   .globals = globals_factorial,
-  Biomass_speciesFactorial = list(factorialSize = "large")
+  ## maxBInFactorial pins the factorial's maxB to the value the module used before it gained a
+  ## meanEcoMaxB default; it no longer depends on a cached maxBFactorial_<digest>.rds.
+  Biomass_speciesFactorial = list(factorialSize = "large", maxBInFactorial = 5000L)
 )
 
 ## ---- shared, study-area-INDEPENDENT growth curves ------------------------------
