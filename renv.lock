@@ -673,14 +673,14 @@
     },
     "SpaDES.targets": {
       "Package": "SpaDES.targets",
-      "Version": "0.0.0.9041",
+      "Version": "0.0.0.9046",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "SpaDES.targets",
       "RemoteRef": "main",
-      "RemoteSha": "ae9c854cff44fd1139752e6d0767890bfbce06a9",
+      "RemoteSha": "3c2f7753a1b23ab77694d45eca1edb48ddbec825",
       "Requirements": [
         "R",
         "cli",
@@ -694,7 +694,7 @@
         "withr",
         "workflowtools"
       ],
-      "Hash": "ea1ac1929eaed307005f4e225b908a3c"
+      "Hash": "1360267f2aaf12c4f2fef189a0039b81"
     },
     "SpaDES.tools": {
       "Package": "SpaDES.tools",
