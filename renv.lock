@@ -221,14 +221,14 @@
     },
     "LandR": {
       "Package": "LandR",
-      "Version": "1.2.0.9066",
+      "Version": "1.2.0.9072",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "LandR",
       "RemoteRef": "development",
-      "RemoteSha": "e8ebb34ca873b522da054ea3ca032ae1848072df",
+      "RemoteSha": "afc41aa5928519298660352eb10deb6991b1e87c",
       "Requirements": [
         "Formula",
         "MuMIn",
@@ -238,6 +238,7 @@
         "SpaDES.tools",
         "cli",
         "data.table",
+        "forestInputs",
         "fpCompare",
         "ggplot2",
         "ggspatial",
@@ -259,7 +260,7 @@
         "utils",
         "viridis"
       ],
-      "Hash": "dc76bfb1956b9e4548dbb9401d8c9a67"
+      "Hash": "1dc45588e34b7c307bd1f8e8c7e863f0"
     },
     "LandR.CS": {
       "Package": "LandR.CS",
@@ -283,14 +284,14 @@
     },
     "LandWebUtils": {
       "Package": "LandWebUtils",
-      "Version": "1.1.1",
+      "Version": "1.1.1.9007",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "LandWebUtils",
       "RemoteRef": "main",
-      "RemoteSha": "86bcaae91891ab2eb59e5097ff4551b66004adbc",
+      "RemoteSha": "8ffa1bba20a1c14371a954c03ef4d3c139e306a4",
       "Requirements": [
         "R",
         "SpaDES.tools",
@@ -301,9 +302,11 @@
         "ggplot2",
         "googledrive",
         "grDevices",
+        "jsonlite",
         "methods",
         "nngeo",
         "pemisc",
+        "ragg",
         "rasterVis",
         "reproducible",
         "scales",
@@ -317,7 +320,7 @@
         "withr",
         "workflowtools"
       ],
-      "Hash": "92cce34810075a582601183d6ba9d4e8"
+      "Hash": "a31e157895eafdbbbf3d6625c38e2ae6"
     },
     "MASS": {
       "Package": "MASS",
@@ -577,14 +580,14 @@
     },
     "Require": {
       "Package": "Require",
-      "Version": "2.1.1.9023",
+      "Version": "2.2.0.9010",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "PredictiveEcology",
       "RemoteRepo": "Require",
       "RemoteRef": "development",
-      "RemoteSha": "c1e5231bb3f4072447184772639a32cebfbf4105",
+      "RemoteSha": "345ca8ddeccff86dc0a27ed61caae63411380986",
       "Requirements": [
         "R",
         "callr",
@@ -592,11 +595,10 @@
         "methods",
         "pak",
         "processx",
-        "sys",
         "tools",
         "utils"
       ],
-      "Hash": "f51402d6766d3bb5a1e91a8aea072983"
+      "Hash": "a22a1b56af2b594efed1794be136f150"
     },
     "RhpcBLASctl": {
       "Package": "RhpcBLASctl",
@@ -618,14 +620,14 @@
     },
     "SpaDES.core": {
       "Package": "SpaDES.core",
-      "Version": "3.2.1.9080",
+      "Version": "3.3.0.9004",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "PredictiveEcology",
       "RemoteRepo": "SpaDES.core",
       "RemoteRef": "development",
-      "RemoteSha": "41bd0cbb03991538508e4b28af11a0f39c1e3b03",
+      "RemoteSha": "53ad5eb812bdea2c241163eeb673d14a29ff3655",
       "Requirements": [
         "R",
         "Require",
@@ -637,7 +639,6 @@
         "lobstr",
         "methods",
         "qs2",
-        "quickPlot",
         "reproducible",
         "rlang",
         "stats",
@@ -646,7 +647,7 @@
         "utils",
         "whisker"
       ],
-      "Hash": "2d2271295b6e3fdb62b5c6c5cf7540de"
+      "Hash": "6cafbfa3d8e0c066b41f137db52a653d"
     },
     "SpaDES.docs": {
       "Package": "SpaDES.docs",
@@ -1872,14 +1873,14 @@
     },
     "fireregimetools": {
       "Package": "fireregimetools",
-      "Version": "0.1.2.9001",
+      "Version": "0.1.3",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "FOR-CAST",
       "RemoteRepo": "fireregimetools",
       "RemoteRef": "main",
-      "RemoteSha": "558685d0bb9469f70b556a55efc732aae5730011",
+      "RemoteSha": "173146100bd6d25f191c9cf70ab30dca2683afaf",
       "Requirements": [
         "R",
         "arrow",
@@ -1893,7 +1894,7 @@
         "tidyterra",
         "utils"
       ],
-      "Hash": "ae6c6e1331f501a3533d150fe8b38c59"
+      "Hash": "1746a5dd416bcb43a348412744324a7a"
     },
     "fontawesome": {
       "Package": "fontawesome",
@@ -1974,6 +1975,27 @@
         "utils"
       ],
       "Hash": "740f25310a3b5f726e68434c76da5b69"
+    },
+    "forestInputs": {
+      "Package": "forestInputs",
+      "Version": "0.0.1.9006",
+      "Source": "GitHub",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteUsername": "FOR-CAST",
+      "RemoteRepo": "forestInputs",
+      "RemoteRef": "development",
+      "RemoteSha": "291608777ce27d7b45442a0d606c5533d6bbfdcf",
+      "Requirements": [
+        "R",
+        "data.table",
+        "methods",
+        "reproducible",
+        "stats",
+        "terra",
+        "utils"
+      ],
+      "Hash": "2e652ed3226cb0f34670bcf8388eec8c"
     },
     "formatR": {
       "Package": "formatR",
@@ -4299,14 +4321,14 @@
     },
     "reproducible": {
       "Package": "reproducible",
-      "Version": "3.2.1.9090",
+      "Version": "3.3.0.9003",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "PredictiveEcology",
       "RemoteRepo": "reproducible",
       "RemoteRef": "development",
-      "RemoteSha": "57a0630644bf489ba28fd2b88b9d3eff89d0f899",
+      "RemoteSha": "1d58e720143483de8ea6872ba210927a6879b674",
       "Requirements": [
         "R",
         "cli",
@@ -4322,7 +4344,7 @@
         "tools",
         "utils"
       ],
-      "Hash": "6dd737967bdf15062f87287c2ff460d4"
+      "Hash": "3822543eb47236172b9caa7c69fde92f"
     },
     "reshape": {
       "Package": "reshape",
