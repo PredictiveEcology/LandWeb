@@ -321,37 +321,39 @@ build_input_manifest <- function(
     ),
     list(
       id = "cc-age-2025",
-      name = "fRI Research current-condition stand age composite (age_in2025)",
+      name = "fRI Research current-condition stand age composite (forest_age_in2025)",
       source = list(
         type = "drive",
-        url = "https://drive.google.com/drive/folders/18pZzNEkiybF0KNq0FZjRMj_Ix4v_cKRl"
+        url = "https://drive.google.com/file/d/1ZqT0O84TAxoyGNPmfQe_rG_7zRonhRhL"
       ),
-      local_path = file.path(inputs_dir, "age_in2025.tif"),
-      version_or_vintage = "age at 2025 (delivered 2026-08-21)",
+      local_path = file.path(
+        inputs_dir,
+        "age2025",
+        "1ZqT0O84TAxoyGNPmfQe_rG_7zRonhRhL",
+        "ccAge.zip"
+      ),
+      version_or_vintage = "age at 2025 (November 2026 delivery, ForestAgein2025_November_v2Fixed)",
       license = "Access controlled / proprietary (AB AVIE not redistributable)",
       description = paste(
-        "30 m per-pixel stand age for 2025, built by fRI Research in ArcGIS as the per-pixel MINIMUM",
-        "of four sources: BC VEG_COMP 2025, AB AVIE (to 2021), AB Crown AVI (to 2019) and CanLAD",
-        "(1985-2024). NoData is 65535, which terra does NOT pick up from the tag -- it must be set",
-        "explicitly. KNOWN LIMITATION: inventory input exists only in AB and BC; elsewhere CanLAD is",
-        "the sole source and cannot date an undisturbed stand, so no pixel exceeds ~40 years and",
-        "78-100% carries no age at all. The gap is filled from ntems-forest-age-2022.",
-        "SECOND KNOWN LIMITATION: the CanLAD step uses the disturbance year regardless of TYPE, so",
-        "classes that do not replace the stand reset age too -- defoliation (6-8), 'other' (3:",
-        "windthrow, partial harvest, unconfirmed fire) and water extension (4). Verified per pixel",
-        "2026-09-17: outside AB/BC every CanLAD-dated pixel carries 2025 - ending_year in every",
-        "class, and those classes are 33% of dated pixels in LacSeulUpland (23% defoliation), 12% in",
-        "ChurchillRiverUpland and 2.8% in WesternAlbertaUpland, where they also override AVIE through",
-        "the MINIMUM. Old-seral area is understated as a result: LacSeul reads 23.3% old with the",
-        "NTEMS fill against 26.9% if those classes did not reset age. fRI was asked on 2026-09-17 to",
-        "rebuild keeping only CanLAD classes 1, 2 and 5.",
-        "local_path is the delivered copy at the inputs root (so retrieved_at is the delivery date);",
-        "LandWeb_preamble downloads and extracts its own copy under inputs/age2025/."
+        "30 m per-pixel stand age for 2025 on the SCANFI v2 grid, built by fRI Research in ArcGIS in",
+        "three steps: (1) the youngest of the AB AVIE and AB Crown AVI ages (2025 - ORIGIN) and BC",
+        "VRI R1 2025 PROJ_AGE_1 (projected to 2025-12-31; the VRI also covers Banff and Jasper,",
+        "which the AVI does not); (2) ntems-forest-age-2022 + 3 wherever no inventory has an age;",
+        "(3) the CanLAD v1.1 age (canlad-v1.1-2025), 2025 minus the latest year of class 1, 2 or 5",
+        "over the 1985-2025 annual maps, wherever it is younger. NoData is 65535, tagged in the",
+        "file; LandWeb_preamble also clears it explicitly. Checked per pixel on delivery",
+        "(2026-11-26): every 2025 CanLAD event is age 0, no pixel is older than its CanLAD",
+        "disturbance, and BC equals PROJ_AGE_1 on 99.8% of the undisturbed polygons sampled.",
+        "Replaces the August 2026 delivery (age_in2025), which had no NTEMS step, reset age at every",
+        "CanLAD class including defoliation, and counted the years since the photo twice in BC.",
+        "local_path is the zip LandWeb_preamble extracts, so retrieved_at is the download date."
       ),
       extra = list(
         nodata = "65535",
-        gap_fill = "ntems-forest-age-2022",
-        canlad_classes = "all 8 reset age; only 1/2/5 are stand-replacing"
+        drive_file = "ForestAgein2025_November_v2Fixed.zip",
+        gap_fill = "ntems-forest-age-2022 (fRI step 2)",
+        canlad_classes = "1/2/5 only (stand-replacing)",
+        supersedes = "age_in2025, Drive 1fRd8UdCEKM86NyJsMLvmZqgqNra4AwyD, delivered 2026-08-21"
       )
     ),
     list(
@@ -369,8 +371,10 @@ build_input_manifest <- function(
         "from three approaches: Landsat disturbance detection (1985+), spectral recovery (back to",
         "1965), and allometric modelling for stands showing neither. Values are 0-150, 151 meaning",
         "'>150' (age is not resolved beyond that), and 255 non-treed -- 255 must be flagged NA or it",
-        "enters a composite as a 255-year stand. Fills cc-age-2025's gaps outside AB/BC. This is also",
-        "the source SBFI's own stand age is derived from, so the two are methodologically consistent.",
+        "enters a composite as a 255-year stand. fRI already uses it, + 3 years, for cc-age-2025's",
+        "inventory gaps inside the LandWeb area; the preamble fills from it the rest of the 50 km",
+        "study-area hull, which cc-age-2025 does not cover. This is also the source SBFI's own stand",
+        "age is derived from, so the two are methodologically consistent.",
         "A companion _approach raster records which method produced each pixel (1/2/3; 0 non-treed).",
         "NOTE: on its own Lambert variant (NAD83 LCC, standard parallels 49/77, central meridian -95),",
         "NOT co-registered with cc-age-2025, so combining them is a true reprojection."
@@ -379,8 +383,8 @@ build_input_manifest <- function(
       extra = list(nodata = "255", age_cap = "151 means >150", fills = "cc-age-2025")
     ),
     list(
-      id = "canlad-v1-2024",
-      name = "Canada Landsat Disturbance with pest (CanLaD), 1985-2024",
+      id = "canlad-v1.1-2025",
+      name = "Canada Landsat Disturbance with pest (CanLaD) v1.1, 1985-2025",
       source = list(
         type = "http_download",
         url = "https://doi.org/10.23687/902801fd-4d9d-4df4-9e95-319e429545cc"
@@ -388,27 +392,26 @@ build_input_manifest <- function(
       local_path = file.path(
         inputs_dir,
         "CanLad",
-        "v1",
-        "Disturbances_Latest",
-        "canlad_1985_2024_latest_year.tif"
+        "v1.1",
+        "TS_FinalFilter_20260508",
+        "canlad_annual_2025_v1_1_20260508.tif"
       ),
-      version_or_vintage = "v1, disturbances 1985-2024",
+      version_or_vintage = "v1.1 (published 2026-05-08), annual maps 1985-2025",
       license = "OGL-Canada-2.0",
       description = paste(
         "30 m Canada-wide detection and attribution of fire, harvest and pest-outbreak disturbance",
-        "since 1985. Not consumed directly by the pipeline: it enters via cc-age-2025, where fRI",
-        "Research used it as one of the four composited sources. Recorded here because it is the",
-        "ONLY age source outside AB/BC in that composite, which is why the composite's coverage",
-        "collapses there -- CanLAD is censored at 1985 by construction and cannot date an",
-        "undisturbed stand. Classes are 1 wildfire, 2 harvesting, 3 other (windthrow, partial",
-        "harvest, fire unconfirmed by NBAC), 4 water extension, 5 defoliation followed by harvest,",
-        "6-8 low/medium/high defoliation; only 1, 2 and 5 replace the stand, which matters because",
-        "cc-age-2025 ages every class alike. A v1.1 extending to 2025 is also staged locally: it adds",
-        "the 2025 year plus a cleanup pass (Sentinel-2 against false-positive defoliation, fires",
-        "validated against NBAC) -- NOT pest attribution, which v1 already carries."
+        "since 1985, one map per year. Not consumed directly by the pipeline: it enters via",
+        "cc-age-2025, whose step 3 takes 2025 minus the latest year in which a pixel was class 1",
+        "(wildfire), 2 (harvesting) or 5 (defoliation followed by harvest), the classes that",
+        "replace the stand. The others -- 3 other (windthrow, partial harvest, fire unconfirmed by",
+        "NBAC), 4 water extension and 6-8 low/medium/high defoliation -- leave age alone. CanLAD",
+        "cannot date a stand it never saw disturbed, so it only ever makes an age younger. v1.1",
+        "adds 2025 and a cleanup pass to v1 (Sentinel-2 against false-positive defoliation, fires",
+        "validated against NBAC)."
       ),
-      ## Report 06 cites it, so its entry is in references.bib like every cited source. There is no
-      ## accompanying paper to cite -- the readme lists one as "to be published".
+      ## Report 06 cites it, so its entry is in references.bib like every cited source. The paper the
+      ## v1 readme listed as "to be published" has since appeared (Perbet et al. 2025, Scientific Data
+      ## 12: 2012, doi:10.1038/s41597-025-06269-x); add it to references.bib when a report cites it.
       citation = list(
         bibtex_key = "canlad-dataset",
         doi = "10.23687/902801fd-4d9d-4df4-9e95-319e429545cc",
