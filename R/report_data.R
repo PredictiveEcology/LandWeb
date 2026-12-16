@@ -28,6 +28,10 @@
 #' without an age; `pct_biomass_unaged` is the same share among cells with SCANFI 2025 biomass > 0.
 #' Unaged pixels stay NA at 240 m and Biomass_borealDataPrep imputes their ages.
 #'
+#' NorthernCanadianRockyMountains, NormanRangePeelRiverPlateau, NorthernAlbertaUplands and
+#' CentralCanadianRockyMountains were re-measured 2026-12-16, after LandWebUtils 1.1.1.9007 extended
+#' the composite over the whole study area.
+#'
 #' @return A data.frame with one row per group: `study_area`, `pct_forest_unaged` and
 #'   `pct_biomass_unaged` (percent), in the order of config/studyAreaGroups.csv.
 cc_age_measured <- function() {
@@ -69,7 +73,7 @@ cc_age_measured <- function() {
       9.768,
       57.342,
       3.589,
-      1.666,
+      1.911,
       11.29,
       14.882,
       4.368,
@@ -85,9 +89,9 @@ cc_age_measured <- function() {
       15.725,
       4.416,
       2.634,
-      16.22,
-      1.628,
-      3.279,
+      16.509,
+      1.758,
+      3.721,
       24.882,
       8.637,
       5.645,
@@ -101,7 +105,7 @@ cc_age_measured <- function() {
       9.523,
       57.094,
       3.517,
-      1.242,
+      1.48,
       11.149,
       14.743,
       4.307,
@@ -117,9 +121,9 @@ cc_age_measured <- function() {
       15.625,
       4.311,
       2.551,
-      15.936,
-      1.288,
-      1.824,
+      16.23,
+      1.392,
+      2.459,
       24.678,
       8.273,
       5.494,

@@ -14,6 +14,28 @@ test_that("the registry has one row for each group of the groups table", {
   expect_false(anyNA(cc_age_measured()))
 })
 
+## The registry against the measurement table it is copied from (pct_filled and pct_filled_biomass,
+## the shares still without an age after the fill). The table is not tracked: set
+## LANDWEB_CC_AGE_MEASURE_CSV to its path to run this check.
+test_that("the registry matches the measurement table exactly", {
+  path <- Sys.getenv("LANDWEB_CC_AGE_MEASURE_CSV")
+  skip_if_not(nzchar(path) && file.exists(path), "LANDWEB_CC_AGE_MEASURE_CSV not set")
+  tab <- utils::read.csv(path, stringsAsFactors = FALSE)
+  reg <- cc_age_measured()
+  expect_setequal(tab$group, reg$study_area)
+  i <- match(reg$study_area, tab$group)
+  expect_equal(
+    stats::setNames(reg$pct_forest_unaged, reg$study_area),
+    stats::setNames(tab$pct_filled[i], reg$study_area),
+    tolerance = 0
+  )
+  expect_equal(
+    stats::setNames(reg$pct_biomass_unaged, reg$study_area),
+    stats::setNames(tab$pct_filled_biomass[i], reg$study_area),
+    tolerance = 0
+  )
+})
+
 test_that("limits rise above the default only, with half a point to spare", {
   expect_identical(cc_age_limits(m, default = 25), c(B = 26, C = 30, D = 60))
 })
