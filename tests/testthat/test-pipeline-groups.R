@@ -141,3 +141,13 @@ test_that("with uploads and extended analyses on, those targets exist for tenure
     as.vector(outer(gated_stems, sa_tenured, paste, sep = "_"))
   )
 })
+
+test_that("reporting crossings take the tile's members, not the crosswalk", {
+  man <- base_manifest()
+  for (sa in sa_tenured) {
+    cmd <- man$command[man$name == paste0("reportingPolygons_", sa)]
+    expect_length(cmd, 1L)
+    expect_match(cmd, paste0("studyAreaTile_", sa, "$members"), fixed = TRUE, info = sa)
+    expect_no_match(cmd, "studyAreaCrosswalk", fixed = TRUE, info = sa)
+  }
+})

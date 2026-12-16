@@ -921,12 +921,11 @@ study_area_product_targets <- function(sa) {
       paste0("reportingPolygons_", sa),
       suffix_refs(bquote({
         pkgs <- .(pkg_fingerprint(c("LandWebUtils", "spatialutils"))) ## re-run when either changes
-        ## studyAreaREPORTING, not studyArea: the latter is BUFFERED (for WesternAlbertaUpland,
-        ## 155,581 km2 vs 66,422 km2), and clipping the tenure layer to it pulls in neighbouring
-        ## tenures that are not members of this study-area group -- two BC TSAs, in that case --
-        ## each of which would then mint its own crossed reporting units from a buffer-edge
-        ## sliver. NRV_summary crops every layer to studyAreaReporting anyway, so this changes
-        ## no reported number for a genuine unit; it just stops the spurious ones being created.
+        ## studyAreaREPORTING, not studyArea: the latter is BUFFERED, and clipping the tenure layer
+        ## to it pulls in neighbouring tenures that are not members of this group, each of which
+        ## would mint its own crossed reporting units from a buffer-edge sliver. studyAreaReporting
+        ## is the group's tile, so the base layers are clipped to the tile. NRV_summary crops every
+        ## layer to studyAreaReporting anyway, so this changes no reported number for a genuine unit.
         saPoly <- sim_objects(
           preamble, objects = "studyAreaReporting", files = preamble_files
         )[["studyAreaReporting"]]
@@ -950,19 +949,13 @@ study_area_product_targets <- function(sa) {
         ## `landbase` list is NOT appended -- its features are labelled only by status
         ## ("ACTIVE"/"PASSIVE"), which would collide across tenures once several are present.
         ##
-        ## `members` restricts the crossings to THIS group's tenures. v10 tenure polygons
-        ## overlap, so clipping to a group boundary also catches neighbours belonging to a
-        ## different group (e.g. NorthernAlbertaUplands, whose sole member is FortNelson_TSA,
-        ## clips in Tolko_Norbord_LC); crossing those would split one partner's numbers
-        ## across two study-area reports. The crosswalk is the cached rds the preamble's
-        ## prepStudyArea() already built, so this is a read, not a rebuild.
-        cw <- LandWebUtils::studyAreaCrosswalk(
-          destinationPath = .(local$paths$inputPath),
-          targetCRS = LandWebUtils::LandWebCRS
-        )
+        ## `members` restricts the crossings to the tenures that belong to this group's tile
+        ## (studyAreaTile$members). Tenure polygons overlap, so the FMA layer clipped to the tile can
+        ## still hold slivers of other groups' tenures (7.7 km2 in all, across the partition); they
+        ## are never crossed, so no crossed unit is made for them and the reports keep only members.
         crossed <- LandWebUtils::buildCrossedReportingPolygons(
           polys, landbase,
-          members = cw[["name_short"]][cw[["group"]] == .(sa)]
+          members = studyAreaTile$members
         )
         lapply(c(polys, crossed), sf::st_as_sf)
       }), sa)
