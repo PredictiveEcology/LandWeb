@@ -36,17 +36,40 @@ test_that("a bad table stops and names the problem", {
   )
 })
 
-test_that("groups are ordered tenured first, then area descending, then name", {
+test_that("groups are ordered tenured first, then area descending, then name (C locale)", {
+  ## Ten holds a tenure and a piece unit (area 3 + 4 = 7), so it is tenured when ANY unit is a
+  ## tenure and its area is the SUM of its units (a max of 4 would put it after TenSolo, 5).
+  ## aTie and BTie tie on area; C collation puts the capital first (see the locale test below).
   tb <- data.frame(
-    unit_id = paste0("u", 1:5),
-    group = c("Small", "Big", "TieB", "TieA", "Ten"),
-    unit_type = c("piece", "piece", "piece", "piece", "tenure"),
-    area_km2 = c(1, 9, 5, 5, 0.5)
+    unit_id = paste0("u", 1:8),
+    group = c("Small", "Big", "TieB", "TieA", "Ten", "Ten", "TenSolo", "aTie"),
+    unit_type = c("piece", "piece", "piece", "piece", "tenure", "piece", "tenure", "piece"),
+    area_km2 = c(1, 9, 5, 5, 3, 4, 5, 5)
   )
+  tb <- rbind(tb, data.frame(unit_id = "u9", group = "BTie", unit_type = "piece", area_km2 = 5))
+  g <- summarise_study_area_groups(tb)
   expect_identical(
-    summarise_study_area_groups(tb)$group,
-    c("Ten", "Big", "TieA", "TieB", "Small")
+    g$group,
+    c("Ten", "TenSolo", "Big", "BTie", "TieA", "TieB", "aTie", "Small")
   )
+  expect_identical(g$tenured, c(TRUE, TRUE, rep(FALSE, 6)))
+  expect_identical(g$area_km2[g$group == "Ten"], 7)
+})
+
+test_that("the name tie-break is C collation whatever the session locale", {
+  ## testthat runs with LC_COLLATE = "C", which would hide a locale-dependent sort
+  old <- Sys.getlocale("LC_COLLATE")
+  on.exit(Sys.setlocale("LC_COLLATE", old), add = TRUE)
+  set <- suppressWarnings(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))
+  skip_if(!nzchar(set), "en_US.UTF-8 locale not installed")
+  tb <- data.frame(
+    unit_id = c("u1", "u2"),
+    group = c("aTie", "BTie"),
+    unit_type = "piece",
+    area_km2 = 5
+  )
+  expect_identical(sort(c("aTie", "BTie")), c("aTie", "BTie"))
+  expect_identical(summarise_study_area_groups(tb)$group, c("BTie", "aTie"))
 })
 
 test_that("select_study_areas() keeps all groups, or the named ones in their order", {
