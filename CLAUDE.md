@@ -31,6 +31,7 @@ outputs/
   _factorial/           # SHARED, study-area-INDEPENDENT — DO NOT nest per study area (own logs/ too)
   _growthCurves/        # SHARED, study-area-INDEPENDENT growth-curve fit (every species, once)
     resamples/r001/ …   #   the fit repeated on bootstrap samples of plots (uncertainty)
+    logs/               #   growth-curve fit + refit logs (shared storage)
   _extended_analyses/   # SHARED, LTHFC domain-wide analyses
   _provinces/           # SHARED, each province's tenures pooled across study areas (report 04 CSVs)
   _reference/           # shared reference layers
@@ -53,11 +54,11 @@ logs/                   # run + crew worker logs, local to each host (stage logs
   - `_growthCurves` — the growth-curve traits, fitted once for every species from the plots in
     the ecoprovinces touching the LandWeb area, and applied to each study area's units
     (`speciesTraits_<sa>`). `resamples/rNNN/` holds the refits on bootstrap samples of whole plots
-    (`growthCurvesResampled`; logs in `logs/growthCurves/`), which only `growthTraitsUncertainty`
+    (`growthCurvesResampled`; logs in `outputs/_growthCurves/logs/`), which only `growthTraitsUncertainty`
     reads. The refits are opt-in (`LANDWEB_GROWTH_UNCERTAINTY=TRUE`; see `_local.R`).
 - **Stage logs live under `outputs/`**, beside the stage's outputs: `outputs/<studyArea>/logs/` and
-  `outputs/_factorial/logs/` (shared storage, so every host's logs are in one place). `logs/` holds
-  run and crew-worker logs (and the growth-curve logs in `logs/growthCurves/`); it is a separate
+  `outputs/_factorial/logs/`, `outputs/_growthCurves/logs/` (shared storage, so every host's logs are in one place). `logs/` holds
+  run and crew-worker logs; it is a separate
   local directory on each host, so don't send stage logs there. Both `outputs/` and `logs/` are git-ignored.
 - Figures are **stage-based**: they land under each stage's `out_dir/figures/<module>/`
   (SpaDES `figurePath` follows `outputPath`), so everything for a study area is under

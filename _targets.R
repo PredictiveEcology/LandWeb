@@ -1073,7 +1073,7 @@ if (isTRUE(getOption("landweb.growth_uncertainty", FALSE))) {
       out_dir = quote(
         file.path("outputs", "_growthCurves", "resamples", sprintf("r%03d", growth_resample))
       ),
-      log_file = quote(file.path("logs", "growthCurves", sprintf("resample%03d.log", growth_resample))),
+      log_file = quote(file.path("outputs", "_growthCurves", "logs", sprintf("resample%03d.log", growth_resample))),
       seed = quote(growth_resample),
       objects = bquote({
         factorial_files ## re-fit when the factorial's files change, not only its paths
@@ -1201,7 +1201,7 @@ list(
     params = p_growthCurves,
     paths = local$paths,
     out_dir = file.path("outputs", "_growthCurves"),
-    log_file = file.path("logs", "growthCurves.log"),
+    log_file = file.path("outputs", "_growthCurves", "logs", "growthCurves.log"),
     ## the fits draw random starts on jittered plot data
     seed = 1L,
     objects = quote({
