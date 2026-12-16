@@ -85,7 +85,8 @@ fire_records_sets <- function(dest, full.names = TRUE) {
     }
     sort(found)
   })
-  sets$NFDB <- grep("pre1972", sets$NFDB, invert = TRUE, value = TRUE)
+  ## by file name: a directory called pre1972 must not drop every file
+  sets$NFDB <- sets$NFDB[!grepl("pre1972", basename(sets$NFDB))]
   sets
 }
 

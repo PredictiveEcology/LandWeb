@@ -331,15 +331,17 @@ growth_traits_target <- function(file) {
 ## not even when fireregimetools pins a new NBAC release, so newer records need a new, empty
 ## directory on storage the controller and every worker see.
 ##
+## The directory is new (fire_records_2025) because records already in a directory are read as-is:
+## an old one holds the NBAC release pinned when it was filled, and that pin is never replaced
+## there. A new, empty directory receives the releases fireregimetools fetches by default.
+##
 ## The NFDB polygons count only before 1972, the years NBAC lacks, and only inside historic_years.
-## From 1972 on they add nothing: the 20210707 release here (all years, to 2020) and the current
-## one (20250630, whose NFDB_poly.zip holds no fire before 1972) give the same record. A window
-## that starts before 1972 needs NFDB fires from its first year, and fireRecords stops without
-## them (fire_records_pre1972()). The current release keeps them in NFDB_poly_pre1972.zip, which
-## fireregimetools fetches only with include_pre1972 = TRUE, into another directory, and which the
-## burnSummaries pinned here never asks for; a pre-1972 partition copied in here is left out by its
-## fetch and by fire_records_sets() alike.
-fire_records_dir <- local$paths$inputPath
+## From 1972 on they add nothing. A window that starts before 1972 needs NFDB fires from its first
+## year, and fireRecords stops without them (fire_records_pre1972()). The current NFDB release keeps
+## them in NFDB_poly_pre1972.zip, which fireregimetools fetches only with include_pre1972 = TRUE,
+## and which the burnSummaries pinned here never asks for; a pre-1972 partition copied in here is
+## left out by its fetch and by fire_records_sets() alike.
+fire_records_dir <- file.path(local$paths$inputPath, "fire_records_2025")
 
 ## The years of the observed fire record that every summaries_burn_<sa> compares the simulation
 ## with (burnSummaries' historicYears), and that fireRecords checks the records against: the NBAC

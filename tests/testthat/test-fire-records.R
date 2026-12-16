@@ -56,3 +56,12 @@ test_that("the NFDB set leaves out pre-1972 partitions, as fireregimetools' fetc
   expect_identical(sets$NBAC, "NBAC_1972to2025_20260513.shp")
   expect_identical(sets$NFDB, "NFDB_poly_20250630.shp")
 })
+
+test_that("a pre1972 in the directory's name keeps the NFDB set", {
+  dir <- file.path(withr::local_tempdir(), "x_pre1972_y")
+  dir.create(dir)
+  file.create(file.path(dir, c("NFDB_poly_20250630.shp", "NFDB_poly_pre1972_20250630.shp")))
+  expect_identical(fr$fire_records_sets(dir, full.names = FALSE)$NFDB, "NFDB_poly_20250630.shp")
+  full <- fr$fire_records_sets(dir)$NFDB
+  expect_identical(basename(full), "NFDB_poly_20250630.shp")
+})
