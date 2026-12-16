@@ -48,7 +48,7 @@ jobs:
     steps:
       ## NOT `submodules: true`: the repo-scoped GITHUB_TOKEN cannot clone the private
       ## packages/crew.ssh, and one unclonable submodule fails the whole checkout step.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       ## The audit reads each module's reqdPkgs from modules/<m>/<m>.R and each local package's
       ## Remotes from packages/<p>/DESCRIPTION, so those submodules do need to be present.
