@@ -1,30 +1,35 @@
 # Study areas {-}
 
-LandWeb v3 is run on 18 study areas.
-Each study area is a group of forest tenures (forest management agreement areas, timber supply areas, forest management licences and units) that fall mostly in the same ecoregion, and it is named after that ecoregion, *e.g.* `WesternAlbertaUpland`.
-Each group is prepared, simulated and summarised as one unit.
+LandWeb v3 divides the whole LandWeb area in Alberta, British Columbia, Saskatchewan, Manitoba and the Northwest Territories into 30 study areas (study-area groups).
+13 of the groups hold forest tenures (forest management agreement areas, timber supply areas, forest management licences and units); the other 17 hold only land outside the tenures.
+Each group is prepared, simulated and summarised as one unit, on its own tile of the division.
+The tiles do not overlap, and no tenure is split between groups.
 The results for each tenure come from the run of the group it belongs to, through the reporting polygons (see [Model outputs]), rather than from a run of the tenure on its own.
 v3 runs neither the whole LandWeb area at once nor each tenure on its own.
+Only the groups that hold tenures get tenure reports, `postprocess/` and `upload/` outputs; the other groups are simulated, and their results feed the province-wide summaries.
 
 ## How a group is formed
 
-1. Each tenure in the current LandWeb tenure boundary layer is merged into one polygon.
-   Tenures smaller than 100 km^2^ are dropped as slivers left over from the boundary data.
-2. Each tenure is assigned to the ecoregion it shares the most area with, using the national ecoregion polygons (see [Public data sources]).
-3. The tenures assigned to the same ecoregion form a group, named after the ecoregion with spaces and punctuation removed ("Western Alberta Upland" becomes `WesternAlbertaUpland`).
-4. The group's study area is the union of its tenures.
-   A tenure can extend beyond the ecoregion it was assigned to.
+1. The LandWeb area is cut into units.
+   Each forest tenure in the current LandWeb tenure boundary layer is one unit, kept whole; this includes tenures smaller than 100 km^2^.
+   The land outside the tenures is cut by ecoregion and province into connected pieces, using the national ecoregion polygons (see [Public data sources]).
+   The five grassland ecoregions are not simulated.
+   Land in Ontario, Nunavut and the Yukon belongs to no group, and is simulated only where it lies inside a neighbouring group's buffer.
+2. Each tenure counts as the ecoregion it shares the most area with.
+3. Units are put into groups.
+   Small neighbouring groups in the same ecozone are merged, and groups that are very large or long and thin are split.
+   Tenures that were grouped together before stay together, and a tenure is never split.
+4. The proposed groups were reviewed on a map and edited by hand, and the approved assignment of every unit to a group is the table `config/studyAreaGroups.csv`.
+   A group's name identifies the ecoregions it holds, *e.g.* `ContinentalRangesN` and `ContinentalRangesS`.
+5. The group's tile is the land of its units.
 
 Membership is decided by overlap with the current boundary layer, never by tenure numbers or company names carried over from older files: tenure numbers are re-issued between versions of the boundary data, and tenures change hands.
-The grouping record also keeps each tenure's company and province, so a rerun requested by one company can be traced to the groups that hold its tenures.
 
-The grouping layer can be changed.
-A coarser layer (ecoprovinces) gives fewer, larger groups, and a finer one (ecodistricts) would split a group that proves too large to run.
-
-When a group is simulated, its study area is buffered by 20 km so that fire and seed can reach its edges from the surrounding forest, and its data preparation uses the forest data within 50 km of it.
+When a group is simulated, its tile is buffered by 20 km so that fire and seed can reach its edges from the surrounding forest, and its data preparation uses the forest data within 50 km of it.
+The buffer follows the tile's outline; it is not drawn around a convex hull of the tile.
 Results are summarised only for the group's own tenures.
 
-## Why groups, and why ecoregions
+## Why groups
 
 The model is spatially explicit: fires spread and seeds disperse from cell to cell.
 A run has a hard edge, and no fire or seed enters from beyond it.
@@ -36,14 +41,13 @@ Groups of tenures also have practical advantages over a single run of the whole 
   In one large run, any such update would mean re-simulating everything; with groups, only the group affected is re-run.
 - **Data preparation.** Each species' maximum biomass, maximum productivity and establishment probability are estimated for each group from the forest data in and around it, rather than from a larger area.
 
-Ecoregions were chosen when each group's species growth curves were still fitted from the permanent sample plots (PSPs) in and around it.
-A small tenure on its own held too few plots for a fit, and the plots pooled for a fit had to come from similar forest, so tenures were grouped by ecoregion.
-Growth curves are now fitted once for all of LandWeb, from the National Forest Inventory plots and the British Columbia, Alberta and Saskatchewan provincial PSPs in the ecoprovinces that touch the LandWeb area, and every study area takes its species' growth traits from that single fit.
-The ecoregion grouping was kept.
+Groups are ecological: the species parameters that are the same everywhere within a group in the simulation then apply to land that is ecologically similar.
+The size of a group is limited only by the memory a computer needs to simulate it.
+Growth curves are fitted once for all of LandWeb, from the National Forest Inventory plots and the British Columbia, Alberta and Saskatchewan provincial permanent sample plots (PSPs) in the ecoprovinces that touch the LandWeb area, and every study area takes its species' growth traits from that single fit.
 
 ## The groups
 
-(ref:sa-groups-map-cap) LandWeb v3 study areas. Each bold outline is one study area, the union of its member forest tenures, whose boundaries are drawn within it. Each study area has its own colour and hatching, and neighbouring study areas always differ in colour; the numbers match Table \@ref(tab:sa-groups). Provinces and the ecoregions the study areas are named for (dashed) are shown for context.
+(ref:sa-groups-map-cap) LandWeb v3 study areas of the November 2026 run. This figure shows the 18 groups of that run, not the 30 groups described in this chapter; it will be redrawn for the 30 groups. Each bold outline is one study area, the union of its member forest tenures, whose boundaries are drawn within it. Each study area has its own colour and hatching, and neighbouring study areas always differ in colour; the numbers match Table \@ref(tab:sa-groups). Provinces and the ecoregions the study areas are named for (dashed) are shown for context.
 
 ```{r sa-groups-map, eval = TRUE, echo = FALSE, fig.align = "center", fig.cap = "(ref:sa-groups-map-cap)", out.width = "100%"}
 ## copy of outputs/_reference/studyAreaGroups_report.png, made by scripts/make_sa_reference.R
@@ -60,7 +64,8 @@ saLarge <- saGroups[which.max(saGroups$area_km2), ]
 km2 <- function(x) format(x, big.mark = ",")
 ```
 
-The `r nrow(saGroups)` study areas hold `r sum(saGroups$n_members)` tenures in British Columbia, Alberta, Saskatchewan, Manitoba, Ontario and the Northwest Territories, covering `r km2(sum(saGroups$area_km2))` km^2^ in all.
+The map and table below show the `r nrow(saGroups)` groups of the November 2026 run; they will be redrawn for the 30 groups.
+Those `r nrow(saGroups)` study areas hold `r sum(saGroups$n_members)` tenures in British Columbia, Alberta, Saskatchewan, Manitoba, Ontario and the Northwest Territories, covering `r km2(sum(saGroups$area_km2))` km^2^ in all.
 They range from `r km2(saSmall$area_km2)` km^2^ (`r saSmall$group`) to `r km2(saLarge$area_km2)` km^2^ (`r saLarge$group`), so the time and memory a run needs vary accordingly.
 
 ```{r sa-groups, echo = FALSE}
@@ -72,7 +77,7 @@ knitr::kable(
   row.names = FALSE,
   booktabs = TRUE,
   caption = paste(
-    "LandWeb v3 study areas and their member forest tenures, by the short names used in the reports.",
+    "The 18 study areas of the November 2026 run and their member forest tenures, by the short names used in the reports (to be replaced by the 30 groups).",
     "Provinces: AB Alberta, BC British Columbia, MB Manitoba, NT Northwest Territories,",
     "ON Ontario, SK Saskatchewan."
   )

@@ -47,7 +47,7 @@ For more information about `SpaDES`, see <https://spades.predictiveecology.org/>
 The LandWeb model integrates two well-used models for forest stand succession and wildfire simulation, implemented in the `SpaDES` simulation platform as a collection of submodels (implement as `SpaDES` modules).
 Vegetation dynamics are modeled using the LandR Biomass suite of modules, which reimplement the LANDIS-II Biomass Succession model [@SchellerMladenoff2004; @Scheller2007] in R.
 Wildfire dynamics are modeled using an implementation of LandMine [@Andison:1996; @Andison:1998].
-Simulations are run for 18 study areas, groups of forest tenures that together span most of the western Canadian boreal forest (see [Study areas]).
+Simulations are run for 30 study areas, regional groups that together cover the LandWeb area in Alberta, British Columbia, Saskatchewan, Manitoba and the Northwest Territories (see [Study areas]).
 The results are presented in a set of PDF reports (see [Model outputs]).
 
 ```{r landwebStudyArea, eval = TRUE, echo = FALSE, fig.align = "center", fig.cap = "LandWeb study area (blue) with mountain and boreal caribou ranges highlighted (pink).", fig.width = 6, out.width = "90%"}
