@@ -72,6 +72,8 @@ source("R/targets_report04.R")
 source("R/drive_sync.R")
 source("R/upload_bundle.R")
 source("R/targets_upload.R")
+## The definition-time check of the LandWeb_preamble module
+source("R/preamble_module.R")
 ## The study-area groups, read from config/studyAreaGroups.csv
 source("R/study_area_groups.R")
 
@@ -170,6 +172,10 @@ res <- local$res
 sa_groups <- read_study_area_groups()
 sa_all <- select_study_areas(sa_groups, local$study_areas)
 sa_tenured <- sa_all[sa_all %in% sa_groups$group[sa_groups$tenured]]
+
+## Stop now if the preamble module is older than the one these groups need (R/preamble_module.R):
+## an old module ignores the tile it is passed and runs to the end without an error.
+check_preamble_module("modules/LandWeb_preamble")
 
 ## ---- per-study-area static-branching helper -----------------------------------
 ## Cross-stage references inside the quoted objects/inputs/outputs blocks name their
