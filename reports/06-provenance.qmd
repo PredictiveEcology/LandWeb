@@ -650,8 +650,7 @@ Churchill River Upland is also the group whose old-seral share does not fit the 
 In Interlake Plain (`r gap_of("InterlakePlain")`%), about half of the unaged forest lies outside the area NTEMS maps, in the Prairies ecozone (Lake Manitoba Plain and Aspen Parkland), and the rest has the same cause as in the other two groups.
 That is more than data preparation normally allows before it stops a group, so the limit was raised for Interlake Plain once the causes were known.
 
-Unaged pixels take the ages that the coarser simulation grid and data preparation impute.
-Averaging onto the 240 m grid gives a cell the mean age of those of its 30 m pixels that have one, and data preparation imputes an age for cells left with none.
+Each 240 m simulation cell takes the stand age of one of its 30 m pixels, and data preparation imputes an age for a cell whose pixel has none.
 The current-condition age classes of these groups are therefore less certain than elsewhere, and report 05 says so in each of their reports.
 
 See `LandWeb_preamble` for the wiring.

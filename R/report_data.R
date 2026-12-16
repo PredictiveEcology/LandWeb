@@ -162,14 +162,6 @@ report05_cc_age_gaps <- function(measured = cc_age_measured(), flag_pct = 10) {
   out
 }
 
-#' Known bias of the BC current-condition ages, in years
-#'
-#' The age layer's BC step counts the years since the inventory photo twice (`2025 - REFERENCE_YEAR +
-#' PROJ_AGE_1`, where `PROJ_AGE_1` is already projected to 2025), so BC stands read about this many
-#' years too old (found 2026-10-26; the corrected layer is pending). Current-condition numbers for BC
-#' tenures are provisional until it arrives.
-report05_bc_age_bias_years <- function() 20L
-
 ## ---- labels -----------------------------------------------------------------------------------
 
 ## the kind of sub-region a crossed reporting layer splits a tenure into
@@ -272,7 +264,6 @@ report05_bc_age_bias_years <- function() 20L
     tenure = members,
     name = unname(full_name),
     province = unname(province),
-    bc = unname(province == "BC"),
     area_ha = unname(area[members])
   )
 }
@@ -776,9 +767,7 @@ build_report05_data <- function(
       patch_sizes_ha = sort(unique(patch_nrv$min_patch_ha))
     ),
     caveats = list(
-      cc_age_gap = age_gaps$pct_forest_unaged[match(study_area, age_gaps$study_area)],
-      bc_tenures = tenures$tenure[tenures$bc],
-      bc_age_bias_years = report05_bc_age_bias_years()
+      cc_age_gap = age_gaps$pct_forest_unaged[match(study_area, age_gaps$study_area)]
     ),
     ## project-relative paths, for the data appendix
     sources = list(

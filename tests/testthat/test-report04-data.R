@@ -246,7 +246,8 @@ test_that(".report05_tenures() names each tenure and finds its jurisdiction from
   expect_identical(x$tenure, c("ANC", "DawsonCreek_TSA", "NT_FtProvidence"))
   expect_identical(x$name, c("ANC Timber Ltd.", "Dawson Creek TSA", "Fort Providence"))
   expect_identical(x$province, c("AB", "BC", "NT"))
-  expect_identical(x$bc, c(FALSE, TRUE, FALSE))
+  ## no BC flag: the BC age caveat it fed was removed with the v2Fixed composite (BC ages from VRI)
+  expect_named(x, c("tenure", "name", "province", "area_ha"))
   expect_equal(x$area_ha, rep(100, 3))
 })
 
