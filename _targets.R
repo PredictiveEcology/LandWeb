@@ -1302,13 +1302,16 @@ list(
 
   ## Fire perimeters for data preparation -- SHARED, study-area-independent: the archives every
   ## dataPrep_<sa> rasterizes (fire_perimeters), downloaded and extracted once, before any of them
-  ## runs, so that 18 branches do not extract them into one directory at once; after it LandR finds
+  ## runs, so that 30 branches do not extract them into one directory at once; after it LandR finds
   ## them verified and only reads them. Through the same LandR call as dataPrep's, on a 1 km square
   ## (LandR reads each file whole, then crops). error = "abridge" and format = "file" as for
   ## fireRecords below.
   tar_target_raw(
     "firePerimeterRecords",
     bquote({
+      ## prepInputsFireYear() is forestInputs' code, re-exported by LandR; no stage fingerprint
+      ## covers this plain target
+      pkgs <- .(pkg_fingerprint(c("LandR", "forestInputs"))) ## re-run when either changes
       probe <- terra::rast(
         terra::ext(0, 1000, 0, 1000),
         resolution = 1000,
@@ -1336,7 +1339,7 @@ list(
   ## Fire records -- SHARED, study-area-independent: the NBAC + NFDB polygons that every
   ## summaries_burn_<sa> reads, fetched into fire_records_dir once, before any of them runs
   ## (R/fire_records.R). Without it, when the records are not yet in place (a new directory, or an
-  ## unstamped extraction that falls short of its archive), up to 18 branches fetch at once, and
+  ## unstamped extraction that falls short of its archive), up to 30 branches fetch at once, and
   ## fireregimetools' lock holds the others back only while its holder runs: if the holder fails
   ## with an R error the lock goes at once and they all fetch together; if it is killed, they wait
   ## an hour first. A damaged extraction that has its stamp is read as-is by every branch, and
