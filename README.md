@@ -61,17 +61,20 @@ outputs/
       _aggregates/                         # per-refCode parquet (NRV envelopes)
       *.csv                                # envelope + fire-summary tables
     reports/                               # rendered per-study-area Quarto reports
-  _factorial/             # SHARED, study-area-INDEPENDENT (built once, reused across areas)
+    logs/                                  # stage logs
+  _factorial/             # SHARED, study-area-INDEPENDENT (built once, reused across areas; own logs/)
+  _growthCurves/          # SHARED growth-curve fit (built once; own logs/)
   _extended_analyses/     # SHARED, LTHFC domain-wide analyses
   _reference/             # shared reference layers
   _reports/               # SHARED, domain-wide Quarto reports
-logs/                     # run + crew worker logs (never in outputs/)
+logs/                     # run + crew worker logs
 ```
 
 Study-area-specific stages write under `outputs/<studyArea>/`; study-area-**independent**
 outputs (`_factorial`, `_extended_analyses`, `_reports`) stay at the `outputs/` root (underscore-prefixed).
-Log files go in
-`logs/`, never in `outputs/`. Both `outputs/` and `logs/` are git-ignored.
+Stage logs go beside the stage's outputs, in `outputs/<studyArea>/logs/`, `outputs/_factorial/logs/`
+and `outputs/_growthCurves/logs/`; run and crew worker logs go in `logs/`. Only study areas that hold
+tenures get `postprocess/` and `reports/`. Both `outputs/` and `logs/` are git-ignored.
 
 #### References
 

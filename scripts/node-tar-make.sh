@@ -64,7 +64,7 @@ label="${targets[0]:-all}"
 [[ "$shortcut" == "1" ]] && label="${label}_shortcut"
 label="${label//[^A-Za-z0-9_.-]/_}"
 ts="$(date '+%Y%m%dT%H%M%S')"
-log="$PWD/logs/node-tar-make_${label}_${ts}.log" # logs/, never outputs/ (CLAUDE.md)
+log="$PWD/logs/node-tar-make_${label}_${ts}.log" # run logs go to logs/ (CLAUDE.md)
 
 ## Target names reach R through the environment, so no name is ever pasted into R code.
 export NODE_TAR_MAKE_NAMES="${targets[*]:-}"

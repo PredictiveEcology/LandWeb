@@ -51,6 +51,8 @@ Table: (\#tab:output-files) Outputs of each study area, in `outputs/<studyArea>/
 | `reports/` | the study area report (report 05), and its figures as PNG files |
 | `logs/` | one log per stage and replicate |
 
+`postprocess/` and `reports/` exist only for study areas that hold tenures; the others stop at `mainSim/`.
+
 Table: (\#tab:output-shared) Outputs shared by all study areas, in `outputs/`.
 
 | Directory | Contents |

@@ -36,7 +36,7 @@ outputs/
   _provinces/           # SHARED, each province's tenures pooled across study areas (report 04 CSVs)
   _reference/           # shared reference layers
   _reports/             # SHARED, domain-wide Quarto reports (00-03, 06)
-logs/                   # run + crew worker logs, local to each host (stage logs: <stage>/logs/ above)
+logs/                   # run + crew worker logs, local to each host (stage logs: <studyArea>/logs/, _factorial/logs/, _growthCurves/logs/ above)
 ```
 
 ### Rules (please preserve these)
@@ -60,6 +60,8 @@ logs/                   # run + crew worker logs, local to each host (stage logs
   `outputs/_factorial/logs/`, `outputs/_growthCurves/logs/` (shared storage, so every host's logs are in one place). `logs/` holds
   run and crew-worker logs; it is a separate
   local directory on each host, so don't send stage logs there. Both `outputs/` and `logs/` are git-ignored.
+- **Only study-area groups that hold tenures get `postprocess/`, `reports/` and `upload/`.** The
+  others (no tenure to report on) stop at `mainSim/`.
 - Figures are **stage-based**: they land under each stage's `out_dir/figures/<module>/`
   (SpaDES `figurePath` follows `outputPath`), so everything for a study area is under
   `outputs/<studyArea>/…`.

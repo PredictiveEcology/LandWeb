@@ -40,7 +40,7 @@ Restart R and run `renv::restore()` again; the second pass completes.
 ### Where settings live
 
 - `_local.R` holds the settings you will usually change:
-  - `study_areas`: the study areas to run (see [Choosing study areas]);
+  - `study_areas`: the study areas to run, `NULL` for all of them (see [Choosing study areas]);
   - `n_reps`: the number of replicate simulations per study area;
   - `res`: pixel size in metres (240);
   - `sim_end`: simulation length in years (1000);
@@ -66,23 +66,34 @@ LandWeb v3 uses the default for both (`dispersalType = "default"` and `ROStype =
 
 ### Choosing study areas
 
-LandWeb v3 is run on 18 study areas.
-Each is a group of forest tenures (FMAs, TSAs and FMLs) assigned to one ecoregion, and is named after that ecoregion, *e.g.* `WesternAlbertaUpland`.
+LandWeb v3 divides the whole LandWeb area into 30 study areas (study-area groups), listed in `config/studyAreaGroups.csv`.
+That table assigns every unit of the area to a group: each forest tenure (FMA, TSA or FML) whole, and the land outside the tenures in pieces by ecoregion and province.
+Each group is simulated on its tile of that division (the `studyAreaPartition` target), with a buffer around it.
+13 of the groups hold tenures; the other 17 hold only land outside the tenures.
 Report 00 (`reports/pdf/00-overview.pdf`) maps the groups and lists the tenures in each.
 
-To choose which study areas to run, list them in `study_areas` in `_local.R`, *e.g.*:
+`study_areas = NULL` in `_local.R` runs every group.
+To run only some of them, list them by name, *e.g.*:
 
 ```r
-study_areas = c("WesternAlbertaUpland", "ClearHillsUpland"),
+study_areas = c("ContinentalRangesN", "ContinentalRangesS"),
 ```
+
+A name that is not in the table stops the pipeline as soon as it is defined.
 
 Each study area gets its own copy of every study-area stage, named with the study area as a suffix:
 
+- `studyAreaTile_<studyArea>`: the group's tile and the tenures in it;
 - `preamble_<studyArea>`: study area boundaries, land cover, stand age and fire return intervals (`LandWeb_preamble`);
 - `speciesData_<studyArea>`: species cover (`Biomass_speciesData`);
 - `dataPrep_<studyArea>`: initial cohorts and species-ecoregion parameters (`Biomass_borealDataPrep`);
 - `mainSim_<studyArea>`: the simulations, one branch per replicate (`Biomass_core`, `LandMine`, `Biomass_regeneration`, `burnSummaries`, `NRV_summary`);
-- `summaries_nrv_<studyArea>` and `summaries_burn_<studyArea>`: summaries across replicates (see [Post-processing analyses]);
+- `summaries_burn_<studyArea>`: fire summaries across replicates (see [Post-processing analyses]).
+
+Results are reported by tenure, so only the 13 groups that hold tenures get the products:
+
+- `reportingPolygons_<studyArea>`: the tenures and the reporting layers crossed with them;
+- `summaries_nrv_<studyArea>`: NRV summaries across replicates (see [Post-processing analyses]);
 - `report05_<studyArea>`: the study area report.
 
 Replicate *n* of a study area always uses random seed *n*.
@@ -168,6 +179,7 @@ outputs/
 logs/                       run logs; worker logs in logs/crew/
 ```
 
+- `postprocess/` and `reports/` exist only for study areas that hold tenures; the others stop at `mainSim/`.
 - `outputs/<studyArea>/logs/` holds the log of each stage (`preamble.log`, `dataPrep.log`, `mainSim_rep01.log`, ...), with its warnings in a matching `*_warnings.txt` file.
 - `logs/crew/` holds the logs of the worker processes.
 - The output of `tar_make()` itself goes wherever you send it; the example above writes it to `logs/landweb-run.log`.
@@ -184,10 +196,10 @@ A plain `tar_make()` or `tar_make(names = ...)` would then re-run the whole chai
 To rebuild only the named targets, from the stored results of the targets upstream of them, add `shortcut = TRUE`:
 
 ```r
-targets::tar_make(names = mainSim_WesternAlbertaUpland, shortcut = TRUE)
-targets::tar_make(names = mainSim_WesternAlbertaUpland_files, shortcut = TRUE)
+targets::tar_make(names = mainSim_ContinentalRangesN, shortcut = TRUE)
+targets::tar_make(names = mainSim_ContinentalRangesN_files, shortcut = TRUE)
 targets::tar_make(
-  names = c(summaries_nrv_WesternAlbertaUpland, summaries_burn_WesternAlbertaUpland),
+  names = c(summaries_nrv_ContinentalRangesN, summaries_burn_ContinentalRangesN),
   shortcut = TRUE
 )
 ```
@@ -253,9 +265,9 @@ Start it from the project directory on the compute node, as its own `systemd` un
 ```bash
 cd ~/GitHub/LandWeb
 ## check the target names against the pipeline; builds nothing
-scripts/node-tar-make.sh --dry-run mainSim_WesternAlbertaUpland
+scripts/node-tar-make.sh --dry-run mainSim_ContinentalRangesN
 
-scripts/start-unit.sh wau scripts/node-tar-make.sh mainSim_WesternAlbertaUpland
+scripts/start-unit.sh crn scripts/node-tar-make.sh mainSim_ContinentalRangesN
 ```
 
 - With no target names, it builds the whole pipeline.

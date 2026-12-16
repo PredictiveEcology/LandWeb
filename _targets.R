@@ -602,8 +602,9 @@ study_area_sim_targets <- function(sa) {
     ## The species this study area simulates (LandWebUtils::landweb_species_units()): each species runs
     ## on its own where it holds at least 1% of the tree cover over the group's tile (the preamble's
     ## studyAreaReporting), measured as dataPrep will see it (after its 5% per-cohort floor); the rest
-    ## of its LandWeb group stays together, joins the group's largest member, or is dropped. Hybrid spruce joins its dominant parent; cedar and hemlock
-    ## stay with the firs. Data only: the species table, colours, and which species layers make up
+    ## of its LandWeb group stays together, joins the group's largest member, or is dropped. Hybrid
+    ## spruce joins its dominant parent; cedar and hemlock stay with the firs. Data only: the species
+    ## table, colours, and which species layers make up
     ## each unit (dataPrep sums them; a SpatRaster cannot be stored as a plain target).
     tar_target_raw(
       paste0("sppList_", sa),

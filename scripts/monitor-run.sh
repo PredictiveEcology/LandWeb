@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ## Sample CPU/memory while a long run is in progress, so its cost can be recorded rather than
-## estimated. Writes a CSV to logs/ (never outputs/ -- see CLAUDE.md).
+## estimated. Writes a CSV to logs/, where run logs go (CLAUDE.md).
 ##
 ## USAGE (on the compute node running the job):
 ##   ssh <node> 'cd ~/GitHub/LandWeb && scripts/monitor-run.sh <label> [interval_s]'

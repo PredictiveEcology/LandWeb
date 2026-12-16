@@ -88,6 +88,7 @@ To choose which study areas a run simulates, see [Choosing study areas].
 
 ## Where the grouping is recorded
 
-`LandWebUtils::studyAreaCrosswalk()` builds the grouping, one row per tenure, from the tenure boundary layer and the ecoregion polygons, and `LandWeb_preamble` uses it to make each study area's boundary.
+`config/studyAreaGroups.csv` records the grouping.
+`LandWebUtils::studyAreaPartition()` builds each study area's boundary (its tile) from that table once for all study areas, and the pipeline passes each tile to `LandWeb_preamble` (target `studyAreaTile_<studyArea>`).
 `scripts/make_sa_reference.R` writes the grouping as a table (`outputs/_reference/studyAreaGroups.csv`) and draws the map above, with a standalone copy that has its own legend (`outputs/_reference/studyAreaGroups.png`).
 Report 00 (`reports/pdf/00-overview.pdf`) shows the same map, with a panel per study area naming its tenures.
