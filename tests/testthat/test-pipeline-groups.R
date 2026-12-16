@@ -151,3 +151,20 @@ test_that("reporting crossings take the tile's members, not the crosswalk", {
     expect_no_match(cmd, "studyAreaCrosswalk", fixed = TRUE, info = sa)
   }
 })
+
+test_that("growth curves are fitted over the LandWeb area with v8c's areas added back", {
+  man <- base_manifest()
+  cmd <- man$command[man$name == "growthCurvesArea"]
+  expect_length(cmd, 1L)
+  expect_match(cmd, "addBack = TRUE", fixed = TRUE)
+  for (sa in sa_all) {
+    cmd <- man$command[man$name == paste0("sppList_", sa)]
+    expect_length(cmd, 1L)
+    ## deparsed commands wrap lines, so allow any whitespace between the arguments
+    expect_match(
+      cmd,
+      paste0("studyArea = sim_objects\\(preamble_", sa, ",\\s+objects = \"studyAreaReporting\""),
+      info = sa
+    )
+  }
+})
