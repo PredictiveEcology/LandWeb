@@ -75,7 +75,10 @@ if (!is.null(cb_tot) && !nrow(cb_tot)) cb_tot <- NULL
 source(if (file.exists("R/report_data.R")) "R/report_data.R" else "../R/report_data.R")
 age_gaps <- as.data.table(report05_cc_age_gaps())
 age_gaps[, group := gsub("([a-z])([A-Z])", "\\1 \\2", study_area)]
-gap_of <- function(sa) sprintf("%.1f", age_gaps[study_area == sa, pct_forest_unaged])
+gap_of <- function(sa) {
+  if (!sa %in% age_gaps$study_area) stop("no age-gap measurement for '", sa, "'", call. = FALSE)
+  sprintf("%.1f", age_gaps[study_area == sa, pct_forest_unaged])
+}
 ```
 
 {{< pagebreak >}}

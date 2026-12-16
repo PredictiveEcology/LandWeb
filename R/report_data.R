@@ -15,18 +15,151 @@
 
 ## ---- registries: measured caveats the run's outputs do not record --------------------------------
 
-#' Share of forest without a current-condition stand age, per study area
+#' Share of forest without a current-condition stand age, for each study-area group
 #'
-#' The preamble measures it at 30 m (LandWebUtils::cc_age_pct_missing()) and stops above
-#' `ccAgeMaxMissing`, but saves no record of the value. Measured with LandWeb_preamble 1.0.14 on the
-#' October 2026 inputs (preamble NEWS, commit 3983784); only the groups whose gap is large enough to
-#' flag. BigTroutLake measured 1.4% and is not flagged. Unaged pixels take LandR's imputed ages.
-report05_cc_age_gaps <- function() {
+#' The preamble measures this at 30 m (LandWebUtils::cc_age_pct_missing()) and stops above
+#' `ccAgeMaxMissing`, but saves no record of the value, so it is kept here as a literal.
+#'
+#' Measured 2026-12-15 on the 30 group tiles of config/studyAreaGroups.csv, over the area the
+#' preamble checks (`studyArea_biomassParam`: the group's tile buffered 50 km, no convex hull), on
+#' LCC 2020 forest cells at 30 m. The age is the November 2026 current-condition composite
+#' (`forest_age_in2025.tif`) filled from the NTEMS 2022 forest age (+3 years), as
+#' LandWebUtils::cc_age_composite() builds it. `pct_forest_unaged` is the share of those cells
+#' without an age; `pct_biomass_unaged` is the same share among cells with SCANFI 2025 biomass > 0.
+#' Unaged pixels stay NA at 240 m and Biomass_borealDataPrep imputes their ages.
+#'
+#' @return A data.frame with one row per group: `study_area`, `pct_forest_unaged` and
+#'   `pct_biomass_unaged` (percent), in the order of config/studyAreaGroups.csv.
+cc_age_measured <- function() {
   data.frame(
-    study_area = c("InterlakePlain", "MidBorealLowland", "ChurchillRiverUpland"),
-    pct_forest_unaged = c(28.9, 14.9, 11.1),
+    study_area = c(
+      "AspenParklandBorealTransitionSK",
+      "AspenParklandBorealTransitionAB",
+      "AspenParklandLakeManitobaPlain",
+      "AthabascaPlain",
+      "CentralCanadianRockyMountains",
+      "ChurchillRiverUpland",
+      "ChurchillRiverUplandMB",
+      "ChurchillRiverUplandSK",
+      "ClearHillsUpland",
+      "ContinentalRangesN",
+      "ContinentalRangesS",
+      "GreatSlaveKellerLakePlain",
+      "HayRiverLowland",
+      "HayRiverLowlandNorthernAlbertaUplands",
+      "HayesRiverUpland",
+      "HudsonBayLowland",
+      "InterlakePlainMidBorealLowland",
+      "LacSeulUplandLakeoftheWoods",
+      "MidBorealUplands",
+      "WabascaLowlandMidBorealUplands",
+      "NormanRangePeelRiverPlateau",
+      "NorthernAlbertaUplands",
+      "NorthernCanadianRockyMountains",
+      "SelwynLakeKazanRiverUpland",
+      "SelwynLakeUpland",
+      "SelwynTazinLakeUpland",
+      "SelwynnMackenzieMountains",
+      "SlaveRiverLowland",
+      "TazinLakeCoppermineRiverUpland",
+      "WesternAlbertaUplandPeaceLowland"
+    ),
+    pct_forest_unaged = c(
+      19.133,
+      9.768,
+      57.342,
+      3.589,
+      1.666,
+      11.29,
+      14.882,
+      4.368,
+      1.179,
+      1.46,
+      2.433,
+      11.01,
+      3.812,
+      8.612,
+      11.269,
+      21.487,
+      24.338,
+      15.725,
+      4.416,
+      2.634,
+      16.22,
+      1.628,
+      3.279,
+      24.882,
+      8.637,
+      5.645,
+      30.263,
+      9.163,
+      7.321,
+      2.003
+    ),
+    pct_biomass_unaged = c(
+      18.924,
+      9.523,
+      57.094,
+      3.517,
+      1.242,
+      11.149,
+      14.743,
+      4.307,
+      1.108,
+      1.001,
+      1.91,
+      10.725,
+      3.741,
+      8.322,
+      11.03,
+      21.218,
+      24.168,
+      15.625,
+      4.311,
+      2.551,
+      15.936,
+      1.288,
+      1.824,
+      24.678,
+      8.273,
+      5.494,
+      29.606,
+      9.029,
+      6.889,
+      1.883
+    ),
     stringsAsFactors = FALSE
   )
+}
+
+#' The `ccAgeMaxMissing` limit for each group whose gap exceeds the default
+#'
+#' The preamble's default limit is 25%. A group whose measured gap plus half a point goes past it
+#' gets `ceiling(pct_forest_unaged + 0.5)`; the other groups get no entry and keep the default, so
+#' their preamble commands do not change.
+#'
+#' @param measured A data.frame as returned by `cc_age_measured()`.
+#' @param default The preamble's default limit, in percent.
+#' @return A named numeric vector (names are groups, in the order of `measured`), possibly empty.
+cc_age_limits <- function(measured, default = 25) {
+  limit <- ceiling(measured$pct_forest_unaged + 0.5)
+  keep <- limit > default
+  stats::setNames(limit[keep], measured$study_area[keep])
+}
+
+#' Groups whose share of forest without an age is large enough to report
+#'
+#' @param measured A data.frame as returned by `cc_age_measured()`.
+#' @param flag_pct Report the groups at or over this share, in percent.
+#' @return A data.frame of `study_area` and `pct_forest_unaged`.
+report05_cc_age_gaps <- function(measured = cc_age_measured(), flag_pct = 10) {
+  out <- measured[
+    measured$pct_forest_unaged >= flag_pct,
+    c("study_area", "pct_forest_unaged"),
+    drop = FALSE
+  ]
+  rownames(out) <- NULL
+  out
 }
 
 #' Known bias of the BC current-condition ages, in years
