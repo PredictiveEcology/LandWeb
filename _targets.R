@@ -196,7 +196,7 @@ pkg_fingerprint <- function(pkgs) {
 sa_syms <- c(
   "preamble", "preamble_files", "speciesData", "speciesData_files",
   "dataPrep", "dataPrep_files", "mainSim_files", "minRelB", "reportingPolygons", "sppList",
-  "speciesTraits"
+  "speciesTraits", "studyAreaTile"
 )
 suffix_refs <- function(expr, sa, syms = sa_syms) {
   target_name <- function(s) {
@@ -529,6 +529,16 @@ study_area_targets <- function(sa) {
   main_targets <- list(
     ## Stage 1: preamble. Saves its spatial handoff objects (so they appear in
     ## outputs(sim)) and exposes small tables in-memory via `plain`.
+    ## The group's tile of the partition (studyAreaPartition, built once) and its tenures. A plain
+    ## target, so that a change to the groups table re-runs only the groups it changes.
+    tar_target_raw(
+      paste0("studyAreaTile_", sa),
+      bquote({
+        pkgs <- .(pkg_fingerprint("LandWebUtils")) ## re-run when it changes: prepStudyArea()
+        study_area_tile(studyAreaPartition, .(sa), .(local$paths$inputPath))
+      })
+    ),
+
     tar_simspades(
       paste0("preamble_", sa),
       modules = "LandWeb_preamble",
@@ -536,6 +546,7 @@ study_area_targets <- function(sa) {
       paths = local$paths,
       out_dir = file.path("outputs", sa, "preamble"),
       log_file = file.path("outputs", sa, "logs", "preamble.log"),
+      objects = suffix_refs(quote(list(studyAreaReporting = studyAreaTile$tile)), sa),
       plain = c("sppEquiv", "sppColorVect", "speciesTable", "ROSTable"),
       outputs = quote(outputs_spec(
         raster = c(
@@ -1134,6 +1145,49 @@ list(
   tar_target(study_areas, c(!!!sa_all)),
   ## shared rep-branch source (each mainSim_<sa> maps over this)
   tar_target(rep_index, seq_len(!!local$n_reps), iteration = "vector"),
+
+  ## The study-area partition -- SHARED: the tiles of the LandWeb area, built once from the groups
+  ## table and handed to each group's studyAreaTile_<sa>. The tables are read on the controller
+  ## (deployment = "main"), so that workers use its copy, not their checkout's; format = "file"
+  ## re-runs the partition when either table is edited. error = "abridge" on the partition: every
+  ## group needs it, so a failure stops the run there, with its message, before other stages start.
+  tar_target_raw(
+    "studyAreaGroupsFile",
+    "config/studyAreaGroups.csv",
+    format = "file",
+    deployment = "main"
+  ),
+  tar_target_raw(
+    "studyAreaGroupPairsFile",
+    "config/studyAreaGroupPairs.csv",
+    format = "file",
+    deployment = "main"
+  ),
+  tar_target_raw(
+    "studyAreaGroups",
+    quote(utils::read.csv(studyAreaGroupsFile, stringsAsFactors = FALSE)),
+    deployment = "main"
+  ),
+  tar_target_raw(
+    "studyAreaGroupPairs",
+    quote(utils::read.csv(studyAreaGroupPairsFile, stringsAsFactors = FALSE)),
+    deployment = "main"
+  ),
+  tar_target_raw(
+    "studyAreaPartition",
+    bquote({
+      pkgs <- .(pkg_fingerprint(c("LandWebUtils", "spatialutils", "workflowtools")))
+      part <- LandWebUtils::studyAreaPartition(
+        .(local$paths$inputPath),
+        LandWebUtils::LandWebCRS,
+        jurisdictions = c("AB", "BC", "SK", "MB", "NT"),
+        groups = studyAreaGroups,
+        pairs = studyAreaGroupPairs
+      )
+      check_partition_groups(part, summarise_study_area_groups(studyAreaGroups))
+    }),
+    error = "abridge"
+  ),
 
   ## Stage 3a: factorial -- SHARED, study-area-independent, built ONCE. Its only input,
   ## argsForFactorial, is defaulted via `factorialSize`. Split into its own target so the

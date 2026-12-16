@@ -82,3 +82,84 @@ test_that("select_study_areas() keeps all groups, or the named ones in their ord
   )
   expect_error(select_study_areas(g, c("A", "A")), "duplicated study area\\(s\\): A")
 })
+
+## ---- the partition, its check, and each group's tile ------------------------------------------
+
+part <- list(
+  tiles = data.frame(
+    group = c("A", "B"),
+    tenured = c(TRUE, FALSE),
+    members = c("T1, T2", "")
+  )
+)
+g <- data.frame(group = c("A", "B"), tenured = c(TRUE, FALSE), area_km2 = 2:1)
+
+test_that("a partition matching the table passes", {
+  expect_identical(check_partition_groups(part, g), part)
+})
+
+test_that("tile and table disagreeing on groups or tenure stop and name them", {
+  expect_error(check_partition_groups(part, g[1, ]), "tiles not in the groups table: B")
+  expect_error(
+    check_partition_groups(part, rbind(g, data.frame(group = "C", tenured = FALSE, area_km2 = 0))),
+    "groups with no tile: C"
+  )
+  g2 <- g
+  g2$tenured <- c(TRUE, TRUE)
+  expect_error(
+    check_partition_groups(part, g2),
+    "tenured in the table but not in the partition: B"
+  )
+  g3 <- g
+  g3$tenured <- c(FALSE, FALSE)
+  expect_error(
+    check_partition_groups(part, g3),
+    "tenured in the partition but not in the table: A"
+  )
+})
+
+test_that("every disagreement is listed in one message", {
+  part2 <- part
+  part2$tiles$group <- c("A", "X")
+  msg <- tryCatch(check_partition_groups(part2, g), error = conditionMessage)
+  expect_match(msg, "tiles not in the groups table: X", fixed = TRUE)
+  expect_match(msg, "groups with no tile: B", fixed = TRUE)
+})
+
+test_that("tile members split on commas, and an untenured tile has none", {
+  expect_identical(tile_members(part, "A"), c("T1", "T2"))
+  expect_identical(tile_members(part, "B"), character(0))
+  expect_error(tile_members(part, "Z"), "no tile 'Z'")
+})
+
+test_that("study_area_tile() returns the tile itself (LandWebUtils with the partition)", {
+  skip_if_not_installed("LandWebUtils", "1.1.1.9006")
+  skip_if_not_installed("sf")
+  ## one-tile sf partition: group "A", a 10 km square in the project CRS, members "T1"
+  square <- sf::st_polygon(list(rbind(
+    c(0, 0),
+    c(10000, 0),
+    c(10000, 10000),
+    c(0, 10000),
+    c(0, 0)
+  ))) |>
+    sf::st_sfc(crs = LandWebUtils::LandWebCRS)
+  tiles <- sf::st_sf(
+    group = "A",
+    tenured = TRUE,
+    members = "T1",
+    geometry = square
+  )
+  one <- list(tiles = tiles)
+  out <- study_area_tile(one, "A", tempdir())
+  expect_named(out, c("tile", "members"))
+  expect_s3_class(out$tile, "sf")
+  expect_equal(
+    as.numeric(sf::st_area(out$tile)),
+    as.numeric(sf::st_area(square)),
+    tolerance = 1e-9
+  )
+  expect_equal(as.numeric(sf::st_area(out$tile)), 1e8)
+  expect_identical(out$tile$studyAreaName, "A")
+  expect_identical(out$members, "T1")
+})
