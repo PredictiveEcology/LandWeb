@@ -133,7 +133,7 @@ test_that("tile members split on commas, and an untenured tile has none", {
 })
 
 test_that("study_area_tile() returns the tile itself (LandWebUtils with the partition)", {
-  skip_if_not_installed("LandWebUtils", "1.1.1.9006")
+  skip_if_not_installed("LandWebUtils", "1.1.1.9007")
   skip_if_not_installed("sf")
   ## one-tile sf partition: group "A", a 10 km square in the project CRS, members "T1"
   square <- sf::st_polygon(list(rbind(
