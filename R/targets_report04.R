@@ -50,7 +50,7 @@ report04_extra_files <- c(
 
 #' Report 04 targets
 #'
-#' @param study_areas Study-area group names (`sa_all` in `_targets.R`).
+#' @param study_areas Study-area group names (`sa_tenured` in `_targets.R`).
 #' @param pkg_fp Installed identity of the co-developed packages the builders call (from
 #'   `pkg_fingerprint()` in `_targets.R`), baked into the commands so that a new version re-runs them.
 #' @param v2_root Directory of the v2 runs, relative to the project root.

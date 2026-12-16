@@ -73,12 +73,15 @@ logs/                   # run + crew worker logs, local to each host (stage logs
 
 ### Where this is wired
 
-- `_targets.R` defines `sa_dir <- local$study_areas` and passes
-  `out_dir = file.path("outputs", sa_dir, "<stage>")` to each study-area-specific
-  `tar_simspades()` call (the branched `mainSim` uses `bquote(... .(sa_dir) ...)` so the
-  study area is baked into the per-replicate path). `_factorial`/`_extended_analyses` omit the
-  `sa_dir` prefix. Phase-0 runs a single study area, so `sa_dir` is a scalar; when stages
-  branch per-FMA this becomes the per-branch study-area name.
+- The study-area groups come from `config/studyAreaGroups.csv` (`read_study_area_groups()`), or the
+  subset `local$study_areas` names. `_targets.R` makes `sa_all` (every group) and `sa_tenured` (the
+  groups that hold tenure units). Every group is simulated: `study_area_sim_targets(sa)` makes its
+  tile, preamble, speciesData, sppList, dataPrep, speciesTraits, minRelB, speciesTables, mainSim and
+  summaries_burn targets. Only the tenured groups get products: `study_area_product_targets(sa)`
+  (reporting polygons, NRV summaries), report 05, report 04 and the uploads.
+- Both factories pass `out_dir = file.path("outputs", sa, "<stage>")` to each study-area-specific
+  `tar_simspades()` call (the branched `mainSim` uses `bquote(... .(sa) ...)` so the study area is
+  baked into the per-replicate path). `_factorial`/`_extended_analyses` omit the `sa` prefix.
 - `_quarto.yml` `project.output-dir` points at the shared `outputs/_reports/`; a per-study-area
   report overrides it per render with `--output-dir outputs/<studyArea>/reports`.
 - The local-fallback crew controller logs to `logs/crew/`.

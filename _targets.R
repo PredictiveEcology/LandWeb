@@ -209,7 +209,7 @@ suffix_refs <- function(expr, sa, syms = sa_syms) {
 ## ---- shared (.globals) template -----------------------------------------------
 ## Base globals shared by every study-area stage. `.studyAreaName` is a PLACEHOLDER
 ## here -- it is ALWAYS overridden per context: to the per-area name inside
-## study_area_targets() (globals_sa), and to the `_factorial_` sentinel for the
+## globals_for(), and to the `_factorial_` sentinel for the
 ## shared factorial (globals_factorial). No target ever consumes this base directly.
 globals <- list(
   ## SCANFI v2 year of dataPrep's biomass, species cover and maxB-fit stand age, and of the
@@ -373,14 +373,18 @@ fire_perimeters <- list(
 ## not change.
 cc_age_max_missing <- cc_age_limits(cc_age_measured())
 
-## ---- per-study-area stage factory ---------------------------------------------
-## Returns the list of study-area-specific targets for one study area `sa`, with
-## "_<sa>"-suffixed names, outputs/<sa>/ output dirs, and every cross-stage reference
-## rewritten to the corresponding per-area target via suffix_refs(). targets flattens
-## the nested list when this is spliced into the pipeline below.
-study_area_targets <- function(sa) {
-  ## per-area globals: bake THIS study area's name into `.studyAreaName`
-  globals_sa <- modifyList(globals, list(.studyAreaName = sa))
+## ---- per-study-area stage factories ------------------------------------------
+## Every group is simulated (study_area_sim_targets: preamble through mainSim, plus the burn summary);
+## only the tenured groups get products (study_area_product_targets: reporting polygons and the NRV
+## summaries). Both return lists of targets with "_<sa>"-suffixed names and outputs/<sa>/ output dirs,
+## and every cross-stage reference is rewritten to the corresponding per-area target via suffix_refs().
+## targets flattens the nested lists when they are spliced into the pipeline below.
+
+## per-area globals: bake THIS study area's name into `.studyAreaName`
+globals_for <- function(sa) modifyList(globals, list(.studyAreaName = sa))
+
+study_area_sim_targets <- function(sa) {
+  globals_sa <- globals_for(sa)
 
   p_preamble <- list(
     .globals = globals_sa,
@@ -526,7 +530,7 @@ study_area_targets <- function(sa) {
     NRV_summary = list(mode = "single", recordAnnualSeries = TRUE, .useCache = FALSE)
   )
 
-  main_targets <- list(
+  list(
     ## Stage 1: preamble. Saves its spatial handoff objects (so they appear in
     ## outputs(sim)) and exposes small tables in-memory via `plain`.
     ## The group's tile of the partition (studyAreaPartition, built once) and its tenures. A plain
@@ -848,6 +852,54 @@ study_area_targets <- function(sa) {
       ## every saved file via the modules' registerOutputs().
     ),
 
+    ## burnSummaries (mode="multi"): mean-annual cumulative burn maps + across-rep
+    ## fire-size distribution (fireregimetools' arrow-native open_burn_dataset /
+    ## fire_size_histogram). Reads per-rep burnMap/flammableMap + the fire-size
+    ## parquet partitions from outputs/<sa>/mainSim/rep%02d/, and the NBAC + NFDB polygons
+    ## that fireRecords fetched into fire_records_dir (the module's own fetch there then only
+    ## reads them). Both burn maps, historic and simulated, cover only the cells where LandMine
+    ## ignites fires: inside its studyArea, with a fire return interval (burnSummaries 1.1.0.9003).
+    tar_simspades(
+      paste0("summaries_burn_", sa),
+      modules = "burnSummaries",
+      out_dir = file.path("outputs", sa, "mainSim"),
+      clean_out_dir = FALSE,
+      log_file = file.path("outputs", sa, "logs", "summaries_burn.log"),
+      params = list(
+        .globals = globals_sa,
+        burnSummaries = list(
+          mode = "multi",
+          reps = seq_len(local$n_reps),
+          simTimes = c(0, local$sim_end),
+          ## the historic burn rate over the NBAC era (see historic_years)
+          historicYears = historic_years,
+          .useCache = FALSE
+        )
+      ),
+      times = list(start = 0, end = local$sim_end),
+      ## the module fetches the fire records into its inputPath: where fireRecords put them
+      paths = modifyList(local$paths, list(inputPath = fire_records_dir)),
+      ## studyArea and fireReturnInterval come from where mainSim takes LandMine's; left out, the burn
+      ## maps would cover every flammable cell of the grid. No reportingPolygons: burnSummaries never
+      ## read it, and stopped requiring it in 7f05106. mainSim_files is the Phase-1 dependency anchor.
+      objects = suffix_refs(quote({
+        mainSim_files # dependency anchor: Phase-1 per-rep burn/flammable maps first
+        fireRecords # dependency anchor: the fire records, fetched once for every study area
+        c(
+          sim_objects(preamble, objects = "fireReturnInterval", files = preamble_files),
+          sim_objects(dataPrep, objects = "studyArea", files = dataPrep_files)
+        )
+      }), sa)
+    )
+  )
+}
+
+## The products of a tenured group: its reporting polygons and the NRV summaries over them. An
+## untenured group has no tenures to report, so it gets neither.
+study_area_product_targets <- function(sa) {
+  globals_sa <- globals_for(sa)
+
+  list(
     ## ---- Stage 5: post-processing (NRV_summary) ------------------------------
 
     ## Reporting polygons: candidate FMA/ANSR/Caribou/Parks/ecoregion layers
@@ -998,53 +1050,8 @@ study_area_targets <- function(sa) {
         sim_inputs(dataPrep, objects = "speciesLayers", files = dataPrep_files),
         sim_inputs(preamble, objects = "LandTypeCC_reporting", files = preamble_files)
       )), sa)
-    ),
-
-    ## burnSummaries (mode="multi"): mean-annual cumulative burn maps + across-rep
-    ## fire-size distribution (fireregimetools' arrow-native open_burn_dataset /
-    ## fire_size_histogram). Reads per-rep burnMap/flammableMap + the fire-size
-    ## parquet partitions from outputs/<sa>/mainSim/rep%02d/, and the NBAC + NFDB polygons
-    ## that fireRecords fetched into fire_records_dir (the module's own fetch there then only
-    ## reads them). Both burn maps, historic and simulated, cover only the cells where LandMine
-    ## ignites fires: inside its studyArea, with a fire return interval (burnSummaries 1.1.0.9003).
-    tar_simspades(
-      paste0("summaries_burn_", sa),
-      modules = "burnSummaries",
-      out_dir = file.path("outputs", sa, "mainSim"),
-      clean_out_dir = FALSE,
-      log_file = file.path("outputs", sa, "logs", "summaries_burn.log"),
-      params = list(
-        .globals = globals_sa,
-        burnSummaries = list(
-          mode = "multi",
-          reps = seq_len(local$n_reps),
-          simTimes = c(0, local$sim_end),
-          ## the historic burn rate over the NBAC era (see historic_years)
-          historicYears = historic_years,
-          .useCache = FALSE
-        )
-      ),
-      times = list(start = 0, end = local$sim_end),
-      ## the module fetches the fire records into its inputPath: where fireRecords put them
-      paths = modifyList(local$paths, list(inputPath = fire_records_dir)),
-      ## burnSummaries mode="multi" .inputObjects requires reportingPolygons
-      ## (stopifnot(suppliedElsewhere(...))). It is not otherwise used by the multi
-      ## events, but must be supplied. studyArea and fireReturnInterval come from where mainSim
-      ## takes LandMine's; left out, the burn maps would cover every flammable cell of the grid.
-      ## mainSim_files is the Phase-1 dependency anchor.
-      objects = suffix_refs(quote({
-        mainSim_files # dependency anchor: Phase-1 per-rep burn/flammable maps first
-        fireRecords # dependency anchor: the fire records, fetched once for every study area
-        c(
-          list(reportingPolygons = reportingPolygons),
-          sim_objects(preamble, objects = "fireReturnInterval", files = preamble_files),
-          sim_objects(dataPrep, objects = "studyArea", files = dataPrep_files)
-        )
-      }), sa)
     )
   )
-
-  main_targets
 }
 
 ## ---- gated extended analyses --------------------------------------------------
@@ -1059,7 +1066,7 @@ if (isTRUE(getOption("landweb.extended_analyses", FALSE))) {
     get_targets_extended_analyses(local),
     ## report 04, v2 vs v3 output differences (R/targets_report04.R): one domain-wide PDF
     report04_targets(
-      sa_all,
+      sa_tenured,
       pkg_fp = pkg_fingerprint(c("LandWebUtils", "nrvtools", "spatialutils"))
     )
   )
@@ -1133,7 +1140,7 @@ if (isTRUE(getOption("landweb.growth_uncertainty", FALSE))) {
 ## group, plus the domain-wide reports when the extended analyses are on too (R/targets_upload.R).
 upload_targets_list <- upload_targets(
   landweb_upload_mode(getOption("landweb.upload", "FALSE")),
-  study_areas = sa_all,
+  study_areas = sa_tenured,
   extended = isTRUE(getOption("landweb.extended_analyses", FALSE)),
   n_reps = local$n_reps,
   sim_end = local$sim_end
@@ -1143,6 +1150,9 @@ upload_targets_list <- upload_targets(
 list(
   ## record target: the study areas this pipeline covers (for inspection / reports)
   tar_target(study_areas, c(!!!sa_all)),
+  ## the groups that hold tenure units: these also get the products (reporting polygons, NRV
+  ## summaries, report 05, report 04, uploads)
+  tar_target(study_areas_tenured, c(!!!sa_tenured)),
   ## shared rep-branch source (each mainSim_<sa> maps over this)
   tar_target(rep_index, seq_len(!!local$n_reps), iteration = "vector"),
 
@@ -1346,16 +1356,18 @@ list(
     error = "abridge"
   ),
 
-  ## per-study-area stages, branched statically over sa_all. targets
-  ## flattens this nested list; each area contributes preamble/speciesData/dataPrep/
-  ## mainSim/reportingPolygons/summaries_nrv/summaries_burn, all "_<sa>"-suffixed.
-  lapply(sa_all, study_area_targets),
+  ## per-study-area stages, branched statically. targets flattens these nested lists. Every group
+  ## (sa_all) contributes studyAreaTile/preamble/speciesData/sppList/dataPrep/speciesTraits/minRelB/
+  ## speciesTables/mainSim/summaries_burn; only the tenured groups (sa_tenured) also contribute
+  ## reportingPolygons/summaries_nrv. All "_<sa>"-suffixed.
+  lapply(sa_all, study_area_sim_targets),
+  lapply(sa_tenured, study_area_product_targets),
 
   ## Report 05, one PDF per study-area group, results by tenure (R/targets_reports.R): its data and
   ## its render on a worker, then the copy into reports/pdf/. Its template files are one shared target.
   report05_template_target(),
   lapply(
-    sa_all,
+    sa_tenured,
     report05_targets,
     pkg_fp = pkg_fingerprint(c("LandWebUtils", "nrvtools", "spatialutils")),
     veg_leading_prop = globals$vegLeadingProportion
