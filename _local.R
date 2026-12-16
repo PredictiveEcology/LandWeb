@@ -6,29 +6,11 @@
 # .Rprofile). Do not set the same value in two places.
 
 local <- list(
-  ## Study areas = ecoregion GROUPS from the LandWebUtils crosswalk (build_studyarea_crosswalk /
-  ## studyAreaCrosswalk.rds): each unions the v10 FMA/TSA/FML tenure polygons within one ecoregion
-  ## so studyAreaANPP captures enough PSP data -- a lone small FMA (e.g. Edson) starved
-  ## Biomass_speciesParameters. mainSim branches over rep_index (pattern = map(rep_index)).
-  ## Bring groups in incrementally during development.
-  ## all 18 groups, largest first so the longest replicates are ready to dispatch early; mainSim only
-  ## for now (10-23; postprocess waits on an NRV_summary figure fix)
-  ## 2026-12-11: the three Ontario-only groups removed (no Ontario partners; user)
-  study_areas = c(
-    "ChurchillRiverUpland", "NorthernAlbertaUplands", "WesternAlbertaUpland", "ClearHillsUpland",
-    "MidBorealUplands", "WabascaLowland", "CentralCanadianRockyMountains", "HayRiverLowland",
-    "InterlakePlain", "WesternContinentalRanges", "MidBorealLowland", "PeaceLowland",
-    "NorthernContinentalDivide", "SlaveRiverLowland", "WesternBoreal"
-  ),
-  ## ALL 18 groups, largest -> smallest by pixel count (~0.04-1.85 Mpix @240m). Uncomment (or
-  ## subset) to scale up; keep the single-area line above active while testing:
-  # study_areas = c(
-  #   "ChurchillRiverUpland", "NorthernAlbertaUplands", "WesternAlbertaUpland", "ClearHillsUpland",
-  #   "MidBorealUplands", "WabascaLowland", "CentralCanadianRockyMountains", "LacSeulUpland",
-  #   "HayRiverLowland", "LakeoftheWoods", "InterlakePlain", "WesternContinentalRanges",
-  #   "MidBorealLowland", "PeaceLowland", "NorthernContinentalDivide", "BigTroutLake",
-  #   "SlaveRiverLowland", "WesternBoreal"
-  # ),
+  ## Study areas = the regional groups in config/studyAreaGroups.csv (R/study_area_groups.R).
+  ## NULL runs every group, dispatched tenured groups first, then by land area descending (ties by
+  ## name), so the longest replicates are ready early. A character vector of group names runs only
+  ## those, in the order given; a name not in the table stops the pipeline definition.
+  study_areas = NULL,
   ## 50 reps (user, 2026-11-25): successive NRV snapshots within a rep are strongly correlated, so
   ## 15 reps gave only ~18-31 effective samples per area for leading-type shares; 50 give ~59-104
   ## (outputs/_extended_analyses/nrv_autocorrelation/). The terra per-worker cap is sized by

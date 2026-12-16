@@ -145,7 +145,7 @@ upload_reports_target <- function(
 #' All upload targets, as the gate allows
 #'
 #' @param mode The gate, from [landweb_upload_mode()].
-#' @param study_areas Study-area group names (`local$study_areas`).
+#' @param study_areas Study-area group names (`sa_all` in `_targets.R`).
 #' @param extended Whether the extended analyses, and so the domain-wide reports, are on.
 #' @param n_reps,sim_end As for [upload_targets_sa()].
 #'

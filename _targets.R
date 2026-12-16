@@ -20,7 +20,7 @@
 #
 # STUDY-AREA BRANCHING (static): study areas are a known, finite set at definition
 # time, so the study-area-specific stages are branched STATICALLY -- we loop over
-# local$study_areas and emit a per-area copy of each stage with an "_<sa>"-suffixed
+# the study-area groups (sa_all) and emit a per-area copy of each stage with an "_<sa>"-suffixed
 # target name writing under outputs/<sa>/. This is preferred over dynamic
 # `pattern = map(study_areas)` because (1) it keeps the nested rep-branch clean --
 # each mainSim_<sa> maps over rep_index on its own, with NO study_area x rep
@@ -72,6 +72,8 @@ source("R/targets_report04.R")
 source("R/drive_sync.R")
 source("R/upload_bundle.R")
 source("R/targets_upload.R")
+## The study-area groups, read from config/studyAreaGroups.csv
+source("R/study_area_groups.R")
 
 ## Optional multi-node SSH cluster (CONTROL NODE ONLY). When _hosts.R defines crew.ssh.nodes,
 ## heavy module execution (preamble/speciesData/dataPrep/mainSim) is dispatched to the compute
@@ -162,6 +164,12 @@ options(
 )
 
 res <- local$res
+
+## The study-area groups: every group in config/studyAreaGroups.csv, or the subset local$study_areas
+## names. sa_tenured keeps the groups that hold tenure units.
+sa_groups <- read_study_area_groups()
+sa_all <- select_study_areas(sa_groups, local$study_areas)
+sa_tenured <- sa_all[sa_all %in% sa_groups$group[sa_groups$tenured]]
 
 ## ---- per-study-area static-branching helper -----------------------------------
 ## Cross-stage references inside the quoted objects/inputs/outputs blocks name their
@@ -1040,7 +1048,7 @@ if (isTRUE(getOption("landweb.extended_analyses", FALSE))) {
     get_targets_extended_analyses(local),
     ## report 04, v2 vs v3 output differences (R/targets_report04.R): one domain-wide PDF
     report04_targets(
-      local$study_areas,
+      sa_all,
       pkg_fp = pkg_fingerprint(c("LandWebUtils", "nrvtools", "spatialutils"))
     )
   )
@@ -1114,7 +1122,7 @@ if (isTRUE(getOption("landweb.growth_uncertainty", FALSE))) {
 ## group, plus the domain-wide reports when the extended analyses are on too (R/targets_upload.R).
 upload_targets_list <- upload_targets(
   landweb_upload_mode(getOption("landweb.upload", "FALSE")),
-  study_areas = local$study_areas,
+  study_areas = sa_all,
   extended = isTRUE(getOption("landweb.extended_analyses", FALSE)),
   n_reps = local$n_reps,
   sim_end = local$sim_end
@@ -1123,7 +1131,7 @@ upload_targets_list <- upload_targets(
 ## ---- pipeline -----------------------------------------------------------------
 list(
   ## record target: the study areas this pipeline covers (for inspection / reports)
-  tar_target(study_areas, c(!!!local$study_areas)),
+  tar_target(study_areas, c(!!!sa_all)),
   ## shared rep-branch source (each mainSim_<sa> maps over this)
   tar_target(rep_index, seq_len(!!local$n_reps), iteration = "vector"),
 
@@ -1284,16 +1292,16 @@ list(
     error = "abridge"
   ),
 
-  ## per-study-area stages, branched statically over local$study_areas. targets
+  ## per-study-area stages, branched statically over sa_all. targets
   ## flattens this nested list; each area contributes preamble/speciesData/dataPrep/
   ## mainSim/reportingPolygons/summaries_nrv/summaries_burn, all "_<sa>"-suffixed.
-  lapply(local$study_areas, study_area_targets),
+  lapply(sa_all, study_area_targets),
 
   ## Report 05, one PDF per study-area group, results by tenure (R/targets_reports.R): its data and
   ## its render on a worker, then the copy into reports/pdf/. Its template files are one shared target.
   report05_template_target(),
   lapply(
-    local$study_areas,
+    sa_all,
     report05_targets,
     pkg_fp = pkg_fingerprint(c("LandWebUtils", "nrvtools", "spatialutils")),
     veg_leading_prop = globals$vegLeadingProportion
