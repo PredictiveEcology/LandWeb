@@ -30,21 +30,26 @@ period_line <- grep("summaryPeriod = c\\(", readLines("_targets.R"), value = TRU
 period <- as.numeric(regmatches(period_line, gregexpr("[0-9]+", period_line))[[1L]])
 stopifnot(length(period) == 2L)
 
-study_areas <- list.dirs("outputs", full.names = FALSE, recursive = FALSE)
-study_areas <- sort(study_areas[
-  !startsWith(study_areas, "_") &
-    file.exists(file.path(
-      "outputs",
-      study_areas,
-      "postprocess",
-      "csv",
-      "autocorrelation",
-      "autocorrelation.csv"
-    ))
-])
-if (!length(study_areas)) {
+## The groups that hold tenures (only they get NRV summaries), from the groups table rather than
+## the folders under outputs/, which can hold results of groups no longer in the table.
+source("R/study_area_groups.R")
+groups <- read_study_area_groups()
+study_areas <- sort(groups$group[groups$tenured])
+has_csv <- file.exists(file.path(
+  "outputs",
+  study_areas,
+  "postprocess",
+  "csv",
+  "autocorrelation",
+  "autocorrelation.csv"
+))
+if (!any(has_csv)) {
   stop("no outputs/<studyArea>/postprocess/csv/autocorrelation/autocorrelation.csv found")
 }
+if (!all(has_csv)) {
+  message("no autocorrelation table yet for: ", paste(study_areas[!has_csv], collapse = ", "))
+}
+study_areas <- study_areas[has_csv]
 
 one_area <- function(sa) {
   fit <- data.table::fread(file.path(

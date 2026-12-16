@@ -20,6 +20,7 @@
 ##   Rscript-4.6.1 scripts/nrv_percentile_stability.R [subsets per k, default 200]
 
 source("R/report_data.R")
+source("R/study_area_groups.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 n_subsets <- if (length(args)) as.integer(args[[1L]]) else 200L
@@ -28,8 +29,18 @@ ks <- c(3L, 5L, 8L, 10L, 15L, 20L, 30L, 40L)
 out_dir <- file.path("outputs", "_extended_analyses", "nrv_percentile_stability")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-meta <- targets::tar_meta(fields = "error")
-study_areas <- sort(sub("^report05Data_", "", grep("^report05Data_", meta$name, value = TRUE)))
+## The groups that hold tenures (only they get report 05), from the groups table rather than the
+## store, which can hold entries of groups no longer in the table.
+groups <- read_study_area_groups()
+study_areas <- sort(groups$group[groups$tenured])
+built <- paste0("report05Data_", study_areas) %in% targets::tar_meta(fields = "error")$name
+if (!any(built)) {
+  stop("no report05Data_<studyArea> target in the store")
+}
+if (!all(built)) {
+  message("no report05Data target yet for: ", paste(study_areas[!built], collapse = ", "))
+}
+study_areas <- study_areas[built]
 
 ## the subsets of `reps` of size k: all of them when there are at most `n`, else `n` drawn at random
 subsets_of <- function(reps, k, n) {
