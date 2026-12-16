@@ -529,6 +529,9 @@ report05_percentiles <- function(nrv, cc, by) {
 
 #' Gather the data for one study-area group's report 05
 #'
+#' The map shows the group's `tile`, its `landscape` and its tenures. The group-wide numbers
+#' (`group_area_ha` and the like) are still those of the union of the tenures.
+#'
 #' @param study_area Study-area group name.
 #' @param reporting_polygons Value of target `reportingPolygons_<sa>`: a named list of `sf` layers.
 #' @param species_traits Value of target `speciesTraits_<sa>` (with `species$growthTraitSource`).
@@ -538,6 +541,10 @@ report05_percentiles <- function(nrv, cc, by) {
 #' @param veg_leading_prop The run's `vegLeadingProportion`, reported as the leading-type threshold.
 #' @param lcc2020_file The preamble's LCC 2020 layer on the simulation grid (`LandTypeCC_reporting`),
 #'   in the `preamble/` directory next to `postprocess_dir`.
+#' @param tile The group's tile (the preamble's `studyAreaReporting`), an `sf` or `SpatVector` layer.
+#' @param landscape The landscape simulated for the group (the preamble's `studyArea`: the tile and
+#'   its buffer), an `sf` or `SpatVector` layer.
+#' @param buffer_km The buffer the preamble adds around the tile (km), for the map caption.
 #'
 #' @return A named list; see the template for its use.
 build_report05_data <- function(
@@ -545,11 +552,19 @@ build_report05_data <- function(
   reporting_polygons,
   species_traits,
   spp_list,
+  tile,
+  landscape,
+  buffer_km,
   postprocess_dir = file.path("outputs", study_area, "postprocess"),
   v2_root = "outputs_v2",
   veg_leading_prop = NA_real_,
   lcc2020_file = file.path(dirname(postprocess_dir), "preamble", "LandTypeCC_reporting_year1.tif")
 ) {
+  for (nm in c("tile", "landscape")) {
+    x <- get(nm)
+    n <- if (is.null(x)) 0L else if (inherits(x, "SpatVector")) nrow(x) else NROW(x)
+    if (n == 0L) stop("no ", nm, " for ", study_area, call. = FALSE)
+  }
   rp <- reporting_polygons
   agg <- file.path(postprocess_dir, "_aggregates")
   tenures <- .report05_tenures(rp)
@@ -723,7 +738,8 @@ build_report05_data <- function(
     group_lcc2020_forest = group_lcc2020_forest,
     group_forest = group_forest,
     map = list(
-      group = simplify(sf::st_as_sf(grp)),
+      tile = simplify(sf::st_as_sf(tile)),
+      landscape = simplify(sf::st_as_sf(landscape)),
       tenures = simplify(sf::st_as_sf(terra::aggregate(fma[, "Name"], by = "Name")))
     ),
     forest = forest,
@@ -756,6 +772,7 @@ build_report05_data <- function(
       age_classes = age_classes,
       age_cutoffs = age_cutoffs,
       veg_leading_prop = veg_leading_prop,
+      buffer_km = buffer_km,
       patch_sizes_ha = sort(unique(patch_nrv$min_patch_ha))
     ),
     caveats = list(
@@ -779,14 +796,23 @@ build_report05_data <- function(
 #' Build report 05's data from the targets store (for a render outside the pipeline)
 #'
 #' @param study_area Study-area group name.
+#' @param buffer_km The preamble's buffer around the tile (km); see [build_report05_data()].
 #' @param ... Passed to [build_report05_data()].
-build_report05_data_from_store <- function(study_area, ...) {
+build_report05_data_from_store <- function(study_area, buffer_km, ...) {
   rd <- function(stem) targets::tar_read_raw(paste0(stem, "_", study_area))
+  pre <- SpaDES.targets::sim_objects(
+    rd("preamble"),
+    objects = c("studyAreaReporting", "studyArea"),
+    files = targets::tar_read_raw(paste0("preamble_", study_area, "_files"))
+  )
   build_report05_data(
     study_area,
     reporting_polygons = rd("reportingPolygons"),
     species_traits = rd("speciesTraits"),
     spp_list = rd("sppList"),
+    tile = pre[["studyAreaReporting"]],
+    landscape = pre[["studyArea"]],
+    buffer_km = buffer_km,
     ...
   )
 }

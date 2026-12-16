@@ -55,3 +55,30 @@ test_that("the labels state the ages nrvtools puts in each class", {
   stated <- vapply(ages, function(a) which(a >= lo & a <= hi), integer(1))
   expect_identical(as.integer(got), stated)
 })
+
+test_that("the map draws the simulated landscape dashed, the tenures thin and the tile bold", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("sf")
+  sq <- function(x0, s) {
+    sf::st_sfc(
+      sf::st_polygon(list(rbind(
+        c(x0, x0),
+        c(x0 + s, x0),
+        c(x0 + s, x0 + s),
+        c(x0, x0 + s),
+        c(x0, x0)
+      ))),
+      crs = 3400
+    )
+  }
+  p <- report05_map(
+    tile = sf::st_sf(geometry = sq(0, 100e3)),
+    landscape = sf::st_sf(geometry = sq(-20e3, 140e3)),
+    tenures = sf::st_sf(Name = "T1", label = 1L, geometry = sq(10e3, 30e3))
+  )
+  sfl <- Filter(function(l) inherits(l$geom, "GeomSf"), p$layers)
+  expect_length(sfl, 3L)
+  expect_identical(sfl[[1]]$aes_params$linetype, "dashed")
+  expect_gt(sfl[[3]]$aes_params$linewidth, sfl[[2]]$aes_params$linewidth)
+  expect_true(is.na(sfl[[3]]$aes_params$fill))
+})

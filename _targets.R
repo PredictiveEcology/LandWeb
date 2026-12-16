@@ -383,13 +383,16 @@ cc_age_max_missing <- cc_age_limits(cc_age_measured())
 ## per-area globals: bake THIS study area's name into `.studyAreaName`
 globals_for <- function(sa) modifyList(globals, list(.studyAreaName = sa))
 
+## The buffer (m) the preamble adds around each group's tile; report 05 states it in km.
+preamble_buffer_m <- 20000
+
 study_area_sim_targets <- function(sa) {
   globals_sa <- globals_for(sa)
 
   p_preamble <- list(
     .globals = globals_sa,
     LandWeb_preamble = list(
-      bufferDist = 20000, bufferDistLarge = 50000,
+      bufferDist = preamble_buffer_m, bufferDistLarge = 50000,
       ## studyAreaANPP (the ecozones the study area touches) no longer feeds the growth curves, which
       ## are fitted once for all of LandWeb (growthCurves); kept as a record of the area's own pool.
       anppEcoLevel = "ecozone",
@@ -1363,7 +1366,8 @@ list(
     sa_tenured,
     report05_targets,
     pkg_fp = pkg_fingerprint(c("LandWebUtils", "nrvtools", "spatialutils")),
-    veg_leading_prop = globals$vegLeadingProportion
+    veg_leading_prop = globals$vegLeadingProportion,
+    buffer_km = preamble_buffer_m / 1000
   ),
 
   ## Gated extended analyses (empty list unless landweb.extended_analyses is set

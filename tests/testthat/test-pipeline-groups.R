@@ -168,3 +168,14 @@ test_that("growth curves are fitted over the LandWeb area with v8c's areas added
     )
   }
 })
+
+test_that("report 05's data takes the group's tile, its landscape and the preamble's buffer", {
+  man <- base_manifest()
+  for (sa in sa_tenured) {
+    cmd <- man$command[man$name == paste0("report05Data_", sa)]
+    expect_length(cmd, 1L)
+    expect_match(cmd, "studyAreaReporting", fixed = TRUE, info = sa)
+    expect_match(cmd, "\"studyArea\"", fixed = TRUE, info = sa)
+    expect_match(cmd, "buffer_km = 20", fixed = TRUE, info = sa)
+  }
+})

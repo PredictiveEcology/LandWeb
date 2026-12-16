@@ -13,7 +13,7 @@ fig-width: 6.2
 fig-height: 6
 tbl-pos: "H"
 params:
-  study_area: "WesternAlbertaUpland"
+  study_area: "WesternAlbertaUplandPeaceLowland"
   data_file: ""
   fig_dir: ""
   min_area_ha: 1000
@@ -39,7 +39,8 @@ rd <- if (nzchar(params$data_file)) {
 } else {
   source("R/fma_boundary_change.R")
   source("R/report_data.R")
-  build_report05_data_from_store(sa)
+  ## buffer_km: the preamble's buffer (preamble_buffer_m in _targets.R), in km
+  build_report05_data_from_store(sa, buffer_km = 20)
 }
 fig_dir <- if (nzchar(params$fig_dir)) params$fig_dir else file.path("outputs", sa, "reports", "figures")
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
@@ -254,13 +255,13 @@ cat(
 
 ```{r}
 #| label: fig-map
-#| fig-cap: !expr sprintf("The %s study-area group (black outline) and its tenures, numbered as in @tbl-tenures.", label)
-#| fig-height: !expr report05_map_height(rd$map$group, width = 6.2, side = 0.6, max = 8)
+#| fig-cap: !expr 'sprintf("The %s study-area group (bold outline), the landscape simulated for it (dashed: the group and a %s km buffer) and its tenures, numbered as in @tbl-tenures.", label, rd$design$buffer_km)'
+#| fig-height: !expr report05_map_height(list(rd$map$landscape, rd$map$tile), width = 6.2, side = 0.6, max = 8)
 #| fig-width: 6.2
 map_ten <- rd$map$tenures
 map_ten$label <- match(map_ten$Name, ten$tenure) ## numbered as in the tenure table
-p_map <- report05_map(rd$map$group, map_ten)
-report05_save_png(p_map, fig_dir, "studyArea", 6.2, report05_map_height(rd$map$group, width = 6.2, side = 0.6, max = 8))
+p_map <- report05_map(rd$map$tile, rd$map$landscape, map_ten)
+report05_save_png(p_map, fig_dir, "studyArea", 6.2, report05_map_height(list(rd$map$landscape, rd$map$tile), width = 6.2, side = 0.6, max = 8))
 p_map
 ```
 

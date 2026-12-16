@@ -168,18 +168,30 @@ report05_map_height <- function(x, width = 6.2, extra = 0.6, side = 0.8, min = 2
   max(min, min(max, h))
 }
 
-#' Map of the study-area group and its tenures
+#' Map of the study-area group's tile, the landscape simulated for it and its tenures
 #'
-#' @param group,tenures `sf` layers (`tenures` with a `label` column).
-report05_map <- function(group, tenures) {
+#' Drawn in this order: the landscape (dashed outline), the tenures (thin outline, filled), the tile
+#' (bold outline), then the tenure numbers.
+#'
+#' @param tile `sf` layer: the group's tile, the area it reports on.
+#' @param landscape `sf` layer: the landscape simulated for the group (the tile and its buffer).
+#' @param tenures `sf` layer of the group's tenures, with a `label` column.
+report05_map <- function(tile, landscape, tenures) {
   ggplot2::ggplot() +
-    ggplot2::geom_sf(data = tenures, fill = "grey85", colour = "grey20", linewidth = 0.35) +
-    ggplot2::geom_sf(data = group, fill = NA, colour = "black", linewidth = 0.5) +
+    ggplot2::geom_sf(
+      data = landscape,
+      fill = NA,
+      colour = "grey40",
+      linetype = "dashed",
+      linewidth = 0.4
+    ) +
+    ggplot2::geom_sf(data = tenures, fill = "grey85", colour = "grey40", linewidth = 0.25) +
+    ggplot2::geom_sf(data = tile, fill = NA, colour = "black", linewidth = 0.9) +
     ggplot2::geom_sf_label(
       data = tenures,
       ggplot2::aes(label = label),
       size = 3,
-      label.size = 0.1,
+      linewidth = 0.1,
       fun.geometry = sf::st_point_on_surface
     ) +
     .report05_map_furniture(arrow = "br", scale = "bl") +

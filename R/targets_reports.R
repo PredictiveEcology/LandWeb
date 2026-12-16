@@ -47,12 +47,13 @@ report05_template_target <- function() {
 #'   `pkg_fingerprint()` in `_targets.R`), baked into the command so that a new version re-runs it.
 #' @param veg_leading_prop The run's `vegLeadingProportion` (`globals` in `_targets.R`), reported as
 #'   the leading-type threshold.
+#' @param buffer_km The buffer the preamble adds around the group's tile (km), for the map caption.
 #' @param v2_root Directory of the version 2 runs, relative to the project root, as each worker sees
 #'   it. Relative, so the command is the same on every host; a worker without it reports the boundary
 #'   comparison as unavailable.
 #'
 #' @return A list of three targets.
-report05_targets <- function(sa, pkg_fp, veg_leading_prop, v2_root = "outputs_v2") {
+report05_targets <- function(sa, pkg_fp, veg_leading_prop, buffer_km, v2_root = "outputs_v2") {
   sym <- function(stem) as.name(paste0(stem, "_", sa))
   data_name <- paste0("report05Data_", sa)
   render_name <- paste0("report05_", sa)
@@ -62,11 +63,19 @@ report05_targets <- function(sa, pkg_fp, veg_leading_prop, v2_root = "outputs_v2
       bquote({
         pkgs <- .(pkg_fp) ## re-run when a co-developed package changes
         .(as.name(paste0("summaries_nrv_", sa, "_files"))) ## dependency anchor: the summaries' files
+        pre <- SpaDES.targets::sim_objects(
+          .(as.name(paste0("preamble_", sa))),
+          objects = c("studyAreaReporting", "studyArea"),
+          files = .(as.name(paste0("preamble_", sa, "_files")))
+        )
         build_report05_data(
           study_area = .(sa),
           reporting_polygons = .(sym("reportingPolygons")),
           species_traits = .(sym("speciesTraits")),
           spp_list = .(sym("sppList")),
+          tile = pre[["studyAreaReporting"]],
+          landscape = pre[["studyArea"]],
+          buffer_km = .(buffer_km),
           postprocess_dir = .(file.path("outputs", sa, "postprocess")),
           v2_root = .(v2_root),
           veg_leading_prop = .(veg_leading_prop)
