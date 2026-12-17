@@ -113,11 +113,8 @@ ps_at <- function(ind, kk, col) {
 }
 pct1 <- function(x) if (is.na(x)) "(pending)" else sprintf("%.1f", x)
 
-## study-area group names as words, for tables and axes: "LacSeulUpland" -> "Lac Seul Upland"
-sa_label <- function(x) {
-  spaced <- gsub("(?<=[a-z])(?=[A-Z])", " ", x, perl = TRUE)
-  fifelse(x == "LakeoftheWoods", "Lake of the Woods", spaced)
-}
+## study-area group names as words, for tables and axes: group_words()
+source(.find("R/report_data.R"))
 ```
 
 {{< pagebreak >}}
@@ -399,7 +396,7 @@ if (is.null(ac)) {
 #| tbl-cap: "Autocorrelation of the simulated landscapes over the NRV years, by study-area group: the binding series (the one whose sampled landscapes are worth the fewest independent ones; for a vegetation type, the share of the forest it leads), that share averaged over the NRV years, its autocorrelation time tau (years), the correlation r of its landscapes one sampling interval apart, the independent landscapes the sampled ones are worth in all (Indep.) and per replicate, and the replicates needed for 100 independent landscapes; last, the longest autocorrelation time of any of the group's series (Max tau)."
 if (!is.null(ac)) {
   out <- ac[, .(
-    Group = sa_label(study_area),
+    Group = group_words(study_area),
     `Binding series` = sub("^Leading: ", "", binding_series),
     Share = fifelse(is.na(binding_share), "", sprintf("%.2f", binding_share)),
     tau = round(binding_tau),
@@ -426,7 +423,7 @@ if (!is.null(ac_series)) {
     geom_point(colour = "grey65", size = 1.2) +
     geom_point(data = d[binding == TRUE], colour = "black", size = 2) +
     geom_vline(xintercept = n_per_rep, linetype = "dashed") +
-    scale_y_discrete(limits = rev, labels = sa_label) +
+    scale_y_discrete(limits = rev, labels = group_words) +
     labs(x = "Independent landscapes per replicate", y = NULL) +
     theme_bw()
 }

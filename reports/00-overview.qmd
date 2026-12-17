@@ -36,6 +36,45 @@ library(sf)
 sa_csv <- .ref("studyAreaGroups.csv")
 sa_gpkg <- .ref("studyAreaGroups.gpkg")
 sa_tab <- if (!is.na(sa_csv)) fread(sa_csv) else NULL
+## the study-area groups now: config/studyAreaGroups.csv, one row per tenure or piece of a group.
+## The reference artifacts above are rebuilt from it by scripts/make_sa_reference.R; until then
+## they show an earlier grouping, and sa_ref_note says so in their captions.
+.proj <- function(f) {
+  cand <- c(f, file.path("..", f))
+  cand[file.exists(cand)][1]
+}
+source(.proj("R/report_data.R")) # group_words()
+sa_cfg <- fread(.proj("config/studyAreaGroups.csv"))
+sa_areas <- sa_cfg[, .(area_km2 = sum(area_km2)), by = group]
+## the provinces the groups cover, west to east, then the territory
+.juris <- c(
+  BC = "British Columbia", AB = "Alberta", SK = "Saskatchewan", MB = "Manitoba",
+  ON = "Ontario", NT = "the Northwest Territories"
+)
+.codes <- unique(sa_cfg$province)
+if (length(setdiff(.codes, names(.juris)))) {
+  stop("unknown province code(s) in config/studyAreaGroups.csv: ", toString(setdiff(.codes, names(.juris))))
+}
+sa_juris <- knitr::combine_words(unname(.juris[intersect(names(.juris), .codes)]))
+sa_ref_note <- if (!is.null(sa_tab) && !setequal(sa_tab$group, sa_areas$group)) {
+  sprintf(
+    "This shows an earlier grouping, of %d groups, not the %d groups described here; it will be redrawn for them. ",
+    uniqueN(sa_tab$group), nrow(sa_areas)
+  )
+} else {
+  ""
+}
+## the ten tenures of the earlier Western Alberta Upland group, where v3 was first validated
+.wau <- c(
+  "ANC", "BlueRidge", "Canfor", "CanforWhitecourt", "MillarWestern", "Sundre",
+  "WeyCo_GrandePr", "WeyCo_Pembina", "WF_Edson", "WF_Hinton"
+)
+.wau_now <- unique(sa_cfg[unit_id %in% .wau, group])
+wau_clause <- if (all(.wau %in% sa_cfg$unit_id) && length(.wau_now) == 1L) {
+  paste0("; all ten are now in ", group_words(.wau_now))
+} else {
+  ""
+}
 sa_report_png <- .ref("studyAreaGroups_report.png")
 sa_facet_pngs <- Filter(Negate(is.na), lapply(1:3, function(i) .ref(sprintf("studyAreaGroups_facets_p%d.png", i))))
 ```
@@ -133,7 +172,7 @@ Three further reasons favour groups over a single run of the whole LandWeb area:
   In one large run, any such update would mean re-simulating everything; with groups, only the group affected is re-run.
 - **Data preparation.** Data preparation still runs separately for each group: it estimates each species' maximum biomass, maximum productivity and establishment probability from the SCANFI forest data in and around the group, so these parameters come from the group's own forests rather than from a larger area.
 
-Group membership is set by **ecoregion**: each tenure is assigned to the ecoregion it mostly falls in, and the group takes that ecoregion's name, so all 18 group names are ecoregion names.
+Group membership is set by **ecoregion**: each tenure is assigned to the ecoregion it mostly falls in, and the group takes that ecoregion's name, so group names are made of ecoregion names.
 Ecoregions were chosen when each group's species growth curves were still fitted from the permanent sample plots (PSPs) in and around it: a small tenure alone held too few plots for a fit, and the plots pooled for a fit had to come from ecologically similar ground.
 Growth curves are now fitted once for all of LandWeb, from the national forest inventory plots and the British Columbia, Alberta and Saskatchewan provincial PSPs in the ecoprovinces that touch the LandWeb area, and each study area's simulated species take their growth traits from that single fit.
 The ecoregion grouping was kept.
@@ -149,7 +188,7 @@ The grouping layer is a parameter, not a constant: a coarser layer (ecoprovinces
 
 ```{r}
 #| label: fig-sa-groups
-#| fig-cap: "LandWeb v3 study-area groups. Each bold outline is one study area --- the union of its member forest tenures, whose individual boundaries are drawn within it. Every group has a unique colour + hatch combination, and neighbouring groups always differ in colour; numbers key to @tbl-sa-groups. Provinces and the ecoregions the groups are named for (dashed) are shown for context."
+#| fig-cap: !expr paste0(sa_ref_note, "LandWeb v3 study-area groups. Each bold outline is one study area --- the union of its member forest tenures, whose individual boundaries are drawn within it. Every group has a unique colour + hatch combination, and neighbouring groups always differ in colour; numbers key to @tbl-sa-groups. Provinces and the ecoregions the groups are named for (dashed) are shown for context.")
 #| out-width: "100%"
 ## The figure is pre-rendered by scripts/make_sa_reference.R rather than rebuilt here: it needs the
 ## FMA layer, the crosswalk and a GADM download, and rendering it in-report would duplicate ~40
@@ -163,7 +202,7 @@ if (!is.na(sa_report_png)) {
 
 ```{r}
 #| label: tbl-sa-groups
-#| tbl-cap: "Study-area groups and their member forest tenures. `Mpix` is the approximate simulated pixel count at 240 m resolution --- the practical size measure for run planning."
+#| tbl-cap: !expr paste0(sa_ref_note, "Study-area groups and their member forest tenures. `Mpix` is the approximate simulated pixel count at 240 m resolution --- the practical size measure for run planning.")
 if (!is.null(sa_tab)) {
   out <- sa_tab[, .(`#` = id, `Study area group` = group, Prov = province, N = n_members,
                     `Member tenures` = members,
@@ -180,7 +219,7 @@ if (!is.null(sa_tab)) {
 
 ```{r}
 #| label: fig-sa-facets
-#| fig-cap: "Member forest tenures (blue) of each study-area group, one panel per group. All panels share a single map scale, so group sizes are directly comparable both within and between pages. The tan area is the ecoregion the group is named for, which is what defines its membership, so it is clear where a group's tenures spill beyond it; dashed lines are ecoprovince boundaries, shown for ecological context. Tenure labels are the curated short names used throughout the reporting, and panel numbers match @fig-sa-groups and @tbl-sa-groups."
+#| fig-cap: !expr paste0(sa_ref_note, "Member forest tenures (blue) of each study-area group, one panel per group. All panels share a single map scale, so group sizes are directly comparable both within and between pages. The tan area is the ecoregion the group is named for, which is what defines its membership, so it is clear where a group's tenures spill beyond it; dashed lines are ecoprovince boundaries, shown for ecological context. Tenure labels are the curated short names used throughout the reporting, and panel numbers match @fig-sa-groups and @tbl-sa-groups.")
 #| out-width: "100%"
 ## landscape pages: the plates (10 x 5.8 in) print at ~0.8 of their saved size, so their labels
 ## stay legible; scripts/make_sa_reference.R sizes the text for that scale
@@ -193,7 +232,7 @@ if (length(sa_facet_pngs)) {
 
 :::
 
-`r if (!is.null(sa_tab)) sprintf("The %d groups cover %s km^2^ across %d member tenures in British Columbia, Alberta, Saskatchewan, Manitoba, Ontario, and the Northwest Territories. They span roughly %s-fold in area (%s--%s km^2^), so run cost varies accordingly.", nrow(sa_tab), format(sum(sa_tab$area_km2), big.mark = ","), sum(sa_tab$n_members), round(max(sa_tab$area_km2) / min(sa_tab$area_km2)), format(min(sa_tab$area_km2), big.mark = ","), format(max(sa_tab$area_km2), big.mark = ","))` `r if (!is.null(sa_tab)) sprintf("The v3 pipeline was first validated end-to-end on **WesternAlbertaUpland** (group %d), whose %d member tenures make it the densest-tenure group and therefore the most demanding test of the per-tenure reporting described next.", sa_tab[group == "WesternAlbertaUpland", id], sa_tab[group == "WesternAlbertaUpland", n_members])`
+`r sprintf("The %d groups cover %s km^2^ in %s, and %d of them hold the %d tenures reported on. They span roughly %s-fold in area (%s--%s km^2^), so run cost varies accordingly.", nrow(sa_areas), format(round(sum(sa_areas$area_km2)), big.mark = ","), sa_juris, uniqueN(sa_cfg[unit_type == "tenure", group]), sum(sa_cfg$unit_type == "tenure"), round(max(sa_areas$area_km2) / min(sa_areas$area_km2)), format(round(min(sa_areas$area_km2)), big.mark = ","), format(round(max(sa_areas$area_km2)), big.mark = ","))` The v3 pipeline was first validated end-to-end on the ten tenures of the earlier Western Alberta Upland group, then the group with the most tenures and so the most demanding test of the per-tenure reporting described next`r wau_clause`.
 
 # Reporting polygons
 

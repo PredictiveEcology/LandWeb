@@ -74,11 +74,22 @@ if (!is.null(cb_tot) && !nrow(cb_tot)) cb_tot <- NULL
 ## (report05_cc_age_gaps() in R/report_data.R), so both reports quote the same measurements
 source(if (file.exists("R/report_data.R")) "R/report_data.R" else "../R/report_data.R")
 age_gaps <- as.data.table(report05_cc_age_gaps())
-age_gaps[, group := gsub("([a-z])([A-Z])", "\\1 \\2", study_area)]
+age_gaps[, group := group_words(study_area)]
 gap_of <- function(sa) {
   if (!sa %in% age_gaps$study_area) stop("no age-gap measurement for '", sa, "'", call. = FALSE)
   sprintf("%.1f", age_gaps[study_area == sa, pct_forest_unaged])
 }
+## the number of study-area groups now (config/studyAreaGroups.csv)
+n_groups <- length(unique(utils::read.csv(
+  if (file.exists("config/studyAreaGroups.csv")) "config/studyAreaGroups.csv" else "../config/studyAreaGroups.csv"
+)$group))
+## the groups given their own ccAgeMaxMissing limit, as _targets.R sets them
+age_limits <- cc_age_limits(cc_age_measured())
+age_limits_text <- knitr::combine_words(sprintf(
+  "%s (%d%%)",
+  group_words(names(age_limits)),
+  as.integer(age_limits)
+))
 ```
 
 {{< pagebreak >}}
@@ -637,7 +648,7 @@ In the study-area groups of @tbl-cc-age-gaps, a sizeable share of the forest sti
 
 ```{r}
 #| label: tbl-cc-age-gaps
-#| tbl-cap: "Study-area groups that start with a sizeable share of their forest without a current-condition stand age after the NTEMS fill: percent of the forest of the 2020 Land Cover of Canada, measured at 30 m. Report 05 flags the same groups."
+#| tbl-cap: "Study-area groups that start with a sizeable share of their forest without a current-condition stand age after the NTEMS fill: percent of the forest of the 2020 Land Cover of Canada, measured at 30 m. Report 05 flags those of them that hold tenures."
 kbl(
   age_gaps[, .(`Study-area group` = group, `Forest without an age (%)` = sprintf("%.1f", pct_forest_unaged))],
   format = "latex", align = "lr", booktabs = TRUE
@@ -645,13 +656,15 @@ kbl(
   kable_styling(font_size = 9, latex_options = "HOLD_position")
 ```
 
-In Mid Boreal Lowland and Churchill River Upland, the unaged forest is land the 2020 Land Cover of Canada calls forest, NTEMS calls wetland or herbs, and CanLAD never recorded as disturbed, so no source dates it.
-Churchill River Upland is also the group whose old-seral share does not fit the pattern above; a shared cause is plausible but has not been tested.
-In Interlake Plain (`r gap_of("InterlakePlain")`%), about half of the unaged forest lies outside the area NTEMS maps, in the Prairies ecozone (Lake Manitoba Plain and Aspen Parkland), and the rest has the same cause as in the other two groups.
-That is more than data preparation normally allows before it stops a group, so the limit was raised for Interlake Plain once the causes were known.
+The causes were traced when the study area was divided into 18 groups.
+In that division's Mid Boreal Lowland and Churchill River Upland groups, the unaged forest was land the 2020 Land Cover of Canada calls forest, NTEMS calls wetland or herbs, and CanLAD never recorded as disturbed, so no source dates it.
+That Churchill River Upland group is also the one whose old-seral share does not fit the pattern above; a shared cause is plausible but has not been tested.
+In its Interlake Plain group, about half of the unaged forest lay outside the area NTEMS maps, in the Prairies ecozone (Lake Manitoba Plain and Aspen Parkland), and the rest had the same cause as in the other two groups.
+In the `r n_groups` groups, `r gap_of("AspenParklandLakeManitobaPlain")`% of the forest in Aspen Parkland Lake Manitoba Plain and `r gap_of("InterlakePlainMidBorealLowland")`% in Interlake Plain Mid Boreal Lowland have no age; the causes have not been traced again for these groups.
+The preamble, which prepares each group's input layers, stops a group when more than `r formals(cc_age_limits)$default`% of the forest it checks (the group's area and a 50 km buffer around it) has no age, `r if (length(age_limits)) paste0("so each group within half a point of that or past it has its own limit, just above its measured share: ", age_limits_text) else "and no group comes within half a point of that"`.
 
 Each 240 m simulation cell takes the stand age of one of its 30 m pixels, and data preparation imputes an age for a cell whose pixel has none.
-The current-condition age classes of these groups are therefore less certain than elsewhere, and report 05 says so in each of their reports.
+The current-condition age classes of the groups in @tbl-cc-age-gaps are therefore less certain than elsewhere, and the report 05 of each group that holds tenures says so.
 
 See `LandWeb_preamble` for the wiring.
 

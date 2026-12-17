@@ -168,6 +168,14 @@ report05_cc_age_gaps <- function(measured = cc_age_measured(), flag_pct = 10) {
 
 ## ---- labels -----------------------------------------------------------------------------------
 
+## A study-area group's code as words, for tables, axes and prose: split at its capitals, reading
+## "ofthe" as " of the " ("LacSeulUplandLakeoftheWoods" -> "Lac Seul Upland Lake of the Woods").
+group_words <- function(x) {
+  x <- gsub("([a-z])ofthe([A-Z])", "\\1OfThe\\2", x)
+  x <- gsub("([a-z])([A-Z])", "\\1 \\2", x)
+  gsub(" Of The ", " of the ", x, fixed = TRUE)
+}
+
 ## the kind of sub-region a crossed reporting layer splits a tenure into
 .report05_subregion_kinds <- c(
   ANSR = "natural subregion",
@@ -200,7 +208,7 @@ report05_cc_age_gaps <- function(measured = cc_age_measured(), flag_pct = 10) {
     character(0)
   }
   hit <- eco_names[gsub("[^A-Za-z]", "", eco_names) == study_area]
-  if (length(hit)) hit[[1L]] else gsub("([a-z])([A-Z])", "\\1 \\2", study_area)
+  if (length(hit)) hit[[1L]] else group_words(study_area)
 }
 
 ## The tenures the report covers: the FMA-layer polygons that NRV_summary also crossed with the

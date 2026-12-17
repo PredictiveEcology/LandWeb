@@ -35,6 +35,9 @@ get_targets_extended_analyses <- function(local) {
   )
   ## reports 06 and 07 also read the input manifest at render time
   report_manifest_files <- c(report_extra_files, "_input_manifest.json")
+  ## reports 00, 06 and 07 source R/report_data.R (group names, the age-gap registry); 00 and 06
+  ## also count the study-area groups from their table
+  report_group_files <- c("R/report_data.R", "config/studyAreaGroups.csv")
 
   list(
     ## The expensive scan, gated + cache-aware. Paths are baked in as literals
@@ -133,11 +136,13 @@ get_targets_extended_analyses <- function(local) {
       deployment = "main"
     ),
 
-    ## --- Report 00: overview (narrative + ggplot workflow schematic; no data deps) ---
+    ## --- Report 00: overview (narrative + ggplot workflow schematic; reads the group tables) ---
+    ## Its map, table and plates come from outputs/_reference/, which scripts/make_sa_reference.R
+    ## writes outside the pipeline: re-render report 00 by hand after re-running that script.
     tarchetypes::tar_quarto(
       report_overview,
       path = "reports/00-overview.qmd",
-      extra_files = report_extra_files,
+      extra_files = c(report_extra_files, report_group_files),
       deployment = "main"
     ),
     tar_target(
@@ -175,7 +180,7 @@ get_targets_extended_analyses <- function(local) {
     tarchetypes::tar_quarto(
       report_provenance,
       path = "reports/06-provenance.qmd",
-      extra_files = report_manifest_files,
+      extra_files = c(report_manifest_files, report_group_files),
       deployment = "main"
     ),
     tar_target(
@@ -192,7 +197,7 @@ get_targets_extended_analyses <- function(local) {
     tarchetypes::tar_quarto(
       report_best_practices,
       path = "reports/07-best-practices.qmd",
-      extra_files = report_manifest_files,
+      extra_files = c(report_manifest_files, "R/report_data.R"),
       deployment = "main"
     ),
     tar_target(
